@@ -279,10 +279,16 @@ body.odak-kip #sorular .card.odak-bu{box-shadow:0 10px 40px rgba(0,0,0,.08)}
   const bul=k=>{const [rid,mid]=k.split('__');const r=satirlar.find(x=>x.id===rid);const m=r&&(r.maddeler||[]).find(x=>x.id===mid);return m?[r,m]:[null,null]};
   const etiket=(m,ch)=>(Array.isArray(ch)?ch:[ch]).map(v=>((m.o||[]).find(o=>o.v===v)||{}).t||v).join(' · ');
   const sinifla=n=>{n=(n||'').toLocaleLowerCase('tr');if(!n)return'';if(/\?|ne demek|anlamadım|nedir/.test(n))return'soru';if(/^(hayır|hayir|yok|olmasın|yapma|istemiyorum)\b/.test(n))return'ret';if(/^(tamam|okey|ok|evet|olur|onay|uygun)\b/.test(n)&&n.length<40)return'onay';return'serbest'};
+  // 70: gelen kutusu: her cevapta islenmedi ve cevap özeti (FNV-1a 32 bit; defter sayfasıyla ve defter-yap.py ile aynı tanım, kur/ozet-ornekleri.json)
+  const sirali=x=>Array.isArray(x)?x.map(sirali):(x&&typeof x==='object'?Object.keys(x).sort().reduce((a,k)=>{a[k]=sirali(x[k]);return a},{}):x);
+  function cevapOzeti(c){const o={},kirp=x=>String(x==null?'':x).trim();if(Array.isArray(c.choice)){if(c.choice.length)o.choice=c.choice.slice()}else if(c.choice!==undefined&&c.choice!==null&&c.choice!==''&&c.choice!==false)o.choice=c.choice;
+    if(kirp(c.note))o.note=kirp(c.note);if(kirp(c.ret))o.ret=kirp(c.ret);if(c.done)o.done=true;
+    const b=new TextEncoder().encode(JSON.stringify(sirali(o)));let h=0x811c9dc5;for(let i=0;i<b.length;i++){h^=b[i];h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
   async function gonder(r,m,c){if(!db){setStatus('bu görünümde yazılamıyor; defterin içinden cevapla','uyari');return false}
     const d={defter:r.id,id:m.id,q:temiz(m.t).slice(0,90),at:new Date().toISOString()};
     ['choice','label','note','sinif','ret'].forEach(k=>{if(c[k]!==undefined&&c[k]!==''&&!(Array.isArray(c[k])&&!c[k].length))d[k]=c[k]});
     if(r.defterId)d.defterId=r.defterId;
+    d.islenmedi=true;d.ozet=cevapOzeti({choice:d.choice,note:d.note,ret:d.ret,done:true});
     try{await db.doc('cevap/'+cid(r,m)).set(d);acik.delete(cid(r,m));setStatus(m.id+' gönderildi; defteri açınca ya da ajan okuyunca işlenir','ok');cevapDosyasiPlanla();return true}catch(_){setStatus('gönderilemedi; yeniden dene','uyari');return false}}
   const onayVeri=m=>{const rv=m.rv,secim=Array.isArray(m.o)&&m.o.length&&rv?rv:undefined;return {choice:secim,label:secim!==undefined?etiket(m,secim):'',note:secim!==undefined?'Öneri onaylandı':(m.s?'Yaptım':(m.y==='report'||m.y==='info'?'Okudum':'Tamam')),sinif:'onay'}};
   async function birincil(k){const [r,m]=bul(k);if(!r)return;const a=document.querySelector(`#sorular .card[data-c="${window.CSS.escape(k)}"]`);const g=a&&a.querySelector('.getir');

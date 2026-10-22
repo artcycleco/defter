@@ -13,7 +13,7 @@ Bu klasördeki dosyalar:
 
 ## Defter nereden
 
-Sayfa, üreteç ve genel kurallar `karar` becerisi (projede `defter-karar`)ndedir. Önce onu oku (`karar` becerisi (projede `defter-karar`)ni çağır ya da `.claude/skills/defter-karar/SKILL.md`). Üreteç şu sırayla aranır:
+Sayfa, üreteç ve genel kurallar `karar` becerisi (projede `defter-karar`)ndedir. Bu oturumda yüklü değilse Skill aracıyla `defter`i yükle; dosyasını `cat` ile okuma. Okuma ve madde işleri `defter`in `oku` ve `tur` akışıyla yürür. Üreteç şu sırayla aranır:
 
 1. `${CLAUDE_SKILL_DIR}/../karar/defter-yap.py` (eklenti) ya da `${CLAUDE_SKILL_DIR}/../defter-karar/defter-yap.py` (proje kopyası)
 2. projede `scripts/defter-yap.py`

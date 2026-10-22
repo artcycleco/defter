@@ -1,34 +1,37 @@
 #!/usr/bin/env python3
-"""Karar defteri uretici.
+"""Karar defteri uretici (surum 70).
 
-Ajan yalniz JSON yazar; sablon HTML'i hic acmaz, hic kopyalamaz, uretilen sayfayi okumaz.
+Ajan yalniz JSON (ya da tur satirlari) yazar; sablon HTML'i hic acmaz, uretilen sayfayi okumaz.
+Basarida her komut en cok iki satir basar; --ayrinti eski uzun ciktiyi verir.
 
-Uret:    python3 defter-yap.py VERI.json docs/defterler/AD.html
-         -> AD.html (ince sayfa: maddeler icinde) + defter-<ozet>.css + defter-<ozet>.js (sablon 51)
-         Yayinda sonda basilan "Artifact files" haritasini aynen ver; kod dosyasi degismedikce adi ayni kalir.
-         --tek  : maddeler sayfanin icinde (tek dosya; yerelde acmak icin)
-         --yayinda : ek dosyalari yerelde yoksa hata degil uyari (baska oturumun yayinladigi defteri yukseltirken; dosyalar sunucuda kalir)
+Tur:     python3 defter-yap.py tur VERI.json [--durum "tek satir"] <<'T' ... T     (tek cagrida ekle, kapat, yanitla, degistir;
+         canli belgeyi .merkez/AD/canli.json olarak hazirlar. Dilbilgisi: yardim tur)
+Oku:     python3 defter-yap.py oku VERI.json --mesaj "Defteri doldurdum (...)"   (mesajdaki cevaplar; --mesaj-dosya F ya da - stdin)
+         python3 defter-yap.py oku VERI.json --cevap KLASOR [--mesaj M | --tetik] [--merkez KLASOR | --merkez-yok]
+         KLASOR: cevap ve defter koleksiyonlarinin out_dir'i; sorgu sabit: query where [["islenmedi","==",true]].
+         Cevap yalniz ozeti kaynaktaki "islendi" haritasindakinden farkliysa basilir. Cikis: 0 tamam, 2 Merkez eksik,
+         3 EKSIK ya da SIFIR (tam liste al). --kuru: hicbir sey yazmaz (tarama icin). --url kaynakta url yoksa gerekir.
+Uret:    python3 defter-yap.py VERI.json docs/defterler/AD.html [--yayin]
+         -> AD.html (ince sayfa) + defter-<ozet>.css + defter-<ozet>.js; sayfaya D.taban gomulur, canli birikim sifirlanir.
+         --yayin: degisen yayin dosyalarinin haritasi ve ajan/canli yazmasi (yayinla ayni mesajda, paralel)
+         --tek  : maddeler ve kod tek dosyada (yerelde acmak icin) · --yayinda : ek dosyalari yerelde yoksa uyari
+Kapat:   python3 defter-yap.py kapat VERI.json D31 "ne yaptin" [D32 "ne yaptin" ...]   (karar kaydina y, islendi haritasina ozet;
+         kosulu tutmayan cocuk maddeler kendiliginden gereksiz kapanir)
+Yanitla: python3 defter-yap.py yanitla VERI.json D31 "soru" "yanit"   (acik maddeye yanit; madde acik kalir)
 Ekle:    python3 defter-yap.py ekle VERI.json MADDE.json   (ya da - ile stdin; nesne ya da liste; ayni id varsa degistirir)
 Sil:     python3 defter-yap.py sil VERI.json D31 D32
 Liste:   python3 defter-yap.py liste VERI.json            (id, tur, oncelik, baslik; JSON'u okumadan)
-Oku:     python3 defter-yap.py oku VERI.json --url DEFTER_URL --cevap KLASOR [--merkez KLASOR] [--durum "kisa durum"] [--proje "ad"]
-         KLASOR: defterin "cevap" ve "defter" koleksiyonlarinin ayni out_dir'e ArtifactData list ciktisi
-         (KLASOR/cevap/*.json, KLASOR/defter/*.json). "defter" koleksiyonu eski sablonlarin cevaplarini,
-         tamamlanmamis notlari (taslak) ve kullanicinin ekledigi maddeleri (UG-) tasir; hep birlikte okunur.
-         Islenmemis her cevabi HER okumada tam basar (kapatilana kadar); Merkez'den gelenleri defter icin hazirlar;
-         Merkez satirini .merkez/AD/ altina yazar ve yapilacak yazmalari basar. --eski KLASOR eski adidir, hala gecer.
-Goster:  python3 defter-yap.py goster VERI.json D31 [S4]          (tek maddeyi ya da senaryo sahnesini kisa basar)
-Senaryo: python3 defter-yap.py sahne VERI.json S4 Alan "metin"      (sahne alani; Alan: ad, bagli, ya da Goruntu, Ses...; "-" siler)
+Goster:  python3 defter-yap.py goster VERI.json D31 [S4]  (tek maddeyi ya da senaryo sahnesini kisa basar)
+Oturum:  python3 defter-yap.py oturum-sonu VERI.json [--durum ".."] [--proje ".."] [--butce ".."]   (Merkez satiri; her turda degil)
+Isci:    python3 defter-yap.py isci tam-okuma|yukselt|tarama|merkez [VERI.json]   (kucuk model icin hazir istem)
+Yardim:  python3 defter-yap.py yardim [konu]               (AYRINTI.md'den tek bolum; konusuz: bolum listesi)
+Senaryo: python3 defter-yap.py sahne VERI.json S4 Alan "metin"      (Alan: ad, bagli, sure, kimler, kare ya da Goruntu, Ses...; "-" siler)
+         python3 defter-yap.py sahne VERI.json --toplu - <<'T'      (satirlar: "S3 sure 25", "S4 kimler Ali,Deniz", "S5 not metin", "S2 kare yol")
          python3 defter-yap.py sahne-ekle VERI.json BOLUM S11 "Ad" [--sonra S10]
          python3 defter-yap.py surum VERI.json 0.3 "ne degisti"      (senaryo surumu ve degisiklik gunlugu)
-         python3 defter-yap.py sahne VERI.json S4 sure 12 | kimler "A,B" | kare "ekler/x/s4.png|Baslangic" (kare: "-" hepsini siler)
          python3 defter-yap.py sahne-sira VERI.json "S1,S2|S4,S3"   (bolum bolum yeni sira; | bolum ayirir)
          python3 defter-yap.py uretim VERI.json S4 "arac" "prompt" DENEME "secim gerekcesi"   (uretim gunlugu kaydi)
 Ice al:  python3 defter-yap.py ice-al SAYFA.html VERI.json            (yayindaki sayfanin icindeki maddeleri kaynak JSON'a cikarir)
-Yanitla: python3 defter-yap.py yanitla VERI.json D31 "soru" "yanit"   (acik maddeye yanit; madde acik kalir)
-Kapat:   python3 defter-yap.py kapat VERI.json D31 "ne yaptin" [D32 "ne yaptin" ...]
-         cevabi islenen maddeyi kaynaktan cikarir (silinmezde arsive) ve karar kaydina ne yaptigini (y) yazar.
-         Notlu, sorulu ya da retli cevap "kapat" olmadan maddeden cikarilirsa uretec hata verir.
 Sablon:  bu dosyanin yanindaki karar-defteri.html (degismez; kaynak: karar-defteri reposu)
 """
 import datetime, html, io, json, re, sys, pathlib
@@ -51,11 +54,11 @@ SON = '</script>'
 
 
 ID_DESEN = re.compile(r"^[A-Za-z0-9_.-]{1,60}$")   # ArtifactData doc_id deseniyle uyumlu
-TURLER = {"design", "tech", "info", "report", "task"}
+TURLER = {"design", "tech", "info", "report", "task", "form"}
 MEDYA_TURLERI = {"resim", "video", "pdf", "html", "metin", "dosya", "paket"}
 SUNULAN = {".html", ".css", ".js", ".mjs", ".json", ".txt", ".md", ".csv", ".xml", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".ico",
            ".woff", ".woff2", ".ttf", ".otf", ".mp3", ".wav", ".ogg", ".mp4", ".webm", ".pdf"}
-DUZ_METIN = {".py", ".sh", ".ps1", ".toml", ".yaml", ".yml", ".ini", ".cfg", ".ts", ".tsx", ".jsx", ".sql", ".env.example"}
+DUZ_METIN = {".fountain", ".fdx", ".srt", ".vtt", ".tex", ".bib", ".py", ".sh", ".ps1", ".toml", ".yaml", ".yml", ".ini", ".cfg", ".ts", ".tsx", ".jsx", ".sql", ".env.example"}
 GORSEL_SORU = re.compile(r"g\u00f6r\u00fcn|renk|tasar\u0131m|g\u00f6rsel|ekran|logo|yerle\u015fim|tipografi|yaz\u0131 tipi|font|ikon|d\u00fczen|g\u00f6r\u00fcnt\u00fc", re.I)
 YAYIN_SINIR_MB = 15   # Artifact files: ikili dosya basina 15 MB
 
@@ -128,7 +131,7 @@ def medya_denetle(veri, cikti_yolu):
                     for f in dosyalar:
                         yol = kok / url.rstrip("/") / f
                         if not yol.is_file():
-                            eksik("%s: paket dosyasi yok: %s" % (iid, yol))
+                            eksik("%s: paket dosyasi yok: %s (dosyalar, url klasorune goreli ad)" % (iid, yol))
                             continue
                         harita[url.rstrip("/") + "/" + f] = yayin_girdisi(yol)
                     continue
@@ -144,7 +147,7 @@ def medya_denetle(veri, cikti_yolu):
                 if mb > YAYIN_SINIR_MB:
                     hata.append("%s: %s %.1f MB; yayin siniri %d MB. Sikistir ya da ayri artifact olarak yayinla ve baglantisini ekler'e https adresiyle koy" % (iid, url, mb, YAYIN_SINIR_MB))
                 if dosya.suffix.lower() not in SUNULAN and dosya.suffix.lower() not in DUZ_METIN:
-                    hata.append("%s: %s turu yayinlanamaz (zip, docx gibi); dosyalari ayri koyup paket eki kullan" % (iid, url))
+                    hata.append("%s: %s turu yayinlanamaz (zip, docx gibi); zip'i acip dosyalarini paket eki olarak koy" % (iid, url))
                     continue
                 harita[url] = yayin_girdisi(dosya)
         # gorunusle ilgili soruya kanit: ek, gorsel ya da canli baglanti
@@ -242,8 +245,9 @@ def yapisal(veri):
             hata.append("%s: recv %r seceneklerde yok" % (iid, recv))
         if isinstance(recv, list) and not it.get("coklu"):
             hata.append("%s: recv liste ise madde coklu olmali" % iid)
-        if len(secenek) > (10 if it.get("coklu") else 3):
-            uyari.append("%s: %d secenek; en fazla %d" % (iid, len(secenek), 10 if it.get("coklu") else 3))
+        say = len([o for o in secenek if not (isinstance(o, dict) and o.get("yapma"))])   # "Yapma" sikki sinira sayilmaz
+        if say > (10 if it.get("coklu") else 3):
+            uyari.append("%s: %d secenek; en fazla %d" % (iid, say, 10 if it.get("coklu") else 3))
         if it.get("type") == "design" and len(secenek) > 1 and not any(o.get("d") for o in secenek):
             uyari.append("%s: seceneklerde 'd' yok; anlami ya da farki belirsiz sik varsa 'd' yaz (acikla dugmesi)" % iid)
         ter = it.get("terimler")
@@ -273,6 +277,7 @@ def yapisal(veri):
             uyari.append("%s: why %d cumle; en fazla 2" % (iid, cumle_say(why)))
         if it.get("type") == "task" and not it.get("deliver"):
             uyari.append("%s: gorev maddesinde 'deliver' yok" % iid)
+        hata += _yeni_alan_denetle(it, iid, gorulen)
     # tekrar soru: yeni madde eskiden sorulmus bir seye benziyorsa ajan once eski karara bakar
     bugun = datetime.date.today().isoformat()
     eskiler = [(str(m.get("id")), kelimeler(m.get("title"))) for m in (veri.get("arsiv") or []) + [x for x in items if x.get("acildi") and str(x.get("acildi"))[:10] < bugun]]
@@ -289,12 +294,55 @@ def yapisal(veri):
     return hata, uyari
 
 
+def _yeni_alan_denetle(it, iid, gorulen):
+    """Surum 70 alanlari: form (alanlar), karsilastirma (tablo), kosullu madde (kosul)."""
+    hata = []
+    if it.get("type") == "form":
+        alanlar = it.get("alanlar")
+        if not isinstance(alanlar, list) or not alanlar:
+            hata.append("%s: form maddesinde alanlar listesi yok" % iid)
+        for a in alanlar if isinstance(alanlar, list) else []:
+            aid = str((a or {}).get("id", "")) if isinstance(a, dict) else ""
+            if not ID_DESEN.match(aid) or not str(a.get("soru", "")).strip():
+                hata.append("%s: her form alani {id, soru, options} olmali" % iid)
+                continue
+            if aid in gorulen:
+                hata.append("%s: form alani id'si %s baska madde ya da alanla ayni" % (iid, aid))
+            gorulen.add(aid)
+            vl = [o.get("v") for o in a.get("options") or [] if isinstance(o, dict)]
+            if any(not str(o.get("t") or "").strip() for o in a.get("options") or [] if isinstance(o, dict)):
+                hata.append("%s: %s alaninda bos sik var" % (iid, aid))
+            if a.get("recv") and a["recv"] not in vl:
+                hata.append("%s: %s alaninda recv seceneklerde yok" % (iid, aid))
+    t = it.get("tablo")
+    if t is not None:
+        ol = t.get("olcutler") if isinstance(t, dict) else None
+        sat = t.get("satirlar") if isinstance(t, dict) else None
+        vl = {str(o.get("v")) for o in it.get("options") or [] if isinstance(o, dict)}
+        if not (isinstance(ol, list) and ol and isinstance(sat, dict)):
+            hata.append("%s: tablo {olcutler: [..], satirlar: {sik: [..]}} olmali" % iid)
+        else:
+            for v, hucre in sat.items():
+                if v not in vl:
+                    hata.append("%s: tablo satiri %s seceneklerde yok" % (iid, v))
+                elif not isinstance(hucre, list) or len(hucre) != len(ol):
+                    hata.append("%s: tablo satiri %s %d hucre olmali" % (iid, v, len(ol)))
+    k = it.get("kosul")
+    if k is not None:
+        sik = k.get("sik") if isinstance(k, dict) else None
+        if not (isinstance(k, dict) and ID_DESEN.match(str(k.get("madde", ""))) and (isinstance(sik, str) and sik or isinstance(sik, list) and sik)):
+            hata.append("%s: kosul {madde: \"K3\", sik: \"a\" ya da [..]} olmali" % iid)
+        elif str(k.get("madde")) == iid:
+            hata.append("%s: kosul kendine bagli olamaz" % iid)
+    return hata
+
+
 def kelimeler(metin):
     return {w for w in re.findall(r"\w+", str(metin or "").lower()) if len(w) > 2}
 
 
 def denetle(veri):
-    """docs/sablonlar/YAZIM-KURALI.md denetimi; oldurmez, uyarir."""
+    """YAZIM-KURALI.md denetimi; oldurmez, uyari listesi dondurur."""
     uyari = []
     for it in veri["items"]:
         for alan in ("why", "body", "rec", "deliver", "title"):
@@ -314,10 +362,7 @@ def denetle(veri):
                 for k in kalin:
                     if len(k) > 60:
                         uyari.append("%s.%s: kalin parca %d karakter; yalniz terim kalin (kural 3)" % (it["id"], alan, len(k)))
-    for u in uyari:
-        print("  uyari: " + u)
-    if uyari:
-        print("  (%d uyari; docs/sablonlar/YAZIM-KURALI.md)" % len(uyari))
+    return uyari
 
 
 def oku(yol):
@@ -326,6 +371,163 @@ def oku(yol):
 
 def yaz(yol, veri):
     io.open(yol, "w", encoding="utf-8").write(json.dumps(veri, ensure_ascii=False, indent=1) + "\n")
+
+
+# ── surum 70: cevap ozeti (kur/ozet-ornekleri.json; sayfadaki JS ile ayni tanim)
+JS_BOSLUK = " \t\n\r\v\f                 　﻿"
+
+
+def _kirp(t):
+    """JS String.prototype.trim ile ayni bosluk kumesi."""
+    return str(t if t is not None else "").strip(JS_BOSLUK)
+
+
+def fnv1a(metin):
+    """FNV-1a 32 bit, UTF-8 baytlari; 8 hane kucuk hex."""
+    h = 0x811c9dc5
+    for b in metin.encode("utf-8"):
+        h = ((h ^ b) * 0x01000193) & 0xffffffff
+    return "%08x" % h
+
+
+def _json_ozet(x):
+    t = json.dumps(x, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    # JSON.stringify gibi: tek kalmis vekil karakter \udXXX olarak kacirilir (UTF-8'e cevrilemez)
+    return fnv1a(re.sub("[\ud800-\udfff]", lambda m: "\\u%04x" % ord(m.group()), t))
+
+
+def ozet_nesnesi(c):
+    """Cevabin ozete giren alanlari; bos, false ve eksik alan yazilmaz."""
+    c = c if isinstance(c, dict) else {}
+    n = {}
+    ch = c.get("choice")
+    if isinstance(ch, list):
+        if ch:
+            n["choice"] = ch
+    elif ch is not None and ch != "" and ch is not False:
+        n["choice"] = ch
+    if _kirp(c.get("note")):
+        n["note"] = _kirp(c.get("note"))
+    st = c.get("steps")
+    if isinstance(st, list) and any(st):
+        n["steps"] = [bool(x) for x in st]
+    sq = [x for x in (_kirp(q.get("q") if isinstance(q, dict) else q) for q in c.get("sorular") or []) if x]
+    if sq:
+        n["sorular"] = sq
+    if _kirp(c.get("ret")):
+        n["ret"] = _kirp(c.get("ret"))
+    if c.get("gereksiz"):
+        n["gereksiz"] = True
+    ck = [("" if x.get("m") is None else str(x["m"])) if isinstance(x, dict) else ("null" if x is None else str(x)) for x in c.get("ciktilar") or []]
+    if ck:
+        n["ciktilar"] = ck
+    nl = [dict({"ad": x["ad"]} if "ad" in x else {}, **{"not": x.get("not")})
+          for x in c.get("notlar") or [] if isinstance(x, dict) and _kirp(x.get("not"))]
+    if nl:
+        n["notlar"] = nl
+    if c.get("done"):
+        n["done"] = True
+    return n
+
+
+def cevap_ozeti(c):
+    """Cevabin 8 haneli ozeti; dogruluk olcutu (islendi haritasi ve haber mesaji #h blogu)."""
+    return _json_ozet(ozet_nesnesi(c))
+
+
+BELGE_META = ("updatedAt", "createdAt", "doneAt", "islenmedi", "ozet", "yazanlar", "kim")
+
+
+def belge_ozeti(d):
+    """SN- (sahne), UG- (senden) ve _ belgelerinin ozeti: meta alanlar disinda butun belge (sayfa ayni tanimi kullanir)."""
+    x = {k: v for k, v in (d or {}).items() if k not in BELGE_META}
+    b = json.dumps(x, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    h = 0x811c9dc5
+    for c in b:
+        h = ((h ^ c) * 0x01000193) & 0xffffffff
+    return "%08x" % h
+
+
+def _ozet(c):
+    # sayfanin belgeye yazdigi ozet esastir: sayfa islendi'yi onunla karsilastirir (cevap belgesinde 'done' alani yok)
+    c = c or {}
+    return c.get("_ozet") or (c.get("ozet") if isinstance(c.get("ozet"), str) and re.fullmatch(r"[0-9a-f]{8}", c.get("ozet")) else None) or cevap_ozeti(c)
+
+
+def _simdi():
+    return datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _maddeler(veri):
+    """id -> madde; form alanlari ayri karar gibi (cevap/<alan id>) ve formuna bagli."""
+    mm = {}
+    for m in veri.get("items") or []:
+        mm[str(m.get("id"))] = m
+        if m.get("type") == "form":
+            for a in m.get("alanlar") or []:
+                if isinstance(a, dict) and a.get("id"):
+                    mm[str(a["id"])] = {"id": a["id"], "type": "design", "title": a.get("soru") or a["id"], "options": a.get("options") or [],
+                                        "recv": a.get("recv"), "_form": str(m.get("id"))}
+    return mm
+
+
+DURUM_ISARET = {"✓": "tamam", "?": "soru", "✎": "taslak", "✗": "ret"}
+
+
+def haber_coz(metin):
+    """Haber mesaji (0.3): 'Defteri doldurdum (<id>, N cevap): K1 ✓ x, not: y · T1 ? z · +2 cevap daha (oku ile) #h K1=.. T1=..'.
+    Dondurur: {"id", "n", "ozet": {id: 8hex}, "cevap": {id: cevap}, "kalan": n} ya da None (eski bicim)."""
+    t = re.sub(r"\s*\n\s*", " ", str(metin or "")).strip()
+    m = re.search(r"Defteri doldurdum\s*\(\s*([^,()]+?)\s*,\s*(\d+)\s*cevap\s*\)\s*:?\s*(.*)$", t)
+    if not m:
+        return None
+    govde = m.group(3)
+    # #h blogu sonda olmayabilir (kopyalanan mesajin arkasina yazilan not): her yerde aranir, arkasindaki metin ek nottur
+    h = re.search(r"(?:^|\s)#h((?:\s+[^\s=]+=[0-9a-f]{8})+)", govde)
+    ozet = dict(re.findall(r"([^\s=]+)=([0-9a-f]{8})", h.group(1))) if h else {}
+    ek = govde[h.end():].strip() if h else ""
+    govde = govde[:h.start()].strip() if h else govde.strip()
+    sonuc = {"id": m.group(1), "n": int(m.group(2)), "ozet": ozet, "cevap": {}, "kalan": 0, "ek": ek}
+    if not govde:
+        return sonuc
+    ids = sorted(ozet, key=len, reverse=True)
+    # ozet yoksa (blok kayip) madde numarasi biciminden bolunur: ' · K12 ✓', ' · T1 ?'
+    kimlik = "".join("|%s\\s" % re.escape(i) for i in ids) if ids else r"|[A-Za-z][A-Za-z0-9_-]*\s[✓?✎✗]"
+    sinir = r"\s·\s(?=\+\d+ cevap daha" + kimlik + ")"
+    for p in re.split(sinir, govde):
+        p = p.strip()
+        k = re.match(r"^\+(\d+) cevap daha", p)
+        if k:
+            sonuc["kalan"] = int(k.group(1))
+            continue
+        iid, _, geri = p.partition(" ")
+        isaret = geri[:1] if geri[:1] in DURUM_ISARET else ""
+        icerik = geri[1:].strip() if isaret else geri.strip()
+        durum = DURUM_ISARET.get(isaret, "tamam")
+        c = {"q": iid, "_mesaj": True}
+        if iid in ozet:
+            c["_ozet"] = ozet[iid]
+        if durum == "soru":
+            c.update(acik=True, sorular=[icerik] if icerik else [])
+        elif durum == "ret":
+            c.update(done=True, ret=icerik or "ret")
+        else:
+            secim, ayrac, notu = icerik.partition("not: ")
+            if ayrac and (not secim or secim.rstrip().endswith(",")):
+                secim = secim.rstrip().rstrip(",").strip()
+            else:
+                secim, notu = icerik, ""
+            if secim and secim != "okundu":
+                c["label"] = secim
+            if notu.strip():
+                c["note"] = notu.strip()
+            if durum == "taslak":
+                c.update(acik=True, taslak=True)
+            else:
+                c["done"] = True
+        c["_kirpik"] = icerik.endswith("…")
+        sonuc["cevap"][iid] = c
+    return sonuc
 
 
 def ekle(veri_yolu, madde_yolu):
@@ -395,8 +597,11 @@ def yanitla(veri_yolu, iid, soru, cevap):
     if m is None:
         sys.exit("yanitla: %s maddesi yok" % iid)
     m.setdefault("yanitlar", []).append({"q": soru, "a": cevap})
+    c = _onbellek(veri_yolu, veri.get("id"), "cevaplar.json").get(iid)
+    if c:   # yanitlanan soru islendi; kullanici yeni bir sey yazarsa ozet degisir, yeniden basilir
+        veri.setdefault("islendi", {})[iid] = _ozet(c)
     yaz(veri_yolu, veri)
-    print("yanitlandi: %s (%d yanit); uret ve yayinla" % (iid, len(m["yanitlar"])))
+    print("yanitlandi: %s (%d yanit); tur ile canli belgeye gider" % (iid, len(m["yanitlar"])))
 
 
 def sil(veri_yolu, ids):
@@ -417,7 +622,21 @@ def sil(veri_yolu, ids):
     print("silindi: %d madde  (kalan %d)" % (once - len(veri["items"]), len(veri["items"])))
 
 
-def _senaryo_md(s, maddeler):
+def _karar_satirlari(kararlar):
+    """Alinan kararlar (karar kaydindan): (id, karar, cevap). Senaryo disa aktarimlari bunlari da tasir."""
+    out = []
+    for k in kararlar or []:
+        if not isinstance(k, dict) or not k.get("y") or str(k.get("id", "")).startswith(("SN-", "UG-", "_")):
+            continue
+        t = re.sub(r"^[✎⚙ⓘ▤☐▦]\s*", "", str(k.get("t") or k.get("id")))
+        c = str(k.get("l") or k.get("y") or "").strip()
+        if k.get("gereksiz") or c in ("okundu",):
+            continue
+        out.append((str(k.get("id")), t, c))
+    return out
+
+
+def _senaryo_md(s, maddeler, kararlar=None):
     """Yapilandirilmis senaryodan okunur metin: baslik, bilgi tablosu, logline, bolumler, sahneler, acik sorular."""
     sat = ["# " + s.get("ad", "Senaryo"), "", "**Senaryo · sürüm %s%s**" % (s.get("surum", "0.1"), (" · " + s["tarih"]) if s.get("tarih") else ""), ""]
     if s.get("bilgi"):
@@ -442,6 +661,10 @@ def _senaryo_md(s, maddeler):
             sat.append("")
     if s.get("karakterler"):
         sat += ["## Karakterler", ""] + ["- **%s**%s%s" % (k.get("ad"), (", " + k["rol"]) if k.get("rol") else "", "".join("; %s: %s" % (a, k[x]) for x, a in (("gorunus", "görünüş"), ("motivasyon", "motivasyon"), ("ses", "ses"), ("not", "not")) if k.get(x))) for k in s["karakterler"]] + [""]
+    ks = _karar_satirlari(kararlar)
+    if ks:
+        sat += ["## Alınan kararlar", "", "| Madde | Karar | Cevap |", "| --- | --- | --- |"]
+        sat += ["| %s | %s | %s |" % (i, t.replace("|", "/"), c.replace("|", "/").replace("\n", " ")) for i, t, c in ks] + [""]
     if acik:
         sat += ["## Açık sorular", "", "| Madde | Soru | Sahne |", "| --- | --- | --- |"]
         sat += ["| [%s] | %s | %s |" % (x, re.sub(r"^[✎⚙ⓘ▤☐]\s*", "", str(maddeler[x].get("title", ""))).replace("|", "/"), ", ".join(v)) for x, v in acik.items()] + [""]
@@ -471,9 +694,9 @@ def senaryo_isle(veri, cikti_yolu):
         # sunucu .fountain uzantisini tanimaz: duz metin olarak gider (indirilen ad yine .fountain)
         harita[goreli] = {"from": rel, "contentType": "text/plain"} if ad.endswith(".fountain") else rel
         dosya[anahtar] = goreli
-    metin = _senaryo_md(s, maddeler)
+    metin = _senaryo_md(s, maddeler, veri.get("kararlar"))
     yaz_ek("senaryo-%s.md" % sur, metin, "md")
-    yaz_ek("senaryo-%s.fountain" % sur, _senaryo_fountain(s), "fountain")
+    yaz_ek("senaryo-%s.fountain" % sur, _senaryo_fountain(s, veri.get("kararlar")), "fountain")
     yaz_ek("senaryo-%s-yazdir.html" % sur, _senaryo_yazdir(s, metin), "yazdir")
     # surum karsilastirma: her surumun sahneleri ayri kucuk dosyada (sayfa iki surumu yan yana koyar)
     yaz_ek("senaryo-%s.json" % sur, json.dumps({"surum": s.get("surum"), "bolumler": [{"ad": b.get("ad"), "sahneler": [{k: sh[k] for k in ("id", "ad", "alanlar", "sure", "kimler") if sh.get(k)} for sh in b.get("sahneler") or []]} for b in s.get("bolumler") or []]}, ensure_ascii=False), "json")
@@ -488,7 +711,7 @@ def senaryo_isle(veri, cikti_yolu):
                         except ValueError:
                             harita[u] = str(kok / u)
                     elif not YAYINDA:
-                        print("  uyari: %s karesi yok: %s" % (sh.get("id"), u))
+                        SEN_UYARI.append("%s karesi yok: %s" % (sh.get("id"), u))
     uretimler = [(sh, u) for b in s.get("bolumler") or [] for sh in b.get("sahneler") or [] for u in sh.get("uretim") or []]
     sayfalar = [x for x in veri.get("sayfalar") or [] if x.get("id") not in ("senaryo", "degisiklikler", "uretim")]
     sayfalar.insert(0, {"id": "senaryo", "ad": "Senaryo " + str(s.get("surum", "")), "tur": "senaryo", "body": "[Metni indir (md)](%s)" % dosya["md"]})
@@ -509,9 +732,13 @@ def senaryo_isle(veri, cikti_yolu):
     return veri, harita
 
 
-def _senaryo_fountain(s):
+def _senaryo_fountain(s, kararlar=None):
     """Fountain: senaristlerin duz metin bicimi (Highland, Fade In, Final Draft ice alir)."""
-    sat = ["Title: " + str(s.get("ad", "Senaryo")), "Credit: Senaryo", "Draft date: " + str(s.get("tarih", "")), "Notes: sürüm " + str(s.get("surum", "0.1")), ""]
+    sat = ["Title: " + str(s.get("ad", "Senaryo")), "Credit: Senaryo", "Draft date: " + str(s.get("tarih", "")), "Notes: sürüm " + str(s.get("surum", "0.1"))]
+    for k, v in (s.get("bilgi") or {}).items():   # baslik sayfasinda serbest anahtar: sure, dil, format
+        if str(k).strip() and str(v).strip():
+            sat.append("%s: %s" % (str(k).strip().replace(":", ""), str(v).replace("\n", " ").strip()))
+    sat.append("")
     if s.get("logline"):
         sat += ["= " + str(s["logline"]).replace("\n", " "), ""]
     for b in s.get("bolumler") or []:
@@ -526,6 +753,11 @@ def _senaryo_fountain(s):
                     sat += [v, ""]
                 else:
                     sat += ["%s: %s" % (k.upper(), v), ""]
+    if s.get("karakterler"):
+        sat += ["# Karakterler", ""] + ["%s%s" % (k.get("ad"), (": " + "; ".join(str(k[x]) for x in ("rol", "gorunus", "motivasyon", "ses") if k.get(x))) if any(k.get(x) for x in ("rol", "gorunus", "motivasyon", "ses")) else "") for k in s["karakterler"]] + [""]
+    ks = _karar_satirlari(kararlar)
+    if ks:
+        sat += ["# Alınan kararlar", ""] + ["%s · %s: %s" % (i, t, c.replace("\n", " ")) for i, t, c in ks] + [""]
     return "\n".join(sat).rstrip() + "\n"
 
 
@@ -563,14 +795,14 @@ def _sahne_bul(s, sid):
     return None, None
 
 
-def sahne(veri_yolu, sid, alan, metin):
-    veri = oku(veri_yolu)
+def _sahne_uygula(veri, sid, alan, metin):
+    """Tek sahne alanini degistirir (bellekte); hata metni ya da None dondurur."""
     s = veri.get("senaryo")
     if not isinstance(s, dict):
-        sys.exit("sahne: kaynakta senaryo alani yok")
+        return "kaynakta senaryo alani yok"
     b, sh = _sahne_bul(s, sid)
     if sh is None:
-        sys.exit("sahne: %s yok (yeni sahne icin sahne-ekle)" % sid)
+        return "%s yok (yeni sahne icin sahne-ekle)" % sid
     if alan == "ad":
         sh["ad"] = metin
     elif alan == "bagli":
@@ -582,7 +814,7 @@ def sahne(veri_yolu, sid, alan, metin):
             try:
                 sh["sure"] = int(float(metin.replace(",", ".")))
             except ValueError:
-                sys.exit("sahne: sure saniye olarak sayi olmali")
+                return "sure saniye olarak sayi olmali"
     elif alan == "kimler":
         sh["kimler"] = [x.strip() for x in metin.split(",") if x.strip()] if metin != "-" else []
         if not sh["kimler"]:
@@ -597,8 +829,43 @@ def sahne(veri_yolu, sid, alan, metin):
         (sh.get("alanlar") or {}).pop(alan, None)
     else:
         sh.setdefault("alanlar", {})[alan] = metin
+    return None
+
+
+def sahne(veri_yolu, sid, alan, metin):
+    veri = oku(veri_yolu)
+    h = _sahne_uygula(veri, sid, alan, metin)
+    if h:
+        sys.exit("sahne: " + h)
     yaz(veri_yolu, veri)
     print("sahne %s: %s guncellendi" % (sid, alan))
+
+
+def sahne_toplu(veri_yolu, metin):
+    """Toplu sahne: her satir 'S3 sure 25', 'S4 kimler Ali,Deniz', 'S5 not metin', 'S2 kare yol|ad'. Hepsi ya da hicbiri."""
+    veri = oku(veri_yolu)
+    hata, yapilan = [], []
+    for no, sat in enumerate(str(metin).splitlines(), 1):
+        if not sat.strip() or sat.lstrip().startswith("#"):
+            continue
+        p = sat.strip().split(None, 2)
+        if len(p) < 3:
+            hata.append("satir %d: 'S3 alan deger' bicimi" % no)
+            continue
+        sid, alan, deger = p
+        alan = "Not" if alan == "not" else alan   # sahnenin not alani
+        if "—" in deger:
+            hata.append("satir %d: uzun tire (—) yasak" % no)
+            continue
+        h = _sahne_uygula(veri, sid, alan, deger)
+        if h:
+            hata.append("satir %d: %s" % (no, h))
+        else:
+            yapilan.append("%s %s" % (sid, alan))
+    if hata:
+        sys.exit("sahne --toplu: hicbir sey yazilmadi\n  " + "\n  ".join(hata))
+    yaz(veri_yolu, veri)
+    print("toplu sahne: %d degisiklik (%s)" % (len(yapilan), ", ".join(yapilan)))
 
 
 def sahne_ekle(veri_yolu, bolum, sid, ad, sonra=None):
@@ -673,7 +940,7 @@ def ice_al(sayfa_yolu, veri_yolu):
     v = json.loads(m.group(1).replace("<\\/", "</"))
     if v.get("veri") and not v.get("items"):
         sys.exit("ice-al: bu sayfa maddeleri ayri dosyada tutuyor (%s); o dosyayi Artifact read ile al, kaynak olarak kullan" % v["veri"])
-    for k in ("veri", "uretildi", "merkez", "repo", "dal"):
+    for k in ("veri", "uretildi", "merkez", "repo", "dal", "taban"):
         v.pop(k, None)
     if isinstance(v.get("senaryo"), dict):   # sablon 55: sayfadaki senaryo uretilmis alanlar tasir; kaynaga yalniz yapi doner
         for k in ("surumler", "dosya"):
@@ -733,41 +1000,110 @@ def kapanis_denetle(veri, veri_yolu, hata, uyari):
             hata.append("%s maddeden cikti ama notuna, sorusuna ya da retine ne yapildigi yazilmadi: `defter-yap.py kapat VERI.json %s \"ne yaptin\"`" % (iid, iid))
 
 
-def kapat(veri_yolu, cift):
-    if not cift or len(cift) % 2:
-        sys.exit('kapat: VERI.json ID "ne yaptin" [ID "ne yaptin" ...]')
-    veri = oku(veri_yolu)
-    did = str(veri.get("id"))
-    ky = _merkez_klasoru(veri_yolu, did) / "cevaplar.json"
-    cevaplar = json.loads(ky.read_text(encoding="utf-8")) if ky.is_file() else {}
+def _onbellek(veri_yolu, did, ad):
+    yol = _merkez_klasoru(veri_yolu, did) / ad
+    try:
+        return json.loads(yol.read_text(encoding="utf-8")) if yol.is_file() else {}
+    except ValueError:
+        return {}
+
+
+def _kosul_tutar(kosul, secim):
+    sik = kosul.get("sik")
+    sik = [str(x) for x in (sik if isinstance(sik, list) else [sik])]
+    sec = [str(x) for x in (secim if isinstance(secim, list) else ([secim] if secim not in (None, "") else []))]
+    return bool(set(sik) & set(sec))
+
+
+def _kapat_uygula(veri, ciftler, cevaplar):
+    """kapat cekirdegi (kaynak bellekte degisir, yazmaz): karar kaydina y, islendi haritasina ozet;
+    form alani formundan cikar (alan kalmazsa form kapanir); kosulu tutmayan cocuklar kendiliginden gereksiz kapanir.
+    Dondurur: (kapanan id'ler, kendiliginden kapananlar)."""
     kk = {str(k.get("id")): k for k in veri.get("kararlar") or [] if isinstance(k, dict) and k.get("id")}
-    maddeler = {str(m.get("id")): m for m in veri["items"]}
-    simdi = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    giden = []
-    for iid, y in zip(cift[::2], cift[1::2]):
+    maddeler = _maddeler(veri)
+    islendi = veri.setdefault("islendi", {})
+    simdi = _simdi()
+    sira = [(str(i), y, False) for i, y in ciftler]
+    secim, kapanan, kendi = {}, [], []
+    i = 0
+    while i < len(sira):
+        iid, y, oto = sira[i]
+        i += 1
         c = cevaplar.get(iid) or {}
         m = maddeler.get(iid) or {}
         k = dict(kk.get(iid) or {"id": iid})
-        k["t"] = k.get("t") or _kisa(c.get("q") or c.get("title") or m.get("title") or iid, 100)
-        if c and not k.get("l"):
+        k["t"] = k.get("t") or _kisa(m.get("title") if c.get("_mesaj") else (c.get("q") or c.get("title") or m.get("title") or iid), 100) or iid
+        if c and not k.get("l") and not oto:
             k["l"] = _l(c) if not iid.startswith("UG-") else _kisa(c.get("body") or c.get("title") or "", 200)
         k["at"] = (c.get("doneAt") or simdi) if iid.startswith("SN-") else (k.get("at") or c.get("doneAt") or c.get("createdAt") or simdi)
         k["y"] = _kisa(y, 300)
+        if oto:
+            k["gereksiz"] = True
         kk[iid] = k
-        if iid in maddeler:
-            giden.append(iid)
+        if c and not iid.startswith(("SN-", "UG-")):
+            islendi[iid] = _ozet(c)
+        elif c:
+            islendi[iid] = c.get("_bozet") or belge_ozeti(c)   # sahne ve senden: zaman damgasi degil, ham belgenin ozeti
+        if iid in maddeler and iid not in kapanan:
+            kapanan.append(iid)
+            if oto:
+                kendi.append(iid)
+        secim[iid] = c.get("choice") if c and not c.get("acik") else None
+        bekleyen = {x for x, _, _ in sira}
+        if m.get("type") == "form":   # form kapaninca kalan alanlari da kapanir (karar kaydi ve ozet)
+            for a in m.get("alanlar") or []:
+                if str(a.get("id")) not in bekleyen:
+                    sira.append((str(a.get("id")), y, oto))
+            bekleyen = {x for x, _, _ in sira}
+        if c.get("_mesaj") and c.get("label") and secim[iid] in (None, "", []):
+            continue   # mesajdaki sik adi seceneklere eslesmedi: kosul bilinmiyor, cocuklara dokunma
+        for ch in veri.get("items") or []:
+            ks = ch.get("kosul")
+            cid = str(ch.get("id"))
+            if isinstance(ks, dict) and str(ks.get("madde")) == iid and cid not in bekleyen and not _kosul_tutar(ks, secim[iid]):
+                sec = secim[iid]
+                sira.append((cid, "gereksiz: kosul tutmadi (%s=%s)" % (iid, ",".join(map(str, sec)) if isinstance(sec, list) else (sec or "cevapsiz")), True))
+    giden = set()
+    for iid in kapanan:
+        f = maddeler[iid].get("_form")
+        if f:
+            fm = next((x for x in veri["items"] if str(x.get("id")) == f), None)
+            if fm is not None:
+                fm["alanlar"] = [a for a in fm.get("alanlar") or [] if str(a.get("id")) != iid]
+                if not fm["alanlar"]:
+                    giden.add(f)
+        else:
+            giden.add(iid)
     veri["kararlar"] = sorted(kk.values(), key=lambda x: x.get("at", ""), reverse=True)
     if giden:
         if veri.get("silinmez"):
             bugun = datetime.date.today().isoformat()
             veri["arsiv"] = (veri.get("arsiv") or []) + [dict(m, arsivAt=bugun) for m in veri["items"] if str(m.get("id")) in giden]
         veri["items"] = [m for m in veri["items"] if str(m.get("id")) not in giden]
+    return kapanan, kendi
+
+
+def _rapor_okundu(veri, cevaplar):
+    """Tamamlanan rapor ve bilgi maddesi notsuzsa kendiliginden 'okundu' kapanir (oku ve tur)."""
+    mm = {str(m.get("id")): m for m in veri.get("items") or []}
+    isl = veri.get("islendi") or {}
+    return [k for k, c in sorted(cevaplar.items()) if (mm.get(k) or {}).get("type") in ("report", "info") and not c.get("acik")
+            and not c.get("taslak") and not _yanit_gerek(c) and not c.get("ciktilar") and isl.get(k) != _ozet(c)]
+
+
+def kapat(veri_yolu, cift):
+    if not cift or len(cift) % 2:
+        sys.exit('kapat: VERI.json ID "ne yaptin" [ID "ne yaptin" ...]')
+    veri = oku(veri_yolu)
+    cevaplar = _onbellek(veri_yolu, veri.get("id"), "cevaplar.json")
+    kapanan, kendi = _kapat_uygula(veri, list(zip(cift[::2], cift[1::2])), cevaplar)
     yaz(veri_yolu, veri)
-    print("kapandi: %s  (kalan %d madde)" % (", ".join(cift[::2]), len(veri["items"])))
-    # belgeler veritabaninda kalir: karar kaydindaki y, oku'nun onlari bir daha basmamasina yeter (silme gerekmez)
+    print("kapandi: %s%s  (kalan %d madde)" % (", ".join(cift[::2]), ("; kendiliginden (kosul tutmadi): " + ", ".join(kendi)) if kendi else "", len(veri["items"])))
+    # belgeler veritabaninda kalir: islendi haritasi ve karar kaydi, oku'nun onlari bir daha basmamasina yeter
 
 
 YAYINDA = False
+SEN_UYARI = []
 BETIK = pathlib.Path(__file__).resolve()
 
 
@@ -816,7 +1152,7 @@ def _gitignore():
         g.write_text(t + ("" if t.endswith("\n") or not t else "\n") + ".merkez/\n", encoding="utf-8")
 
 
-def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False):
+def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=False):
     veri = json.loads(io.open(veri_yolu, encoding="utf-8").read())
     for alan in ("id", "title", "items"):
         if alan not in veri:
@@ -855,7 +1191,10 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False):
     kapanis_denetle(veri, veri_yolu, hata, yapi_uyari)
     if not veri.get("url") and pathlib.Path(cikti_yolu).exists():
         yapi_uyari.append("kaynakta url yok: ilk yayindan sonra defterin baglantisini \"url\" olarak yaz (Merkez'le esitleme onunla tanir)")
-    veri = {k: v for k, v in veri.items() if k not in ("arsiv", "kararlar")}  # arşiv ve karar kaydı kaynakta kalır, sayfaya gitmez
+    kaynak_islendi = veri.get("islendi") or {}
+    veri = {k: v for k, v in veri.items() if k not in ("arsiv", "kararlar", "islendi")}  # arşiv, karar kaydı ve işlendi haritası kaynakta kalır
+    tb = _taban(veri["items"])
+    veri["taban"] = tb["taban"]   # surum 70: sayfa canli belgeyi yalniz canli.taban == D.taban ise uygular
     gorunen = json.dumps(veri, ensure_ascii=False, separators=(",", ":"))   # sayfada sikistirilmis: yeni oturumda ajana geri verilen metin kisa olur
     if "—" in gorunen:
         sys.exit("uzun tire (—) yasak; noktali virgul veya parantez kullan")
@@ -863,16 +1202,17 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False):
     harita.update(sen_harita)
     hata += m_hata
     yapi_uyari += m_uyari
-    for u in yapi_uyari:
-        print("  uyari: " + u)
     if hata:
+        for u in yapi_uyari:
+            print("  uyari: " + u)
         for h_ in hata:
             print("  HATA: " + h_)
         sys.exit("%d yapisal hata; duzeltmeden uretilmez" % len(hata))
     # script etiketini kapatabilecek dizi ve HTML'i bozabilecek karakterler
     gorunen = gorunen.replace("</", "<\\/")
 
-    denetle(veri)
+    uyarilar = yapi_uyari + SEN_UYARI + ["yazim: " + u for u in denetle(veri)]
+    uyarilar.sort(key=lambda u: 0 if ("kapat" in u or "url yok" in u or "yanitlanmadi" in u) else 1)   # is bekleyen uyari once
 
     cikti = pathlib.Path(cikti_yolu)
     cikti.parent.mkdir(parents=True, exist_ok=True)
@@ -900,10 +1240,55 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False):
                 harita[ad] = str(yol.resolve())
 
     io.open(cikti_yolu, "w", encoding="utf-8").write(h)
-    print("yazildi: %s  (%d madde, sayfa %d KB)" % (cikti_yolu, len(veri["items"]), len(h) // 1024))
-    if harita:
-        print("yayin icin Artifact files (aynen ver; yeni oturumda bir dosya \"okumadin\" diye reddedilirse ve o dosyayi bu turda degistirmediysen haritadan cikar, yeniden gonder):")
-        print(json.dumps(harita, ensure_ascii=False))
+    canli_yol = None
+    if not tek:   # tam yayin: taban guncellenir, canli birikim sifirlanir
+        _gitignore()
+        cik = _merkez_klasoru(veri_yolu, veri["id"])
+        cik.mkdir(parents=True, exist_ok=True)
+        io.open(cik / "taban.json", "w", encoding="utf-8").write(json.dumps(tb, ensure_ascii=False))
+        canli_yol, _ = canli_hazirla({"id": veri["id"], "url": veri.get("url"), "items": veri["items"], "islendi": kaynak_islendi}, veri_yolu, taban=tb)
+    if ayrinti:
+        for u in uyarilar:
+            print("  uyari: " + u)
+        print("yazildi: %s  (%d madde, sayfa %d KB)" % (cikti_yolu, len(veri["items"]), len(h) // 1024))
+        if harita:
+            print("yayin icin Artifact files (aynen ver; yeni oturumda bir dosya \"okumadin\" diye reddedilirse ve o dosyayi bu turda degistirmediysen haritadan cikar, yeniden gonder):")
+            print(json.dumps(harita, ensure_ascii=False))
+        if canli_yol:
+            print("ayni mesajda paralel: " + _canli_yazma(veri, canli_yol))
+        if yayin:
+            _yayin_durumu(veri_yolu, veri["id"], harita)
+        return
+    print("yazildi: %s  (%d madde, %d KB)%s" % (cikti_yolu, len(veri["items"]), len(h) // 1024,
+          ("; %d uyari: %s%s (--ayrinti)" % (len(uyarilar), "; ".join(_kisa(u, 90) for u in uyarilar[:2]), "; ..." if len(uyarilar) > 2 else "")) if uyarilar else ""))
+    if yayin:
+        degisen = _yayin_durumu(veri_yolu, veri["id"], harita)
+        print("yayin: %s; ayni mesajda paralel: %s" % (("files " + json.dumps(degisen, ensure_ascii=False)) if degisen else "files verme (degisen dosya yok)",
+                                                      _canli_yazma(veri, canli_yol) if canli_yol else "canli yok"))
+
+
+def _yayin_durumu(veri_yolu, did, harita):
+    """Yayin haritasindan yalniz son yayindan beri yeni ya da degisen dosyalar (icerik ozetiyle)."""
+    import hashlib
+    yol = _merkez_klasoru(veri_yolu, did) / "yayin.json"
+    try:
+        once = json.loads(yol.read_text(encoding="utf-8")) if yol.is_file() else {}
+    except ValueError:
+        once = {}
+    simdi, degisen = {}, {}
+    for ad, kaynak in harita.items():
+        f = pathlib.Path(kaynak["from"] if isinstance(kaynak, dict) else kaynak)
+        try:
+            ozet = hashlib.sha256(f.read_bytes()).hexdigest()[:16]
+        except OSError:
+            ozet = None
+        simdi[ad] = ozet
+        # sayfanin kendi stil ve kodu hep gider: reddedilen bir yayin kayda gecmis olsa da sayfa eksik koda baglanmaz
+        if ozet is None or once.get(ad) != ozet or re.match(r"^defter-[0-9a-f]+\.(js|css)$", ad):
+            degisen[ad] = kaynak
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    yol.write_text(json.dumps(dict(once, **simdi), ensure_ascii=False), encoding="utf-8")
+    return degisen
 
 
 def incelt(h):
@@ -981,7 +1366,7 @@ def _cevap_metni(c, m=None):
     return metin
 
 
-def _senaryo_oku(veri, veri_yolu, sahne_d, sira_d, kk_once):
+def _senaryo_oku(veri, veri_yolu, sahne_d, sira_d, kk_once, kuru=False):
     """Senaryo sayfasindan gelenler: sahne notu, kareler, sure, kimler, uretim kaydi, onerilen sira. Kapatilmasi gereken SN- listesini dondurur."""
     s = veri.get("senaryo")
     if not isinstance(s, dict):
@@ -1014,7 +1399,8 @@ def _senaryo_oku(veri, veri_yolu, sahne_d, sira_d, kk_once):
         if yeni_u:
             p.append("uretim: %d kayit kaynaga islendi" % len(yeni_u))
         kk = kk_once.get(k) or {}
-        if not p or (kk.get("y") and str(kk.get("at", "")) >= str(d.get("updatedAt", ""))):
+        isl = (veri.get("islendi") or {}).get(k)
+        if not p or (isl and isl == belge_ozeti(d)) or (not isl and kk.get("y") and str(kk.get("at", "")) >= str(d.get("updatedAt", ""))):
             continue
         if any(x.startswith(("not:", "kare ", "sure:", "kimler:")) for x in p):
             bekleyen.append(k)
@@ -1025,27 +1411,46 @@ def _senaryo_oku(veri, veri_yolu, sahne_d, sira_d, kk_once):
         if oner and oner != simdi:
             dz = "|".join(",".join(b) for b in oner)
             print("  SIRA    onerilen sahne sirasi: %s -> uygun ise: python3 %s sahne-sira %s \"%s\"" % (dz.replace("|", " | "), BETIK, veri_yolu, dz))
-    if degisti:
+    if degisti and not kuru:
         yaz(veri_yolu, veri)
     return bekleyen
 
 
-def oku_komutu(veri_yolu, url, cevap_k, merkez_k=None, durum=None, proje=None, butce=None, eski_k=None):
-    """Defteri okur: degisen cevaplar, Merkez'den gelenler, Merkez satiri. Ajan yalniz bunu okur."""
+def oku_komutu(veri_yolu, url=None, cevap_k=None, merkez_k=None, durum=None, proje=None, butce=None, eski_k=None,
+               mesaj=None, tetik=False, merkez_yok=False, kuru=False):
+    """Gelen kutusu (surum 70): cevap yalniz ozeti kaynaktaki islendi haritasindakinden farkliysa basilir.
+    Mesaj varsa (haber) mesajdaki her cevabin cekilen belgede ya da haritada oldugu denetlenir (yoksa EKSIK, cikis 3)."""
     veri = oku(veri_yolu)
-    _gitignore()
     did = str(veri.get("id"))
-    aid = url.rstrip("/").split("/")[-1]
-    cik = pathlib.Path(veri_yolu).resolve().parent / ".merkez" / did   # okunan.json: ayni oturumda yalniz degisen okunur
-    (cik / "aktar").mkdir(parents=True, exist_ok=True)
-    for f in (cik / "aktar").glob("*.json"):
-        f.unlink()
+    url = url or veri.get("url")
+    aid = url.rstrip("/").split("/")[-1] if url else None
+    ham = ".merkez/ham/%s" % did
+    merkez_url = veri.get("merkez") or _ayar(veri_yolu).get("merkez")
+    if merkez_url and not merkez_k and not merkez_yok:
+        print('MERKEZ: once ArtifactData query url %s collection cevap where [["defter","==","%s"],["islenmedi","==",true]] out_dir %s-merkez, sonra --merkez %s-merkez ekle (bilincli atlamak: --merkez-yok)'
+              % (merkez_url, aid or "<defter url id>", ham, ham))
+        sys.exit(2)
+    haber = haber_coz(mesaj) if mesaj else None
+    if mesaj and haber is None:   # eski sayfanin (surum 56) mesaji: ozet yok, tam liste yolu
+        if not cevap_k:
+            print("ESKI MESAJ: ozetsiz (eski sayfa). Tam liste al: ArtifactData list cevap ve defter (out_dir %s), sonra oku --cevap %s" % (ham, ham))
+            sys.exit(3)
+        tetik = True
+    if haber and haber["id"] != did:
+        sys.exit("oku: mesaj %s defterine ait, bu kaynak %s" % (haber["id"], did))
+    cik = _merkez_klasoru(veri_yolu, did)
+    if not kuru:
+        _gitignore()
+        (cik / "aktar").mkdir(parents=True, exist_ok=True)
+        for f in (cik / "aktar").glob("*.json"):
+            f.unlink()
+        if (cik / "okunan.json").exists():
+            (cik / "okunan.json").unlink()   # surum 70: imlec yok, ozet haritasi var
     cevap = _belgeler(cevap_k)
     eski_k = eski_k or (cevap_k if cevap_k and (pathlib.Path(cevap_k) / "defter").is_dir() else None)
-    merkez = {k.split("__", 1)[1]: v for k, v in _belgeler(merkez_k).items() if k.startswith(aid + "__")}
-    maddeler = {str(m.get("id")): m for m in veri["items"]}
+    merkez = {k.split("__", 1)[1]: v for k, v in _belgeler(merkez_k).items() if aid and k.startswith(aid + "__")}
+    maddeler = _maddeler(veri)
     tum = dict({str(m.get("id")): m for m in veri.get("arsiv") or []}, **maddeler)
-    # eski sablon: cevap yalniz defter/<id> belgesinde (done:true); cevap belgesi yoksa oradan alinir
     sizden, kendin, sahne_d, sira_d = {}, [], {}, None
     for k, d in _belgeler(eski_k, "defter").items():
         if not isinstance(d, dict):
@@ -1079,65 +1484,162 @@ def oku_komutu(veri_yolu, url, cevap_k, merkez_k=None, durum=None, proje=None, b
                 c["label"] = d.get("label") or next((o.get("t") for o in maddeler[k].get("options") or [] if o.get("v") == d["choice"]), str(d["choice"]))
             if d.get("note"):
                 c["note"] = d["note"]
-            cevap[k] = c   # arşivdeki kararlar da Kararlar'a girer
-    # 1) islenmemis cevaplar: maddesi kaynakta duran her cevap HER okumada tam basilir (kapatilana kadar).
-    #    Eskiden "okundu" isareti basinca konuyordu; ajanin baglami kapanirsa cevap bir daha gorunmuyordu.
-    on_yol = cik / "okunan.json"
-    onceki = json.loads(on_yol.read_text(encoding="utf-8")) if on_yol.exists() else {}
-    simdi = {k: json.dumps(v, sort_keys=True, ensure_ascii=False) for k, v in cevap.items()}
+            cevap[k] = c
+    if haber and not cevap_k:   # belge cekilmeden: ajan mesajdan isler
+        for k, c in haber["cevap"].items():
+            m = maddeler.get(k) or {}
+            c["q"] = _kisa(m.get("title") or k, 100)
+            if c.get("label") and m.get("options"):   # mesajda sikkin adi gelir; kosul ve karar kaydi icin v'ye cevrilir
+                ad = {_sade(o.get("t")): o.get("v") for o in m["options"]}
+                ad.update({_sade(o.get("v")): o.get("v") for o in m["options"]})
+                parca = [_sade(c["label"])] if _sade(c["label"]) in ad else [_sade(x) for x in c["label"].split(",")]
+                if all(x.strip() in ad for x in parca):
+                    v = [ad[x.strip()] for x in parca]
+                    c["choice"] = v if m.get("coklu") else v[0]
+            cevap[k] = c
+    islendi = dict(veri.get("islendi") or {})
+    islendi0 = dict(islendi)
+    veri["islendi"] = islendi
     kk_once = {str(k.get("id")): k for k in veri.get("kararlar") or [] if isinstance(k, dict)}
-    islenmemis = [k for k in cevap if k in maddeler and not cevap[k].get("acik")]
-    sorulu = [k for k in cevap if k in maddeler and cevap[k].get("acik") and cevap[k].get("sorular")
-              and len(cevap[k]["sorular"]) > len(maddeler[k].get("yanitlar") or [])]
-    taslak = [k for k in cevap if k in maddeler and cevap[k].get("taslak") and k not in sorulu]
-    kapali = [k for k in cevap if k not in maddeler]
-    print("== %s: %d islenmemis cevap, %d yanitsiz soru, %d taslak not, %d senin eklediğin madde; %d cevap zaten kapali"
-          % (did, len(islenmemis), len(sorulu), len(taslak), len([k for k in sizden if not (kk_once.get(k) or {}).get("y")]), len(kapali)))
-    if kendin:
-        print("  KENDIN  bu turleri sorma; kendin karar ver, ⚙ bildir: " + "; ".join(kendin))
-    baslik = lambda k: _kisa(cevap[k].get("q") or (maddeler.get(k) or {}).get("title"), 70)
-    for k in sorted(islenmemis, key=lambda x: cevap[x].get("doneAt", "")):
-        print("  %s %s %s -> %s" % ("YENI   " if onceki.get(k) != simdi[k] else "BEKLIYOR", k, baslik(k), _cevap_metni(cevap[k], maddeler.get(k))))
-    for k in sorulu:
-        print("  SORU    %s %s -> %s" % (k, baslik(k), _cevap_metni(cevap[k])))
-    for k in taslak:
-        if onceki.get(k) != simdi[k]:
-            print("  TASLAK  %s %s -> %s  (tamamlanmadi; notu oku, istek ya da soruysa yanitla; secimi Tamamla gelmeden uygulama)" % (k, baslik(k), _cevap_metni(cevap[k], maddeler.get(k))))
-        else:
-            print("  TASLAK  %s degismedi: %s" % (k, _kisa(cevap[k].get("note") or cevap[k].get("label"), 80)))
-    for k, d in sorted(sizden.items()):
-        if not (kk_once.get(k) or {}).get("y"):
-            print("  SENDEN  %s %s%s" % (k, d.get("title"), (" | " + d["body"]) if d.get("body") else ""))
-    sahne_bekleyen = _senaryo_oku(veri, veri_yolu, sahne_d, sira_d, kk_once)
-    tum_id = set(tum) | set(kk_once)
-    iki_hafta = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=14)).isoformat()[:19]
-    for k in sorted(cevap):
-        if k not in tum_id and str(cevap[k].get("doneAt", "")) >= iki_hafta:
-            print("  UYARI   %s: bu cevabin maddesi kaynakta yok. Kaynak JSON canli defterden eski olabilir (baska oturum yayinlamis); "
-                  "canli sayfayi Artifact read ile al, kaynaga isle, sonra uret." % k)
-    yapilacak = islenmemis + sorulu + [k for k in sizden if not (kk_once.get(k) or {}).get("y")] + sahne_bekleyen
-    if yapilacak:
-        print("  -> isle, sonra kapat: python3 %s kapat %s %s" % (BETIK, veri_yolu, " ".join('%s "ne yaptin"' % k for k in islenmemis + [k for k in sizden if not (kk_once.get(k) or {}).get("y")] + sahne_bekleyen)))
-        if sorulu:
-            print("     soru(lar): maddeye \"yanitlar\" ekle, madde acik kalir: %s" % ", ".join(sorulu))
-    # 2) Merkez'den gelen ve defterde henuz olmayan cevaplar: deftere yazilacak
-    aktar, celiski = [], []
+    # Merkez'den gelen ve defterde olmayan cevaplar defterin cevap koleksiyonuna aktarilir, ayni yoldan islenir
+    aktar, celiski, merkez_bitti = [], [], []
     for iid, c in sorted(merkez.items()):
-        if iid in cevap and not cevap[iid].get("acik") and iid in maddeler:
+        if iid not in maddeler:
+            continue
+        d = {k: c[k] for k in ("q", "choice", "label", "note", "sinif", "ret") if c.get(k)}
+        d.update(done=True, doneAt=c.get("at") or _simdi(), kaynak="merkez")
+        if islendi.get(iid) == cevap_ozeti(d):
+            merkez_bitti.append(iid)
+            continue
+        if iid in cevap and not cevap[iid].get("acik"):
             d0 = cevap[iid]
             if (d0.get("choice"), d0.get("note")) != (c.get("choice"), c.get("note")) and str(c.get("at", "")) > str(d0.get("doneAt", "")):
                 print("  UYARI %s: defterde ve Merkez'de farkli cevap (defter: %s | Merkez, daha yeni: %s). Hangisi gecerli, tek satir teyit sor." % (iid, _cevap_metni(d0), _cevap_metni(c)))
                 celiski.append({"id": iid, "defter": _kisa(d0.get("label") or d0.get("note") or "tamam", 80), "merkez": _kisa(c.get("label") or c.get("note") or "tamam", 80)})
-        if (iid in cevap and not cevap[iid].get("acik")) or iid not in maddeler:
             continue
-        d = {k: c[k] for k in ("q", "choice", "label", "note", "sinif", "ret") if c.get(k)}
-        d.update({"doneAt": c.get("at") or datetime.datetime.utcnow().isoformat() + "Z", "kaynak": "merkez"})
-        io.open(cik / "aktar" / (iid + ".json"), "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1))
+        d.update(islenmedi=True, ozet=cevap_ozeti(d))
+        if not kuru:
+            io.open(cik / "aktar" / (iid + ".json"), "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1))
         aktar.append(iid)
         cevap[iid] = d
-        print("  %s (Merkez'den) -> %s" % (iid, _cevap_metni(d)))
-    # 3) Merkez satiri: acik sorular ve son kararlar
-    acik = [m for m in veri["items"] if not m.get("resolved") and (str(m.get("id")) not in cevap or cevap[str(m.get("id"))].get("acik"))]
+    oz = {k: _ozet(c) for k, c in cevap.items()}
+    tum_id = set(tum) | set(kk_once)
+    iki_hafta = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=14)).isoformat()[:19]
+    yeni = {k: c for k, c in cevap.items() if islendi.get(k) != oz[k]}
+    # 70 oncesi belge (islenmedi alani yok): kapali maddenin cevabi islenmis sayilir, haritaya yazilir (ilk 70 okumasi)
+    for k in [k for k in yeni if k not in maddeler and k not in islendi and "islenmedi" not in yeni[k] and not yeni[k].get("_mesaj")
+              and (k in tum_id or str(yeni[k].get("doneAt", "")) < iki_hafta)]:
+        islendi[k] = oz[k]
+        del yeni[k]
+    islenmemis = [k for k in yeni if k in maddeler and not yeni[k].get("acik")]
+    sorulu = [k for k in yeni if k in maddeler and yeni[k].get("acik") and yeni[k].get("sorular")
+              and (k in islendi0 or len(yeni[k]["sorular"]) > len(maddeler[k].get("yanitlar") or []))]
+    taslak = [k for k in yeni if k in maddeler and yeni[k].get("acik") and yeni[k].get("taslak") and k not in sorulu]
+    for k in yeni:   # gorulen taslak ve yanitlanmis eski soru haritaya: degismedikce bir daha basilmaz
+        if k in maddeler and yeni[k].get("acik") and k not in sorulu and not yeni[k].get("_kirpik"):
+            islendi[k] = oz[k]
+    degisti = [k for k in yeni if k not in maddeler and k in tum_id]
+    yabanci = [k for k in sorted(yeni) if k not in maddeler and k not in tum_id and str(yeni[k].get("doneAt", "")) >= iki_hafta]
+    senden = [k for k in sorted(sizden) if not (islendi0.get(k) == belge_ozeti(sizden[k]) or (k not in islendi0 and (kk_once.get(k) or {}).get("y")))]
+    oto = _rapor_okundu(veri, {k: yeni[k] for k in islenmemis})
+    if oto:
+        _kapat_uygula(veri, [(k, "okundu") for k in oto], cevap)
+    islenmemis = [k for k in islenmemis if k not in oto]
+    onceki = _onbellek(veri_yolu, did, "bekleyen.json")
+    print("== %s: %d islenmemis cevap, %d yanitsiz soru, %d taslak not, %d senin eklediğin madde%s"
+          % (did, len(islenmemis), len(sorulu), len(taslak), len(senden), (", %d degisen" % len(degisti)) if degisti else ""))
+    if haber and haber.get("ek"):
+        print("  EK NOT  " + _kisa(haber["ek"], 600) + "  (mesajin sonuna yazilan; oku ve gerekiyorsa yanitla)")
+    if kendin:
+        print("  KENDIN  bu turleri sorma; kendin karar ver, ⚙ bildir: " + "; ".join(kendin))
+    baslik = lambda k: _kisa((maddeler.get(k) or {}).get("title") if cevap[k].get("_mesaj") else (cevap[k].get("q") or (maddeler.get(k) or tum.get(k) or {}).get("title")), 70)
+    merkezden = lambda k: " (Merkez'den)" if cevap[k].get("kaynak") == "merkez" else ""
+    for k in sorted(islenmemis, key=lambda x: str(cevap[x].get("doneAt", ""))):
+        etiket = "BEKLIYOR" if (onceki.get(k) or {}).get("ozet") == oz[k] else "YENI   "
+        print("  %s %s %s -> %s%s" % (etiket, k, baslik(k), _cevap_metni(cevap[k], maddeler.get(k)), merkezden(k)))
+    if oto:
+        print("  OKUNDU  %s (notsuz rapor ve bilgi; kendiliginden kapandi)" % ", ".join(oto))
+    for k in sorulu:
+        print("  SORU    %s %s -> %s" % (k, baslik(k), _cevap_metni(cevap[k])))
+    for k in taslak:
+        print("  TASLAK  %s %s -> %s  (tamamlanmadi; notu oku, istek ya da soruysa yanitla; secimi Tamamla gelmeden uygulama)" % (k, baslik(k), _cevap_metni(cevap[k], maddeler.get(k))))
+    for k in senden:
+        d = sizden[k]
+        print("  SENDEN  %s %s%s" % (k, d.get("title"), (" | " + d["body"]) if d.get("body") else ""))
+    sahne_bekleyen = _senaryo_oku(veri, veri_yolu, sahne_d, sira_d, kk_once, kuru)
+    for k in degisti:
+        print("  DEGISTI %s %s -> %s  (islendikten sonra degisti; yeniden isle)" % (k, baslik(k), _cevap_metni(cevap[k], tum.get(k))))
+    for k in yabanci:
+        print("  UYARI   %s: bu cevabin maddesi kaynakta yok. Kaynak JSON canli defterden eski olabilir (baska oturum yayinlamis); "
+              "canli sayfayi Artifact read ile al, kaynaga isle, sonra uret." % k)
+    eksik = []
+    if haber:
+        for iid, h in sorted(haber["ozet"].items()):
+            c = cevap.get(iid)
+            if islendi0.get(iid) == h or (iid in oto and oz.get(iid) == h):
+                continue
+            if c is None or c.get("_kirpik") or (not c.get("_mesaj") and oz.get(iid) != h and c.get("ozet") != h):
+                eksik.append(iid)
+    kapatilacak = islenmemis + senden + sahne_bekleyen + degisti
+    if kapatilacak or sorulu:
+        print("  -> isle, sonra kapat ya da tek tur: python3 %s tur %s <<'T'  satirlar: %s" % (
+            BETIK, veri_yolu, " · ".join(["- %s ne yaptin" % k for k in kapatilacak] + ["= %s yanit" % k for k in sorulu])))
+    if aktar or merkez_bitti:
+        ops = [{"op": "set", "collection": "cevap", "doc_id": i, "file_path": str(cik / "aktar" / (i + ".json"))} for i in aktar]
+        y = []
+        if ops:
+            y.append("defter (%s) ArtifactData batch: %s" % (url, json.dumps(ops, ensure_ascii=False)))
+        mops = [{"op": "update", "collection": "cevap", "doc_id": "%s__%s" % (aid, i), "data": {"islenmedi": False}} for i in aktar + merkez_bitti]
+        y.append("Merkez (%s) ArtifactData batch: %s" % (merkez_url, json.dumps(mops, ensure_ascii=False)))
+        print("  yaz: " + " ; ".join(y))
+    if eksik:
+        print("  EKSIK   %s: mesajdaki cevap cekilen belgede yok ya da kirpik. Tam liste al: ArtifactData list cevap ve defter (out_dir %s), sonra oku --cevap %s (mesajsiz)"
+              % (", ".join(eksik), ham, ham))
+    # kararlar kaynakta birikir; ajanin yazdigi "y" (ne yapildi) korunur
+    kararlar = [{"id": k, "t": _kisa(v.get("q") if not v.get("_mesaj") else (tum.get(k) or {}).get("title"), 100) or k, "l": _l(v), "at": v.get("doneAt", "") or _simdi()}
+                for k, v in cevap.items() if k in tum and not v.get("acik")]
+    eski = {k["id"]: k for k in veri.get("kararlar") or [] if isinstance(k, dict) and k.get("id")}
+    for k in kararlar:
+        o = eski.get(k["id"]) or {}
+        eski[k["id"]] = dict(o, **{a: b for a, b in k.items() if not (a == "at" and o.get("at"))})
+    veri["kararlar"] = sorted(eski.values(), key=lambda x: x.get("at", ""), reverse=True)   # kaynakta sinirsiz
+    if not veri["kararlar"]:
+        veri.pop("kararlar")
+    eski_belge = [k for k in islenmemis + sorulu if "islenmedi" not in cevap[k] and not cevap[k].get("_mesaj")]
+    if cevap_k or eski_k:
+        print("sonraki okuma: " + ("list (islenmedi alani olmayan eski belge bekliyor: %s)" % ", ".join(eski_belge) if eski_belge
+                                   else 'cevap ve defter query where [["islenmedi","==",true]] (out_dir %s)' % ham))
+    if not kuru:
+        yaz(veri_yolu, veri)
+        bek = {k: {"yanit_gerek": _yanit_gerek(cevap[k]), "ozet": oz[k]} for k in islenmemis}
+        bek.update({k: {"yanit_gerek": True} for k in senden})
+        io.open(cik / "bekleyen.json", "w", encoding="utf-8").write(json.dumps(bek, ensure_ascii=False))
+        sn_c = {k: {"q": "Sahne " + k[3:], "doneAt": d.get("updatedAt", ""), "note": d.get("not", ""), "_bozet": belge_ozeti(d)} for k, d in sahne_d.items()}
+        onb = dict(_onbellek(veri_yolu, did, "cevaplar.json"), **sn_c)
+        onb.update({k: dict(d, _bozet=belge_ozeti(d)) for k, d in sizden.items()})
+        onb.update({k: dict(c, _ozet=oz[k]) for k, c in cevap.items()})
+        io.open(cik / "cevaplar.json", "w", encoding="utf-8").write(json.dumps(onb, ensure_ascii=False))
+        aj = {"son": _simdi(), "durum": _kisa(durum or "cevaplari okudu", 60)}
+        io.open(cik / "ajan.json", "w", encoding="utf-8").write(json.dumps(aj, ensure_ascii=False))
+        if celiski:
+            io.open(cik / "celiski.json", "w", encoding="utf-8").write(json.dumps(celiski, ensure_ascii=False))
+    if eksik:
+        sys.exit(3)
+    is_sayisi = len(islenmemis) + len(oto) + len(sorulu) + len(taslak) + len(senden) + len(sahne_bekleyen) + len(degisti) + len(aktar)
+    if (haber or tetik) and is_sayisi == 0:
+        if haber and haber["ozet"] and all(islendi0.get(i) == h for i, h in haber["ozet"].items()):
+            print("hepsi islendi: mesajdaki %d cevap daha once islendi; yapacak is yok" % len(haber["ozet"]))
+            return
+        print("SIFIR: haber geldi ama islenecek cevap yok; tam liste al: ArtifactData list cevap ve defter (out_dir %s), sonra oku --cevap %s (mesajsiz)" % (ham, ham))
+        sys.exit(3)
+
+
+def _merkez_satiri(veri, veri_yolu, url, durum=None, proje=None, butce=None):
+    """Merkez satiri: acik sorular, son kararlar, haftalik saglik. Yalniz oturum sonunda (her turda degil)."""
+    cevap = {k: v for k, v in _onbellek(veri_yolu, veri.get("id"), "cevaplar.json").items() if isinstance(v, dict)}
+    isl = veri.get("islendi") or {}
+    tum = dict({str(m.get("id")): m for m in veri.get("arsiv") or []}, **{str(m.get("id")): m for m in veri.get("items") or []})
+    acik = [m for m in veri.get("items") or [] if not m.get("resolved") and (str(m.get("id")) not in cevap or cevap[str(m.get("id"))].get("acik"))]
     def satir(m):
         r = {"id": m["id"], "t": _kisa(m.get("title"), 140), "y": m.get("type"), "p": m.get("priority")}
         for a, b, n in (("why", "w", 320), ("rec", "r", 240)):
@@ -1157,80 +1659,548 @@ def oku_komutu(veri_yolu, url, cevap_k, merkez_k=None, durum=None, proje=None, b
             if m.get(a):
                 r[b] = m[a]
         return r
-    kararlar = sorted(({"id": k, "t": _kisa(v.get("q") or (tum.get(k) or {}).get("title"), 100),
-                        "l": _l(v), "at": v.get("doneAt", "")}
-                       for k, v in cevap.items() if k in tum and not v.get("acik")), key=lambda x: x["at"], reverse=True)
-    # kararlar kaynakta birikir: ajan cevabi sildikten sonra da Merkez'in Kararlar sekmesinde kalir
-    eski = {k["id"]: k for k in veri.get("kararlar") or [] if isinstance(k, dict) and k.get("id")}
-    for k in kararlar:   # ajanin yazdigi "y" (ne yapildi) korunur
-        eski[k["id"]] = dict(k, y=eski[k["id"]]["y"]) if (eski.get(k["id"]) or {}).get("y") else k
-    kararlar = sorted(eski.values(), key=lambda x: x.get("at", ""), reverse=True)   # kaynakta sınırsız
-    if kararlar != (veri.get("kararlar") or []):
-        veri["kararlar"] = kararlar
-        yaz(veri_yolu, veri)
     surum = None
     try:
-        m_ = re.search(r"\u015fablon s\u00fcr\u00fcm\u00fc: (\d+)", SABLON.read_text(encoding="utf-8")[:6000])
+        m_ = re.search(r"şablon sürümü: (\d+)", SABLON.read_text(encoding="utf-8")[:6000])
         surum = int(m_.group(1)) if m_ else None
     except OSError:
         pass
-    sat = {"ad": veri.get("title", did).split(";")[0].strip(), "url": url, "son": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+    kararlar = veri.get("kararlar") or []
+    sat = {"ad": veri.get("title", veri.get("id")).split(";")[0].strip(), "url": url, "son": _simdi(),
            "acik": len(acik), "acil": sum(1 for m in acik if m.get("priority") == 1), "maddeler": [satir(m) for m in acik], "kararlar": kararlar[:200]}
-    if celiski:
-        sat["celiski"] = celiski
-    # haftalık sağlık: son 7 günde kapanan, ortalama bekleme, gereksiz bulunan
-    yedi = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).isoformat()
-    hafta = [v for v in cevap.values() if not v.get("acik") and str(v.get("doneAt", "")) >= yedi[:19]]
+    cel = _onbellek(veri_yolu, veri.get("id"), "celiski.json")
+    if cel:
+        sat["celiski"] = cel
+    yedi = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).isoformat()[:19]
+    hafta = [v for k, v in cevap.items() if k in tum or k in isl if not v.get("acik") and str(v.get("doneAt", "")) >= yedi]
     bek = [v["bekledi"] for v in hafta if isinstance(v.get("bekledi"), (int, float))]
     sat["saglik"] = {"kapanan": len(hafta), "ortBekleme": round(sum(bek) / len(bek)) if bek else None,
                      "gereksiz": sum(1 for v in hafta if v.get("gereksiz")), "ret": sum(1 for v in hafta if v.get("ret"))}
-    if surum:
-        sat["surum"] = surum
-    if proje:
-        sat["proje"] = proje
-    if durum:
-        sat["durum"] = _kisa(durum, 160)
-    if butce:
-        sat["butce"] = _kisa(butce, 80)
-    io.open(cik / "satir.json", "w", encoding="utf-8").write(json.dumps(sat, ensure_ascii=False, indent=1))
-    io.open(on_yol, "w", encoding="utf-8").write(json.dumps(simdi, ensure_ascii=False))
-    # kapat ve uret icin: islenmemis cevaplar ve butun cevaplar (karar kaydina secim, not, tarih buradan gider)
-    bek = {k: {"yanit_gerek": _yanit_gerek(cevap[k])} for k in islenmemis}
-    bek.update({k: {"yanit_gerek": True} for k in sizden if not (kk_once.get(k) or {}).get("y")})
-    io.open(cik / "bekleyen.json", "w", encoding="utf-8").write(json.dumps(bek, ensure_ascii=False))
-    sn_c = {k: {"q": "Sahne " + k[3:], "doneAt": d.get("updatedAt", ""), "note": d.get("not", "")} for k, d in sahne_d.items()}
-    io.open(cik / "cevaplar.json", "w", encoding="utf-8").write(json.dumps(dict(sn_c, **dict(sizden, **cevap)), ensure_ascii=False))
-    print("\nMerkez satiri: %d acik soru, %d karar -> %s" % (len(acik), len(kararlar), cik / "satir.json"))
-    # artimli okuma: bir sonraki turda yalniz degisen belgeler (her iki koleksiyon da updatedAt tasiyorsa)
-    hint = []
-    for kol, kk_ in (("cevap", cevap_k), ("defter", eski_k)):
-        bel = [d for k_, d in _belgeler(kk_, kol).items() if isinstance(d, dict) and not k_.startswith("_")] if kk_ else []
-        if bel and all(d.get("updatedAt") for d in bel):
-            hint.append("%s: query where [[\"updatedAt\", \">=\", \"%s\"]]" % (kol, max(d["updatedAt"] for d in bel)))
-        elif bel:
-            hint.append("%s: list" % kol)
-    if hint:
-        print("sonraki okumada (ayni out_dir): " + "; ".join(hint))
+    for a, b in (("surum", surum), ("proje", proje), ("durum", _kisa(durum, 160) if durum else None), ("butce", _kisa(butce, 80) if butce else None)):
+        if b:
+            sat[a] = b
+    return sat
+
+
+def oturum_sonu(veri_yolu, durum=None, proje=None, butce=None, url=None):
+    veri = oku(veri_yolu)
+    url = url or veri.get("url")
     merkez_url = veri.get("merkez") or _ayar(veri_yolu).get("merkez")
-    yazma = []
-    # ajan rozeti: sayfanin basliginda "Ajan: ... · 5 dk once · sirada senin 2 cevabin" (sablon 54)
-    io.open(cik / "ajan.json", "w", encoding="utf-8").write(json.dumps({"son": datetime.datetime.utcnow().replace(microsecond=0).isoformat() + "Z", "durum": _kisa(durum or "cevaplari okudu", 60)}, ensure_ascii=False))
-    ops = [{"op": "set", "collection": "cevap", "doc_id": i, "file_path": str(cik / "aktar" / (i + ".json"))} for i in aktar]
-    ops.append({"op": "set", "collection": "defter", "doc_id": "_ajan", "file_path": str(cik / "ajan.json")})
-    yazma.append("defter (%s) ArtifactData batch%s: %s" % (url, " (Merkez'den gelen cevaplar ve ajan rozeti)" if aktar else " (ajan rozeti)", json.dumps(ops, ensure_ascii=False)))
-    if merkez_url:
-        yazma.append("Merkez satiri: ArtifactData, url %s, collection defterler, doc_id %s, file_path %s. Satir varsa: once get, sonra update (if_version = get'in verdigi version); yoksa set" % (merkez_url, aid, cik / "satir.json"))
-    print("yapilacak yazmalar:" + ("" if merkez_url else " (Merkez kurulu degil; Merkez satiri yok)"))
-    for i, y in enumerate(yazma, 1):
-        print("  %d) %s" % (i, y))
+    if not merkez_url:
+        print("Merkez kurulu degil; Merkez satiri yok")
+        return
+    if not url:
+        sys.exit("oturum-sonu: kaynakta url yok (--url DEFTER_URL)")
+    aid = url.rstrip("/").split("/")[-1]
+    cik = _merkez_klasoru(veri_yolu, veri.get("id"))
+    cik.mkdir(parents=True, exist_ok=True)
+    sat = _merkez_satiri(veri, veri_yolu, url, durum, proje, butce)
+    io.open(cik / "satir.json", "w", encoding="utf-8").write(json.dumps(sat, ensure_ascii=False, indent=1))
+    print("Merkez satiri (%d acik, %d karar): ArtifactData url %s collection defterler doc_id %s file_path %s; satir varsa once get, sonra update (if_version), yoksa set"
+          % (sat["acik"], len(sat["kararlar"]), merkez_url, aid, cik / "satir.json"))
+
+
+# ── surum 70: tur (tek cagrida isle, kapat, yanitla, ekle) ve canli belge (ajan/canli)
+TUR_HARF = {"✎": "design", "d": "design", "⚙": "tech", "t": "tech", "ⓘ": "info", "i": "info", "▤": "report", "r": "report",
+            "☐": "task", "g": "task", "▦": "form", "f": "form"}
+TUR_SEMBOL = {"design": "✎", "tech": "⚙", "info": "ⓘ", "report": "▤", "task": "☐", "form": "▦"}
+KALIPLAR = ("evethayir", "metin", "ad", "renk")
+CANLI_SINIR = 150 * 1024
+ACIK_KARAR_SINIR = 20
+
+
+def _sik_coz(parca, i):
+    """'Belgesel* :: kisa ve gercek' -> ({v, t, d}, onerilen mi)."""
+    t, _, d = parca.partition(" :: ")
+    t, d = t.strip(), d.strip()
+    yildiz = t.endswith("*") or d.endswith("*")
+    t, d = t.rstrip("*").rstrip(), d.rstrip("*").rstrip()
+    o = {"v": chr(97 + i), "t": t}
+    if d:
+        o["d"] = d
+    return o, yildiz
+
+
+def _kalip_uygula(m, kalip, hata):
+    """Hazir soru kaliplari; "Yapma" sikki (yapma: true) her kalipta korunur ve sik sinirina sayilmaz."""
+    sec = m.setdefault("options", [])
+    if kalip == "evethayir":
+        if not sec:
+            sec += [{"v": "a", "t": "Evet"}, {"v": "b", "t": "Hayır", "d": "Yapma; olduğu gibi kalsın.", "yapma": True}]
+            m.setdefault("recv", "a")
+        elif not any(o.get("yapma") for o in sec):
+            sec[-1]["yapma"] = True
+    elif kalip == "metin":
+        mt = re.search(r'["“]([^"”]*)["”]\s*(?:->|→)\s*["“]([^"”]*)["”]', m["title"])
+        if not mt:
+            hata.append('%s: @metin basligi "şimdiki" -> "önerilen" icermeli' % m["id"])
+            return
+        simdi, oner = mt.group(1).strip(), mt.group(2).strip()
+        m["title"] = (m["title"][:mt.start()] + m["title"][mt.end():]).strip().rstrip(":").strip()
+        govde = "| Şimdiki | Önerilen |\n| --- | --- |\n| %s | %s |" % (simdi.replace("|", "/"), oner.replace("|", "/"))
+        m["body"] = govde + ("\n\n" + m["body"] if m.get("body") else "")
+        m["options"] = [{"v": "a", "t": "Böyle kalsın", "d": "Metin değişmez.", "yapma": True},
+                        {"v": "b", "t": "Önerilen", "d": "> " + oner},
+                        {"v": "c", "t": "Kendi metnim", "d": "Metni nota yaz; aynen uygulanır."}]
+        m["recv"] = "b"
+        m["rec"] = oner
+    elif kalip == "ad":
+        if not 1 <= len(sec) <= 3:
+            hata.append("%s: @ad en cok uc aday ister (| Aday1* | Aday2 | Aday3)" % m["id"])
+            return
+        sec.append({"v": chr(97 + len(sec)), "t": "Hiçbiri; başka öner", "d": "Yeni adaylar gelir.", "yapma": True})
+    elif kalip == "renk":
+        for o in sec:
+            kod = re.findall(r"#[0-9A-Fa-f]{3,8}\b", o["t"])
+            if kod and not o.get("d"):
+                o["d"] = "Renk kodu " + ", ".join(kod)
+        sec.append({"v": chr(97 + len(sec)), "t": "Şimdiki renk kalsın", "d": "Değişiklik yok.", "yapma": True})
+    else:
+        hata.append("%s: kalip @%s yok (%s)" % (m["id"], kalip, ", ".join("@" + k for k in KALIPLAR)))
+
+
+TUR_DEFTER_ALAN = ("url", "title", "subtitle")
+
+
+def tur_coz(metin):
+    """tur satirlarini islem listesine cevirir: [("+", madde) | ("-", id, not) | ("=", id, yanit) | ("~", id, alan, deger)], hatalar."""
+    islem, hata, m = [], [], None
+    def bitir():
+        if m is not None and m.get("_tablo_bekle"):
+            hata.append("%s: olcut satiri var, karsilastirma satiri yok" % m["id"])
+    for no, ham in enumerate(str(metin).splitlines(), 1):
+        if not ham.strip() or ham.lstrip().startswith("#"):
+            continue
+        if "—" in ham:
+            hata.append("satir %d: uzun tire (—) yasak" % no)
+            continue
+        if ham.startswith("  ") and ham.strip():
+            if m is None:
+                hata.append("satir %d: devam satiri bir '+' satirinin altinda olmali" % no)
+                continue
+            t = ham.strip()
+            if t.startswith("? "):
+                m["why"] = (m.get("why", "") + " " + t[2:].strip()).strip()
+            elif t.startswith("=> "):
+                m["deliver"] = t[3:].strip()
+            elif t.startswith("- "):
+                yap, _, gor = t[2:].partition(" => ")
+                adim = {"do": yap.strip()}
+                if gor.strip():
+                    adim["see"] = gor.strip()
+                m.setdefault("steps", []).append(adim)
+            elif t == ">" or t.startswith("> "):
+                m["body"] = (m["body"] + "\n" if m.get("body") is not None else "") + t[2:]
+            elif re.match(r"^(ölçüt|olcut)\s*:", t, re.I):
+                m["tablo"] = {"olcutler": [x.strip() for x in t.split(":", 1)[1].split(",") if x.strip()], "satirlar": {}}
+                m["_tablo_bekle"] = True
+            elif "|" in t and m["type"] == "form":
+                aid, _, geri = t.partition(" ")
+                parca = [x.strip() for x in geri.split("|")]
+                alan = {"id": aid, "soru": parca[0], "options": []}
+                for i, x in enumerate(p for p in parca[1:] if p):
+                    o, yildiz = _sik_coz(x, i)
+                    alan["options"].append(o)
+                    if yildiz:
+                        alan["recv"] = o["v"]
+                m.setdefault("alanlar", []).append(alan)
+            elif "|" in t and m.get("tablo"):
+                parca = [x.strip() for x in t.split("|")]
+                o, yildiz = _sik_coz(parca[0], len(m.setdefault("options", [])))
+                var = next((x for x in m["options"] if x["t"].lower() == o["t"].lower()), None)
+                if var is None:
+                    m["options"].append(o)
+                    var = o
+                if yildiz:
+                    m["recv"] = var["v"]
+                m["tablo"]["satirlar"][var["v"]] = parca[1:]
+                m.pop("_tablo_bekle", None)
+            else:
+                hata.append("satir %d: devam satiri taninmadi: %s" % (no, _kisa(t, 60)))
+            continue
+        bitir()
+        m = None
+        r = re.match(r"^\+\s+(\S+)\s+(\S+)\s+(.+)$", ham)
+        if r:
+            iid, tk, geri = r.groups()
+            tk = tk.replace("\ufe0f", "")   # ⚙️ gibi emoji bicimi
+            tm = re.match(r"^(.)(!{0,2})$", tk)
+            if not tm or tm.group(1) not in TUR_HARF:
+                hata.append("satir %d: tur %r tanimsiz (✎ ⚙ ⓘ ▤ ☐ ▦ ya da d t i r g f)" % (no, tk))
+                continue
+            tip = TUR_HARF[tm.group(1)]
+            onc = {"": 3, "!": 1, "!!": 2}[tm.group(2)]
+            kosul, kalip = None, None
+            while True:
+                bas, _, kalan = geri.partition(" ")
+                if bas in ("!", "!!"):
+                    onc = {"!": 1, "!!": 2}[bas]
+                elif re.match(r"^\?[A-Za-z0-9_.-]+=[\w,]+$", bas):
+                    km, ks = bas[1:].split("=", 1)
+                    ks = [x for x in ks.split(",") if x]
+                    kosul = {"madde": km, "sik": ks[0] if len(ks) == 1 else ks}
+                elif re.match(r"^@\w+$", bas):
+                    kalip = bas[1:]
+                else:
+                    break
+                geri = kalan
+            parca = [x.strip() for x in geri.split(" | ")]
+            baslik = parca[0]
+            if not baslik:
+                hata.append("satir %d: baslik bos" % no)
+                continue
+            m = {"id": iid, "priority": onc, "type": tip,
+                 "title": baslik if baslik.startswith(TUR_SEMBOL[tip]) else TUR_SEMBOL[tip] + " " + baslik}
+            sec = []
+            for i, x in enumerate(p for p in parca[1:] if p):
+                o, yildiz = _sik_coz(x, i)
+                sec.append(o)
+                if yildiz:
+                    m["recv"] = o["v"]
+            if sec or tip == "design":
+                m["options"] = sec
+            if kosul:
+                m["kosul"] = kosul
+            if kalip:
+                m["_kalip"] = kalip
+            islem.append(("+", m))
+            continue
+        r = re.match(r"^([-=~])\s+(\S+)\s*(.*)$", ham)
+        if r:
+            op, iid, geri = r.groups()
+            if op == "~" and "=" in iid and iid.split("=", 1)[0] in TUR_DEFTER_ALAN:   # '~ url=...': defterin kendi alani
+                alan, _, deger = (iid + (" " + geri if geri else "")).partition("=")
+                islem.append(("~", None, alan, deger.strip()))
+                continue
+            if op == "~":
+                alan, esit, deger = geri.partition("=")
+                if not esit or not alan.strip():
+                    hata.append("satir %d: '~ ID alan=deger' bicimi (defterin kendisi: '~ url=...', '~ title=...')" % no)
+                    continue
+                islem.append(("~", iid, alan.strip(), deger.strip()))
+            else:
+                islem.append((op, iid, geri.strip() or ("tamam" if op == "-" else "")))
+                if op == "=" and not geri.strip():
+                    hata.append("satir %d: '= ID yanit' yanitsiz" % no)
+            continue
+        hata.append("satir %d: taninmadi: %s" % (no, _kisa(ham, 60)))
+    bitir()
+    for it in islem:
+        if it[0] == "+":
+            it[1].pop("_tablo_bekle", None)
+    return islem, hata
+
+
+def _madde_dosyalari(it):
+    d = set()
+    for alan in ("gorseller", "ekler", "karsilastir"):
+        for g in it.get(alan) or []:
+            u = str((g or {}).get("url", "")) if isinstance(g, dict) else ""
+            if not u or re.match(r"^[a-z]+:", u, re.I):
+                continue
+            if g.get("tur") == "paket":
+                d |= {u.rstrip("/") + "/" + f for f in g.get("dosyalar") or []}
+            else:
+                d.add(u)
+    return d
+
+
+def _taban(items):
+    return {"taban": _json_ozet(items), "maddeler": {str(m.get("id")): _json_ozet(m) for m in items},
+            "dosyalar": sorted(set().union(*[_madde_dosyalari(m) for m in items]) if items else [])}
+
+
+def _bekleyenler(veri, cevaplar):
+    mm = _maddeler(veri)
+    isl = veri.get("islendi") or {}
+    return sorted(k for k, c in cevaplar.items() if k in mm and isinstance(c, dict) and not c.get("acik") and isl.get(k) != _ozet(c))
+
+
+def canli_hazirla(veri, veri_yolu, durum=None, taban=None):
+    """ajan/canli belgesi (0.4): tabana gore yeni ya da degisen maddeler, silinenler, islendi haritasi, rozet.
+    Dondurur: (yol, uyari listesi) ya da (None, [neden])."""
+    did = veri.get("id")
+    cik = _merkez_klasoru(veri_yolu, did)
+    cik.mkdir(parents=True, exist_ok=True)
+    if taban is None:
+        taban = _onbellek(veri_yolu, did, "taban.json")
+    if not taban.get("taban"):
+        return None, ["taban yok (bu defter 70 ile yayinlanmadi): tam yayin gerekli: uret --yayin, sonra Artifact publish"]
+    items = veri.get("items") or []
+    bm = taban.get("maddeler") or {}
+    degisen = [m for m in items if bm.get(str(m.get("id"))) != _json_ozet(m)]
+    sil = [i for i in bm if i not in {str(m.get("id")) for m in items}]
+    onceki = _onbellek(veri_yolu, did, "canli.json")
+    aj = _onbellek(veri_yolu, did, "ajan.json")
+    cev = _onbellek(veri_yolu, did, "cevaplar.json")
+    belge = {"taban": taban["taban"], "surum": int(onceki.get("surum") or 0) + 1, "at": _simdi(), "items": degisen, "sil": sil,
+             "islendi": veri.get("islendi") or {},
+             "rozet": {"durum": _kisa(durum or aj.get("durum") or "cevaplari isledi", 60), "bekleyen": _bekleyenler(veri, cev), "at": _simdi()}}
+    yol = cik / "canli.json"
+    metin = json.dumps(belge, ensure_ascii=False, separators=(",", ":"))
+    io.open(yol, "w", encoding="utf-8").write(metin)
+    uyari = []
+    if len(metin.encode("utf-8")) > CANLI_SINIR:
+        uyari.append("canli birikim %d KB > 150 KB: tam yayin gerekli (uret --yayin)" % (len(metin.encode("utf-8")) // 1024))
+    yeni_dosya = set().union(*[_madde_dosyalari(m) for m in degisen]) - set(taban.get("dosyalar") or []) if degisen else set()
+    if yeni_dosya:
+        uyari.append("yeni dosya (%s) canli belgeyle gitmez: tam yayin gerekli (uret --yayin)" % ", ".join(sorted(yeni_dosya)[:3]))
+    return yol, uyari
+
+
+def _acik_karar(veri):
+    return sum(len(m.get("alanlar") or []) if m.get("type") == "form" else 1 for m in veri.get("items") or [] if m.get("type") in ("design", "form"))
+
+
+def _canli_yazma(veri, yol):
+    return "ArtifactData set url %s collection ajan doc_id canli file_path %s" % (veri.get("url") or "<defter url>", yol)
+
+
+def tur(veri_yolu, metin, durum=None, mesaj=None):
+    veri = oku(veri_yolu)
+    islem, hata = tur_coz(metin)
+    if hata:
+        sys.exit("tur: hicbir sey yazilmadi\n  " + "\n  ".join(hata))
+    once_hata = set(yapisal(veri)[0])
+    did = veri.get("id")
+    cevaplar = _onbellek(veri_yolu, did, "cevaplar.json")
+    haber = None
+    if mesaj:   # 70: haber mesaji cevaplari tasir; ayri oku cagrisi gerekmez, mesaj burada dogrulanir
+        haber = haber_coz(mesaj)
+        if haber is None:
+            print("tur: mesaj eski bicimde (ozetsiz): hicbir sey yazilmadi. Tam okuma: cevap ve defter list, sonra oku --cevap")
+            sys.exit(3)
+        eksik = [i for i, c in haber["cevap"].items() if c.get("_kirpik")] + (["+%d" % haber["kalan"]] if haber.get("kalan") else [])
+        eksik += [i for i in haber["ozet"] if i not in haber["cevap"]]
+        if eksik:
+            print("EKSIK %s: mesajda kirpik ya da eksik cevap; hicbir sey yazilmadi. Tam okuma: cevap ve defter list, sonra oku --cevap" % ", ".join(eksik))
+            sys.exit(3)
+        cevaplar = dict(cevaplar, **{i: c for i, c in haber["cevap"].items()})
+        if haber.get("ek"):
+            print("EK NOT  " + _kisa(haber["ek"], 600))
+    kk = {str(k.get("id")) for k in veri.get("kararlar") or [] if isinstance(k, dict)}
+    eklenen, kapat_ciftleri, yanit, degis = [], [], [], []
+    simdi = _simdi()
+    ipucu = []
+    for op in islem:
+        if op[0] == "+":
+            m = op[1]
+            kalip = m.pop("_kalip", None)
+            if kalip:
+                _kalip_uygula(m, kalip, hata)
+            if m["type"] == "design" and m.get("recv") and not m.get("rec"):
+                o = next((x for x in m.get("options") or [] if x["v"] == m["recv"]), None)
+                if o:
+                    m["rec"] = o["t"]
+            if m["id"] in kk and m["id"] not in {str(x.get("id")) for x in veri["items"]}:
+                hata.append("%s: bu id daha once kullanildi (karar kaydinda); yeni id ver" % m["id"])
+                continue
+            eski = next((x for x in veri["items"] if str(x.get("id")) == m["id"]), None)
+            m["acildi"] = (eski or {}).get("acildi") or simdi
+            if eski is not None:   # var olan madde: tamamlanmissa sayfa onu Acik'a geri alir
+                m["duzenlendi"] = simdi
+                fark = sorted(k for k in set(m) | set(eski) if k not in ("acildi", "duzenlendi", "taban") and m.get(k) != eski.get(k))
+                if 0 < len(fark) <= 2:
+                    ipucu.append("%s: yalniz %s degisti; '~ %s alan=deger' yeter, maddeyi yeniden yazma" % (m["id"], ", ".join(fark), m["id"]))
+            else:   # kisa madde kipi
+                if isinstance(m.get("why"), str) and cumle_say(m["why"]) > 1:
+                    ipucu.append("%s: why tek cumle olsun" % m["id"])
+                if any(len(str(o.get("d") or "")) > 80 for o in m.get("options") or []):
+                    ipucu.append("%s: sik aciklamasi 80 karakteri gecmesin; gerekmiyorsa yazma" % m["id"])
+            veri["items"] = [x for x in veri["items"] if str(x.get("id")) != m["id"]] + [m]
+            eklenen.append(m["id"])
+        elif op[0] == "-":
+            kapat_ciftleri.append((op[1], op[2]))
+        elif op[0] == "=":
+            mm = _maddeler(veri)
+            hedef = mm.get(op[1])
+            if hedef is None:
+                hata.append("%s: yanitlanacak madde yok" % op[1])
+                continue
+            if hedef.get("_form"):
+                hedef = next(x for x in veri["items"] if str(x.get("id")) == hedef["_form"])
+            c = cevaplar.get(op[1]) or {}
+            sq = [q.get("q") if isinstance(q, dict) else q for q in c.get("sorular") or []]
+            hedef.setdefault("yanitlar", []).append({"q": _kisa(sq[-1] if sq else (c.get("note") or "soru"), 300), "a": op[2]})
+            hedef["duzenlendi"] = simdi
+            if c:
+                veri.setdefault("islendi", {})[op[1]] = _ozet(c)
+            yanit.append(op[1])
+        else:
+            _, iid, alan, deger = op
+            if iid is None:
+                veri[alan] = deger
+                continue
+            m = next((x for x in veri["items"] if str(x.get("id")) == iid), None)
+            if m is None:
+                hata.append("%s: degistirilecek madde yok" % iid)
+                continue
+            if deger == "-":
+                m.pop(alan, None)
+            else:
+                try:
+                    m[alan] = json.loads(deger) if re.match(r'^(\[|\{|"|-?\d|true$|false$|null$)', deger) else deger
+                except ValueError:
+                    m[alan] = deger
+            m["duzenlendi"] = simdi   # tamamlanmis madde sayfada Acik'a geri doner
+            degis.append(iid)
+    kapanan, kendi = _kapat_uygula(veri, kapat_ciftleri, cevaplar) if kapat_ciftleri else ([], [])
+    oto = _rapor_okundu(veri, cevaplar)
+    if oto:
+        k2, _ = _kapat_uygula(veri, [(k, "okundu") for k in oto], cevaplar)
+        kapanan += k2
+    yeni_hata = [h for h in yapisal(veri)[0] if h not in once_hata]
+    if hata or yeni_hata:
+        sys.exit("tur: hicbir sey yazilmadi\n  " + "\n  ".join(hata + yeni_hata))
+    yaz(veri_yolu, veri)
+    if haber:   # mesajdaki cevaplar onbellege: sonraki kapat ve yanitla ayni cevabi gorur
+        onb = _onbellek(veri_yolu, did, "cevaplar.json")
+        onb.update(haber["cevap"])
+        cik = _merkez_klasoru(veri_yolu, did)
+        cik.mkdir(parents=True, exist_ok=True)
+        io.open(cik / "cevaplar.json", "w", encoding="utf-8").write(json.dumps(onb, ensure_ascii=False))
+    yol, uyari = canli_hazirla(veri, veri_yolu, durum)
+    if haber:
+        isl = veri.get("islendi") or {}
+        kalan = [i for i, h in haber["ozet"].items() if isl.get(i) != h]
+        if kalan:
+            uyari.append("mesajda islenmeden kalan: %s (sonraki turda yine gelir; isle ya da - ile kapat)" % ", ".join(kalan))
+    ak = _acik_karar(veri)
+    if ak > ACIK_KARAR_SINIR:
+        uyari.append("acik karar %d > %d: dolgu soru sorma, cevabi belli olani kendin ver (⚙)" % (ak, ACIK_KARAR_SINIR))
+    ozet = "tur: %d eklendi, %d kapandi%s, %d yanitlandi, %d degisti" % (
+        len(eklenen), len(kapanan), (" (%d kendiliginden)" % (len(kendi) + len(oto))) if kendi or oto else "", len(yanit), len(degis))
+    print(ozet + ("; yaz: " + _canli_yazma(veri, yol) if yol else ""))
+    uyari = uyari + ipucu
+    if uyari:
+        print("uyari: " + "; ".join(uyari))
+
+
+ISLER = ("tam-okuma", "yukselt", "tarama", "merkez")
+
+
+def isci(is_, veri_yolu=None):
+    """Kucuk model (Agent, model: haiku) icin hazir istem: arac cagrilari ve ana ajana donecek en cok 15 satir."""
+    if is_ not in ISLER:
+        sys.exit("isci: is %s (%s)" % (is_ or "yok", ", ".join(ISLER)))
+    b = "python3 %s" % BETIK
+    kural = ("Kurallar: karar verme, madde yazma, kapatma, yanitlama, kullaniciya soru sorma. Yalniz asagidaki araclari sirayla cagir. "
+             "Bir adim hata verirse dur ve hatayi aynen dondur. Ana ajana en cok 15 satir don; yorum ve oneri ekleme.")
+    if is_ == "tarama":
+        kok = pathlib.Path(veri_yolu or "docs/defterler/veri")
+        kok = kok if kok.is_dir() else kok.parent
+        merkez = _ayar(str(kok / "x.json")).get("merkez")
+        satir = []
+        if merkez:
+            satir.append('- once bir kez: ArtifactData query url %s collection cevap where [["islenmedi","==",true]] out_dir .merkez/ham/_merkez' % merkez)
+        for f in sorted(kok.glob("*.json")):
+            try:
+                v = json.loads(f.read_text(encoding="utf-8"))
+            except ValueError:
+                continue
+            if not isinstance(v, dict) or not v.get("url") or v.get("kapandi") or "items" not in v:
+                continue
+            ham = ".merkez/ham/%s" % v.get("id")
+            al = "list" if "islendi" not in v else 'query where [["islenmedi","==",true]]'   # 70 oncesi belgede islenmedi alani yok
+            satir.append("- %s: ArtifactData %s, url %s, collection cevap ve collection defter, out_dir %s; sonra Bash: %s oku %s --cevap %s %s --kuru"
+                         % (v.get("id"), al, v["url"], ham, b, f, ham, "--merkez .merkez/ham/_merkez" if merkez else "--merkez-yok"))
+        print("Gorev: butun defterlerde islenmemis cevap taramasi. " + kural)
+        print("Her defter icin:\n" + ("\n".join(satir) or "- (url'si olan acik defter yok)"))
+        print("Don: defter basina tek satir '<id>: N islenmemis (ID'ler), M soru, T taslak' ya da '<id>: temiz'. --kuru hicbir sey yazmaz; EKSIK ya da SIFIR gorursen '<id>: tam liste gerek' yaz.")
+        return
+    if not veri_yolu:
+        sys.exit("isci %s: VERI.json gerekli" % is_)
+    v = oku(veri_yolu)
+    did, url = v.get("id"), v.get("url") or "<defter url>"
+    aid = url.rstrip("/").split("/")[-1]
+    ham = ".merkez/ham/%s" % did
+    merkez = v.get("merkez") or _ayar(veri_yolu).get("merkez")
+    mq = ('ArtifactData query url %s collection cevap where [["defter","==","%s"]] out_dir %s-merkez (tam okuma: islenmedi suzgeci yok)' % (merkez, aid, ham)) if merkez else None
+    mbay = ("--merkez %s-merkez" % ham) if merkez else "--merkez-yok"
+    sayfa = pathlib.Path(veri_yolu).resolve().parent.parent / ("%s.html" % did)
+    try:
+        sayfa = sayfa.relative_to(pathlib.Path.cwd().resolve())
+    except ValueError:
+        pass
+    if is_ == "tam-okuma":
+        adim = ["ArtifactData list url %s collection cevap out_dir %s" % (url, ham), "ArtifactData list url %s collection defter out_dir %s" % (url, ham)]
+        adim += [mq] if mq else []
+        adim.append("Bash: %s oku %s --cevap %s %s" % (b, veri_yolu, ham, mbay))
+        don = "oku ciktisinin YENI, BEKLIYOR, SORU, TASLAK, SENDEN, DEGISTI, SAHNE, UYARI, EKSIK satirlarini aynen (uzunsa satiri 300 karakterde kes, sigmazsa sona '+N satir' yaz) ve son satirdaki tur talimatini."
+        gorev = "%s defterinin cevaplarini tam liste ile oku" % did
+    elif is_ == "yukselt":
+        adim = ["ArtifactData list url %s collection cevap out_dir %s; ayni list collection defter (cevap kaybolmasin)" % (url, ham)]
+        adim += [mq] if mq else []
+        adim += ["Bash: %s oku %s --cevap %s %s" % (b, veri_yolu, ham, mbay),
+                 "Kaynak yoksa: Artifact read url %s, sonra Bash: %s ice-al <kaydedilen sayfa> %s" % (url, b, veri_yolu),
+                 "Bash: %s %s %s --yayin" % (b, veri_yolu, sayfa),
+                 "Ayni mesajda iki arac paralel: Artifact publish file_path %s url %s files = ciktidaki 'files' (yoksa files verme); ArtifactData set ciktidaki ajan/canli yazmasi. "
+                 "Sablon 54'ten eski defterse publish'e bir kez capabilities tam: %s. "
+                 "Publish 'canli surumu gormedin' (viewed) ya da 'okumadigin dosya' diye reddedilirse: oku UYARI vermediyse ret mesajindaki dosyalari read ile oku ve ayni publish'i bir kez yeniden gonder; UYARI verdiyse dur" % (sayfa, url, YETENEK)]
+        don = "yayin sonucu (basarili ya da ret nedeni), oku ciktisindaki cevap satirlari aynen."
+        gorev = "%s defterini surum 70'e yukselt" % did
+    else:
+        adim = ["Bash: %s oturum-sonu %s --durum \"<ana ajanin verdigi tek satir>\"" % (b, veri_yolu),
+                "Ciktidaki Merkez yazmasi: ArtifactData get (Merkez url, collection defterler, doc_id %s); varsa update (if_version = get'in version'i, file_path), yoksa set" % aid]
+        don = "tek satir: Merkez satiri yazildi ya da hata."
+        gorev = "%s defterinin Merkez satirini oturum sonunda yaz" % did
+    print("Gorev: %s. %s" % (gorev, kural))
+    for i, x in enumerate(adim, 1):
+        print("%d. %s" % (i, x))
+    print("Don: " + don)
+
+
+YETENEK = ('{"db": {}, "assets": {}, "downloads": true, "comments": {}, "sample": {}, "user": {"scopes": ["profile"]}, '
+           '"mcp": {"servers": [{"server": "Google Drive", "tools": ["search_files", "create_file", "download_file_content", "trash_file"]}]}}')
+
+
+def _sade(t):
+    """Turkce harfleri ve buyuk harfi esitler: 'Görünüş' == 'gorunus'."""
+    t = str(t).replace("I", "ı").replace("İ", "i").lower()
+    return t.translate(str.maketrans("çğıöşüâî", "cgiosuai"))
+
+
+def yardim(konu=None):
+    """AYRINTI.md'den konusu eslesen '## ' bolumlerini basar; ajan butun dosyayi okumaz."""
+    yol = pathlib.Path(__file__).resolve().parent / "AYRINTI.md"
+    if not yol.exists():
+        sys.exit("yardim: AYRINTI.md yok (" + str(yol) + ")")
+    bolumler, ad, satir = [], None, []
+    for s in yol.read_text(encoding="utf-8").splitlines():
+        if s.startswith("## "):
+            if ad:
+                bolumler.append((ad, satir))
+            ad, satir = s[3:].strip(), [s]
+        elif ad:
+            satir.append(s)
+    if ad:
+        bolumler.append((ad, satir))
+    if not konu:
+        print("bolumler: " + " · ".join(b for b, _ in bolumler))
+        return
+    k = _sade(konu)
+    bulunan = [x for x in bolumler if k in _sade(x[0])] or [x for x in bolumler if k in _sade("\n".join(x[1]))]
+    if not bulunan:
+        print("yardim: '%s' yok. bolumler: %s" % (konu, " · ".join(b for b, _ in bolumler)))
+        return
+    for _, sat in bulunan[:2]:
+        print("\n".join(sat).strip() + "\n")
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
+    def sec(ad):
+        return a[a.index(ad) + 1] if ad in a and a.index(ad) + 1 < len(a) else None
+    def stdin_ya_da(x):
+        if x in (None, "-"):
+            return sys.stdin.read()
+        return io.open(x, encoding="utf-8").read()
     if a[:1] == ["ekle"] and len(a) == 3:
         ekle(a[1], a[2])
     elif a[:1] == ["sil"] and len(a) >= 3:
         sil(a[1], a[2:])
+    elif a[:1] == ["sahne"] and len(a) >= 3 and a[2] == "--toplu":
+        sahne_toplu(a[1], stdin_ya_da(a[3] if len(a) > 3 else "-"))
     elif a[:1] == ["sahne"] and len(a) == 5:
         sahne(a[1], a[2], a[3], a[4])
     elif a[:1] == ["sahne-ekle"] and len(a) >= 5:
@@ -1249,17 +2219,31 @@ if __name__ == "__main__":
         yanitla(a[1], a[2], a[3], a[4])
     elif a[:1] == ["kapat"] and len(a) >= 4:
         kapat(a[1], a[2:])
+    elif a[:1] == ["tur"] and len(a) >= 2:
+        p = [x for i, x in enumerate(a[2:], 2) if not x.startswith("--") and a[i - 1] not in ("--durum", "--mesaj", "--mesaj-dosya")]
+        ms = sec("--mesaj") or (io.open(sec("--mesaj-dosya"), encoding="utf-8").read() if sec("--mesaj-dosya") else None)
+        tur(a[1], stdin_ya_da(p[0] if p else "-"), sec("--durum"), ms)
+    elif a[:1] == ["oturum-sonu"] and len(a) >= 2:
+        oturum_sonu(a[1], sec("--durum"), sec("--proje"), sec("--butce"), sec("--url"))
+    elif a[:1] == ["isci"]:
+        isci(a[1] if len(a) > 1 else None, a[2] if len(a) > 2 else None)
+    elif a[:1] == ["yardim"]:
+        yardim(" ".join(a[1:]) or None)
     elif a[:1] == ["liste"] and len(a) == 2:
         liste(a[1])
     elif a[:1] == ["oku"] and len(a) >= 2:
-        def sec(ad):
-            return a[a.index(ad) + 1] if ad in a and a.index(ad) + 1 < len(a) else None
-        if not sec("--url"):
-            sys.exit("oku: --url DEFTER_URL gerekli (--cevap KLASOR cevap varsa)")
-        oku_komutu(a[1], sec("--url"), sec("--cevap"), sec("--merkez"), sec("--durum"), sec("--proje"), sec("--butce"), sec("--eski"))
+        veri0 = oku(a[1])
+        if not (sec("--url") or veri0.get("url")):
+            sys.exit("oku: kaynakta url yok; --url DEFTER_URL ver")
+        mesaj = sec("--mesaj")
+        if mesaj == "-" or "--mesaj-dosya" in a:
+            mesaj = stdin_ya_da(sec("--mesaj-dosya") if "--mesaj-dosya" in a else "-")
+        oku_komutu(a[1], sec("--url"), sec("--cevap"), sec("--merkez"), sec("--durum"), sec("--proje"), sec("--butce"), sec("--eski"),
+                   mesaj=mesaj, tetik="--tetik" in a, merkez_yok="--merkez-yok" in a, kuru="--kuru" in a)
     elif len([x for x in a if not x.startswith("--")]) == 2:
         p = [x for x in a if not x.startswith("--")]
         YAYINDA = "--yayinda" in a
-        uret(p[0], p[1], tek="--tek" in a)
+        uret(p[0], p[1], tek="--tek" in a, yayin="--yayin" in a, ayrinti="--ayrinti" in a)
     else:
-        sys.exit(__doc__)
+        print(__doc__.strip())
+        sys.exit(1 if a else 0)

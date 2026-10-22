@@ -51,6 +51,14 @@ Bir isteğe bağlı alan daha var:
 
 - `dene`: seçeneği işaretlemenin sayfayı hemen o hâle getirdiği maddeler için, `{"ayar": "onerimAcik", "deger": {"acik": true, "kapali": false}}`. Deneyim gerektiren her karar böyle sorulur: Kullanıcı şıkkı işaretler, sayfa o davranışa geçer, sonra Tamamla der. Tanımlı ayarlar: `onerimAcik`, `ustSeritTek`, `tamamlaGit` (`ust`, `siradaki`, `yerinde`), `raporKatla`, `sonaAt`. Defterin varsayılanları en üstte `"ayarlar": {...}` ile verilir.
 
+Sürüm 70 ile üç madde biçimi daha var (ayrıntı §31):
+
+- **Form** (`"type": "form"`): kısa soruları tek kartta toplar. `"alanlar": [{"id": "K1", "soru": "Logo rengi?", "options": [{"v": "a", "t": "Lacivert"}, {"v": "b", "t": "Siyah"}], "recv": "a"}]`. Alan id'si madde id'leriyle aynı ad alanındadır ve tekrar edemez. Sayfa her alanı ayrı cevap belgesi (`cevap/K1`) olarak yazar; kart tek Tamamla ile hepsini tamamlar. Ajan her alanı ayrı karar gibi işler ve kapatır; son alan kapanınca form kapanır.
+- **Karşılaştırma**: herhangi bir `design` maddesinde `"tablo": {"olcutler": ["Fiyat", "Hız"], "satirlar": {"a": ["30 $", "orta"], "b": ["20 $", "hızlı"]}}`. Satır anahtarı şıkkın `v`si, hücre sayısı ölçüt sayısı kadardır. Sayfa tabloyu çizer; satıra basmak şıkkı seçer.
+- **Koşullu madde**: `"kosul": {"madde": "K3", "sik": "a"}` (`sik` liste olabilir). Sayfa koşul tutmazsa maddeyi gizler. Ajan ana maddeyi kapatınca koşulu tutmayan çocuklar `gereksiz` olarak kendiliğinden kapanır.
+
+Şıkta `"yapma": true` "Yapma" şıkkını işaretler; üç şık sınırına sayılmaz (kalıplar kendisi koyar).
+
 `id` sabittir, sonradan değişmez. `priority`: 1 acil (iş duruyor), 2 önemli, 3 sonra. `recv` önerilen seçeneğin `v` değeridir; kullanıcı "Önerilenleri kabul et" derse bu seçilir.
 
 ## 5. Madde yazma kuralları
@@ -91,7 +99,7 @@ Biçim kuralı `YAZIM-KURALI.md`'de: bir paragraf bir fikir, liste paragrafa gö
 
 ## 7. Cevapları okumak
 
-`SKILL.md` "oku" bölümü. Kısaca: `cevap` ve `defter` koleksiyonları `out_dir`'e, `defter-yap.py oku`, her cevabı `kapat` ile kapat.
+`SKILL.md` "Önce oku, sonra konuş" bölümü. Kısaca: "Defteri doldurdum" mesajıyla `defter-yap.py oku --mesaj`, eksik ya da sıfırsa tam liste ve `oku --cevap`, işle, hepsini tek `tur` ile kapat ve yanıtla, `ajan/canli` belgesini yaz. Ayrıntı `yardim mesaj`, `yardim tur`.
 
 ## 8. Kullanıcı sayfada ne yapabiliyor
 
@@ -344,3 +352,26 @@ Metindeki `[O3]` gibi madde göndermesi tıklanır, maddeye gider. Kaynakta `sen
 | Sahne sırası | Sürükle bırak ya da ↑ ↓; ajana öneri olarak gider | Tek satır ve hazır `sahne-sira` komutu |
 | Okuma modu | Tam ekran, büyük yazı, ← → sahne, sesli okuma; prompt alanları görünmez | Yok |
 | Prompt kutusu | Adında "Prompt" geçen alan kopyalanır kutu | Yok |
+
+## 31. Sürüm 70 ile gelenler: güvenilir okuma, token dostu defter
+
+Kaynak kararlar: Atölye D136, D138, D139, D140, D141. Hedef: 40 kararlı testte defter maliyeti 5,70 $'dan 3 ile 3,5 $'a.
+
+| Ne | Nasıl | Ajana maliyeti |
+| --- | --- | --- |
+| Cevap özeti | Her cevabın 8 haneli özeti (FNV-1a; `kur/ozet-ornekleri.json`); sayfa ve üreteç aynı tanımı kullanır | Yok |
+| Gelen kutusu | Sayfa her yazışta `islenmedi: true` ve `ozet` yazar; ajan `query where [["islenmedi","==",true]]` ile yalnız işlenmemişi çeker. Kaynakta `islendi: {id: özet}`; `oku` özeti farklı olanı basar | Eksi: tam liste yok |
+| Haber mesajı | Tek satır, cevaplar ve `#h` özet bloğuyla; ajan çoğu turda belge çekmeden mesajdan işler (`oku --mesaj`) | Eksi |
+| Bekçiler | Mesajda olup çekilmeyen cevap `EKSIK`, haber gelip iş yoksa `SIFIR` (çıkış 3, tam liste); Merkez kuruluyken `--merkez` yoksa çıkış 2 | Yok |
+| `tur` | Ekle, kapat, yanıtla, değiştir tek çağrıda; kısa satır dilbilgisi ve kalıplar (`@evethayir`, `@metin`, `@ad`, `@renk`) | Eksi: JSON yazılmaz |
+| Canlı belge | `ajan/canli`: tabana göre yeni ve değişen maddeler, silinenler, `islendi`, rozet. Sayfa yeniden yüklenmeden uygular | Eksi: ara turda yayın yok |
+| Sessiz çıktı | Komutlar başarıda en çok iki satır; yayın haritası yalnız `--yayin` ile ve değişen dosyalar; `--ayrinti` eski çıktı | Eksi |
+| Kendiliğinden kapanış | Notsuz tamamlanan rapor ve bilgi `okundu`; koşulu tutmayan çocuk `gereksiz` | Eksi |
+| Toplu sahne | `sahne VERI.json --toplu -` ile sahne satırları tek çağrıda | Eksi |
+| İşçi | `isci tam-okuma, yukselt, tarama, merkez`: küçük model için hazır istem | Eksi: ana bağlam büyümez |
+| Oturum sonu | Merkez satırı yalnız oturum sonunda (`oturum-sonu`) | Eksi |
+| Form, karşılaştırma, koşul | §4 | Yok |
+
+#### Geri uyum
+
+Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam liste yolunu söyler; `islenmedi` alanı olmayan eski belge varken "sonraki okuma: list" basar. İlk 70 okumasında kapalı maddelerin cevapları işlenmiş sayılır ve haritaya yazılır. Eski kaynak JSON'lar olduğu gibi üretilir; ilk tam yayında taban oluşur.
