@@ -144,7 +144,7 @@ Hepsi `oku` çıktısında yazılı; belgeyi ayrıca açma.
 - Başka oturumun defterini yükseltirken kaynak canlı sayfadan eski olabilir: `oku` UYARI verirse önce canlıyı al.
 - Kaynak JSON yoksa (sohbet ortamı, başka oturumun defteri): canlı sayfayı Artifact read ile kaydet, `defter-yap.py ice-al SAYFA.html docs/defterler/veri/<ad>.json` maddeleri kaynağa çıkarır. Sayfa maddeleri ayrı `veri.json`'da tutuyorsa (şablon 50 ve öncesi) o dosyayı oku; kaynak odur.
 - Kapanmış defter: kaynağa `"kapandi": "YYYY-AA-GG"`; kanca onu bildirmez, yükseltilmez.
-- Güncelle: kaynak repoyu çek, `kur/projeye-kur.py` çalıştır, SKILL.md'yi yeniden oku.
+- Güncelle: yeni sürümü kullanıcı eklenti olarak yükler; sen dışarıdan dosya indirmezsin. Sonra SKILL.md'yi yeniden oku.
 
 ## Bütçe
 | İş | Ne okursun | Yaklaşık |
