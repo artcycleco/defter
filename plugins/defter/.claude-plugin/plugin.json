@@ -4,10 +4,11 @@
   "author": {
     "name": "Artcycle LABS"
   },
-  "version": "71.1.0",
+  "version": "71.1.1",
   "license": "MIT",
   "homepage": "https://github.com/artcycleco/defter",
   "repository": "https://github.com/artcycleco/defter",
+  "icon": "./icon.png",
   "keywords": [
     "decision",
     "notebook",
