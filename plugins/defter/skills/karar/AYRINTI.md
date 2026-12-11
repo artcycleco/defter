@@ -11,6 +11,8 @@ Akademik kaynak araştırmasının protokolü `${CLAUDE_SKILL_DIR}/ARASTIRMA-PRO
 ## Güncelleme
 - Eklentinin yeni sürümü kullanıcının işidir: claude.ai'da yeni zip yüklenir, Claude Code'da eklenti kendi komutlarıyla güncellenir. Ajan dışarıdan kod indirmez, kendini güncellemez.
 - Eski şablonla yayınlanmış bir defteri ilk dokunuşta "yükselt" (`yardim yükselt`).
+- `goc` (oturum başı, yerel, ağ yok): eski kopya (`guncelle.py`, `merkez/`, eski şablon), eski indirme talimatlı beceri, `guncelle.py` kancası, ayardaki `merkez` için `ESKI` yazar; `--uygula` bunları temizler, eski kopyayı bu sürümle değiştirir (SKILL.md'de ad ve açıklama kalır). Eski şablonla yayınlanmış açık defterler `YUKSELT` olur; tam yayın kaynağa `sablon` yazar, sonra liste boşalır.
+- Defter Merkezi 71'de kalktı ve geri gelmez. Kullanıcı Merkez isterse bu notu göster.
 
 ## Ayar
 `docs/defterler/ayar.json`: `{"ad": "...", "eposta": "..."}`.

@@ -22,6 +22,7 @@ Ekle:    python3 defter-yap.py ekle VERI.json MADDE.json   (ya da - ile stdin; n
 Sil:     python3 defter-yap.py sil VERI.json D31 D32
 Liste:   python3 defter-yap.py liste VERI.json            (id, tur, oncelik, baslik; JSON'u okumadan)
 Goster:  python3 defter-yap.py goster VERI.json D31 [S4]  (tek maddeyi ya da senaryo sahnesini kisa basar)
+Goc:     python3 defter-yap.py goc [PROJE] [--uygula]   (71: Merkez, eski kopya, eski kanca; eski sablonla yayinlanmis defterler)
 Isci:    python3 defter-yap.py isci tam-okuma|yukselt|tarama [VERI.json]   (kucuk model icin hazir istem)
 Yardim:  python3 defter-yap.py yardim [konu]               (AYRINTI.md'den tek bolum; konusuz: bolum listesi)
 Senaryo: python3 defter-yap.py sahne VERI.json S4 Alan "metin"      (Alan: ad, bagli, sure, kimler, kare ya da Goruntu, Ses...; "-" siler)
@@ -33,9 +34,18 @@ Senaryo: python3 defter-yap.py sahne VERI.json S4 Alan "metin"      (Alan: ad, b
 Ice al:  python3 defter-yap.py ice-al SAYFA.html VERI.json            (yayindaki sayfanin icindeki maddeleri kaynak JSON'a cikarir)
 Sablon:  bu dosyanin yanindaki karar-defteri.html (degismez; kaynak: karar-defteri reposu)
 """
-import datetime, html, io, json, re, sys, pathlib
+import datetime, html, io, json, re, shutil, sys, pathlib
 
 SABLON = pathlib.Path(__file__).resolve().parent / "karar-defteri.html"   # beceri klasorunde, ureteçle yan yana
+
+
+def _sablon_no(yol):
+    """HTML'deki 'karar-defteri şablon sürümü: N' yorumundan N; yoksa 0."""
+    try:
+        m = re.search(r"şablon sürümü: (\d+)", io.open(yol, encoding="utf-8").read(4096))
+    except OSError:
+        return 0
+    return int(m.group(1)) if m else 0
 def sablon_metni(yol=None):
     """Sablon uc dosya (Dizin'in dosya basina 256 KiB siniri): karar-defteri.html icindeki /*@x.css*/ ve //@x.js
     isaretleri yanindaki dosyanin icerigiyle doldurulur. Eski tek dosyali sablon da okunur."""
@@ -1234,6 +1244,11 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=F
         cik = _merkez_klasoru(veri_yolu, veri["id"])
         cik.mkdir(parents=True, exist_ok=True)
         io.open(cik / "taban.json", "w", encoding="utf-8").write(json.dumps(tb, ensure_ascii=False))
+        no = _sablon_no(sablon)   # 71: goc eski sablonla yayinlanmis defteri kaynaktan tanir
+        kaynak = json.loads(io.open(veri_yolu, encoding="utf-8").read())
+        if no and kaynak.get("sablon") != no:
+            kaynak["sablon"] = no
+            yaz(veri_yolu, kaynak)
         canli_yol, _ = canli_hazirla({"id": veri["id"], "url": veri.get("url"), "items": veri["items"], "islendi": kaynak_islendi, "konular": veri.get("konular")}, veri_yolu, taban=tb)
     if ayrinti:
         for u in uyarilar:
@@ -1995,6 +2010,104 @@ def tur(veri_yolu, metin, durum=None, mesaj=None):
         print("uyari: " + "; ".join(uyari))
 
 
+GOC_KOD = ("defter-yap.py", "karar-defteri.js", "karar-defteri.css", "karar-defteri.html", "AYRINTI.md", "KULLANIM.md")
+ESKI_IZ = ("guncelle.py", "Defter Merkezi", "--merkez", "oturum-sonu", "karar-defteri (özel)", "git clone")
+
+
+def _govde_degistir(hedef, kaynak):
+    """SKILL.md: projedeki adi ve aciklamayi (on bilgi) korur, govdeyi yeni surumle degistirir."""
+    eski = io.open(hedef, encoding="utf-8").read()
+    yeni = io.open(kaynak, encoding="utf-8").read()
+    on = re.match(r"---\n.*?\n---\n", eski, re.S)
+    govde = re.sub(r"^---\n.*?\n---\n", "", yeni, count=1, flags=re.S)
+    io.open(hedef, "w", encoding="utf-8").write((on.group(0) if on else "") + govde)
+
+
+def goc(kok=".", uygula=False):
+    """71: eski defter izlerini bulur (Merkez, kendini guncelleme, eski kopya, eski sablonla yayinlanmis defter).
+    --uygula yerel izleri temizler; defter yukseltmesi ajanin isidir (Artifact gerekir)."""
+    kok = pathlib.Path(kok).resolve()
+    benim = BETIK.parent
+    simdi = _sablon_no(SABLON)
+    is_ = []
+    beceri = kok / ".claude" / "skills"
+    for d in sorted(beceri.glob("*")) if beceri.is_dir() else []:
+        if not d.is_dir() or d.resolve() == benim:
+            continue
+        for iz in ("guncelle.py", "merkez"):
+            if (d / iz).exists():
+                is_.append(("sil", d / iz))
+        if (d / "defter-yap.py").is_file() and _sablon_no(d / "karar-defteri.html") < simdi:
+            is_.append(("kopya", d))
+        sk = d / "SKILL.md"
+        if sk.is_file() and not (d / "defter-yap.py").is_file():   # arastirma, senaryo kopyalari
+            ad = re.search(r"(?m)^name: *(\S+)", sk.read_text(encoding="utf-8"))
+            es = benim.parent / (ad.group(1).split("-")[-1] if ad else "")
+            if ad and (es / "SKILL.md").is_file() and any(x in sk.read_text(encoding="utf-8") for x in ESKI_IZ):
+                is_.append(("beceri", (sk, es / "SKILL.md")))
+    for ad in ("settings.json", "settings.local.json"):
+        f = kok / ".claude" / ad
+        if f.is_file() and "guncelle.py" in f.read_text(encoding="utf-8"):
+            is_.append(("kanca", f))
+    ayar = kok / "docs" / "defterler" / "ayar.json"
+    try:
+        av = json.loads(ayar.read_text(encoding="utf-8")) if ayar.is_file() else {}
+    except ValueError:
+        av = {}
+    if "merkez" in av:
+        is_.append(("ayar", ayar))
+    eski = []
+    vk = kok / "docs" / "defterler" / "veri"
+    for f in sorted(vk.glob("*.json")) if vk.is_dir() else []:
+        try:
+            v = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if not isinstance(v, dict) or "items" not in v or v.get("kapandi"):
+            continue
+        no = v.get("sablon") or _sablon_no(vk.parent / ("%s.html" % v.get("id")))
+        if no < simdi:
+            eski.append((v.get("id"), no, bool(v.get("url"))))
+    if not uygula:
+        for t, x in is_:
+            print("ESKI %s: %s" % (t, x[0] if t == "beceri" else x))
+        for did, no, url in eski:
+            print("YUKSELT %s: sablon %s -> %s%s" % (did, no or "?", simdi, "" if url else " (url yok: kullaniciya kapatmayi sor)"))
+        if not is_ and not eski:
+            print("goc: temiz (sablon %d)" % simdi)
+        elif is_:
+            print("yerel izler icin: goc --uygula")
+        return
+    for t, x in is_:
+        if t == "sil":
+            shutil.rmtree(x) if x.is_dir() else x.unlink()
+        elif t == "kopya":
+            for ad in GOC_KOD:
+                if (benim / ad).is_file():
+                    shutil.copyfile(benim / ad, x / ad)
+            if (x / "SKILL.md").is_file():
+                _govde_degistir(x / "SKILL.md", benim / "SKILL.md")
+        elif t == "beceri":
+            _govde_degistir(*x)
+        elif t == "kanca":
+            v = json.loads(x.read_text(encoding="utf-8"))
+            for olay, l in list((v.get("hooks") or {}).items()):
+                l2 = [g for g in l if "guncelle.py" not in json.dumps(g)]
+                if l2:
+                    v["hooks"][olay] = l2
+                else:
+                    del v["hooks"][olay]
+            if v.get("hooks") == {}:
+                del v["hooks"]
+            x.write_text(json.dumps(v, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        elif t == "ayar":
+            av.pop("merkez", None)
+            yaz(x, av)
+        print("temizlendi %s: %s" % (t, x[0] if t == "beceri" else x))
+    for did, no, url in eski:
+        print("YUKSELT %s: sablon %s -> %s%s" % (did, no or "?", simdi, "" if url else " (url yok: kullaniciya kapatmayi sor)"))
+
+
 ISLER = ("tam-okuma", "yukselt", "tarama")
 
 
@@ -2128,6 +2241,9 @@ if __name__ == "__main__":
         p = [x for i, x in enumerate(a[2:], 2) if not x.startswith("--") and a[i - 1] not in ("--durum", "--mesaj", "--mesaj-dosya")]
         ms = sec("--mesaj") or (io.open(sec("--mesaj-dosya"), encoding="utf-8").read() if sec("--mesaj-dosya") else None)
         tur(a[1], stdin_ya_da(p[0] if p else "-"), sec("--durum"), ms)
+    elif a[:1] == ["goc"]:
+        p = [x for x in a[1:] if not x.startswith("--")]
+        goc(p[0] if p else ".", uygula="--uygula" in a)
     elif a[:1] == ["isci"]:
         isci(a[1] if len(a) > 1 else None, a[2] if len(a) > 2 else None)
     elif a[:1] == ["yardim"]:

@@ -4,7 +4,7 @@
 B=$(cd "$(dirname "$0")" && pwd); PW=${1:?playwright-core kurulu klasor}
 export CHROME=${2:-${CHROME:-$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | head -1)}}
 S=$(mktemp -d)   # her betik kendi gecici klasorunu acar; sayfa sinamalari bunu paylasir
-for t in test-oku.sh test-senaryo.sh v70/test-uretec70.sh v70/test-tur70.sh v70/test-mesaj70.sh v70/test-sahne70.sh; do env -u S bash $B/$t 2>&1 | tail -1; done
+for t in test-oku.sh test-senaryo.sh test-goc.sh v70/test-uretec70.sh v70/test-tur70.sh v70/test-mesaj70.sh v70/test-sahne70.sh; do env -u S bash $B/$t 2>&1 | tail -1; done
 bash $B/v70/kur.sh $S
 (cd $PW && node $B/v70/test70.js $S $PW 2>&1 | tail -1; node $B/v70/test71.js $S $PW 2>&1 | tail -1)
 bash $B/v70/test-grup.sh $PW 2>&1 | tail -1

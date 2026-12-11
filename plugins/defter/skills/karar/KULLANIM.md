@@ -385,3 +385,4 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | İkonlar | genel, donanim, kod, yayin, test, tasarim, belge, para, arastirma, takvim, film, hukuk; emoji yok | Yok |
 | Merkez kalktı | Merkez sayfası, Drive köprüsü, `oturum-sonu`, `isci merkez`, `oku --merkez` yok (`--merkez-yok` yok sayılır) | Eksi |
 | Kendini güncelleme kalktı | `guncelle.py` ve "repoyu indir" talimatları yok; güncelleme kullanıcının eklenti yüklemesiyle | Yok |
+| Göç (71.1) | `goc` eski kopya, `guncelle.py` kancası, ayardaki `merkez` izini bulur, `--uygula` temizler; eski şablonla yayınlanmış defterleri `YUKSELT` diye listeler, tam yayın kaynağa `sablon` yazar | Eksi |
