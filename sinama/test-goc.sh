@@ -16,7 +16,7 @@ echo '{"id":"y","title":"Y","agent":"a","date":"2026-01-01","purpose":"p","items
 o=$(python3 $G goc .)
 ok '[[ "$o" == *"ESKI sil"*guncelle.py* && "$o" == *"ESKI sil"*merkez* ]]' "guncelle.py ve merkez/ bulunur"
 ok '[[ "$o" == *"ESKI kopya"* && "$o" == *"ESKI beceri"* && "$o" == *"ESKI kanca"* && "$o" == *"ESKI ayar"* ]]' "eski kopya, beceri, kanca, ayar bulunur"
-ok '[[ "$o" == *"YUKSELT x: sablon 70"* && "$o" != *"YUKSELT y"* ]]' "eski sablonlu acik defter listelenir, kapanmis listelenmez"
+ok '[[ "$o" == *"YUKSELT x (a): sablon 70"* && "$o" != *"YUKSELT y"* ]]' "eski sablonlu acik defter listelenir, kapanmis listelenmez"
 ok '[[ -f .claude/skills/defter/guncelle.py ]]' "goc --uygula olmadan hicbir sey silinmez"
 python3 $G goc . --uygula >/dev/null
 ok '[[ ! -e .claude/skills/defter/guncelle.py && ! -e .claude/skills/defter/merkez ]]' "--uygula guncelle.py ve merkez/ siler"
@@ -31,4 +31,8 @@ python3 $G docs/defterler/veri/x.json docs/defterler/x.html --yayin >/dev/null 2
 ok 'python3 -c "import json;v=json.load(open(\"docs/defterler/veri/x.json\"));assert v[\"sablon\"]==71 and v[\"items\"][0][\"id\"]==\"K1\""' "tam yayin kaynaga sablon yazar, maddeler aynen kalir"
 o=$(python3 $G goc .)
 ok '[[ "$o" == "goc: temiz"* ]]' "yukseltmeden sonra goc temiz: $o"
+# kendi klasorundeki eski kanca dosyasi da silinir (eski kanca yeni surumu kopyalayinca)
+Q=$(mktemp -d) && mkdir -p $Q/.claude/skills/defter && cp $B/karar/defter-yap.py $B/karar/karar-defteri.html $Q/.claude/skills/defter/ && echo x > $Q/.claude/skills/defter/guncelle.py
+o=$(python3 $Q/.claude/skills/defter/defter-yap.py goc $Q --uygula)
+ok '[[ ! -e $Q/.claude/skills/defter/guncelle.py && -f $Q/.claude/skills/defter/defter-yap.py ]]' "ureteçin kendi klasorundeki guncelle.py silinir, kendisi kalir"
 echo "goc: $g geçti, $k kaldı"

@@ -141,7 +141,7 @@ Hepsi `oku` çıktısında yazılı; belgeyi ayrıca açma.
 - Rapora gelen not geri bildirimdir; kararı değiştirecekse ayrı ✎ madde açılır.
 
 ## Yükselt ve güncelle
-- Yükselt: kaynak JSON aynı; önce tam okuma (`list`, cevap kaybolmasın), sonra `uret --yayin`, aynı bağlantıya publish ve `ajan/canli` yazması aynı mesajda. Mekanik iş: `isci yukselt VERI.json` (haiku). İlk ince yayında platform eski kalın sayfayı bir kez geri verir; bu bir kezlik bedeldir.
+- Yükselt: kaynak JSON aynı; önce tam okuma (`list`, cevap kaybolmasın), sonra `uret --yayin`, aynı bağlantıya publish; publish geçince `ajan/canli` yazması (yükseltmede paralel gönderme). Publish "canlı sürümü görmedin" diye reddedilirse canlı sayfa kaynağından yenidir: dur, canlıyı kaynağa al ya da defteri sahibi ajana bırak. Mekanik iş: `isci yukselt VERI.json` (haiku). İlk ince yayında platform eski kalın sayfayı bir kez geri verir; bu bir kezlik bedeldir.
 - Sürüm 70'e ilk yükseltmede taban yoktur; `tur` tam yayın ister. Şablon 54'ten eskiyse ilk yayında `capabilities` tam verilir (`yardim yayın`).
 - Başka oturumun defterini yükseltirken kaynak canlı sayfadan eski olabilir: `oku` UYARI verirse önce canlıyı al.
 - Kaynak JSON yoksa (sohbet ortamı, başka oturumun defteri): canlı sayfayı Artifact read ile kaydet, `defter-yap.py ice-al SAYFA.html docs/defterler/veri/<ad>.json` maddeleri kaynağa çıkarır. Sayfa maddeleri ayrı `veri.json`'da tutuyorsa (şablon 50 ve öncesi) o dosyayı oku; kaynak odur.

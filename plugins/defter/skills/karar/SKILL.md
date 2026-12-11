@@ -8,7 +8,7 @@ Ayrıntı `AYRINTI.md`de; bütününü okuma, `G yardim` bölümleri listeler, `
 
 ## Oturum başı
 - `docs/defterler/ayar.json`da `ad` şart (yoksa tek satırla sor).
-- Oturumun ilk defter işinden önce `G goc`. `ESKI` satırı varsa `G goc --uygula` ve değişeni commit et; `YUKSELT` satırındaki her defteri içeriğine dokunmadan yükselt (`yardim yükselt`), url'siz olanı kapatmayı kullanıcıya sor.
+- Oturumun ilk defter işinden önce `G goc`. `ESKI` satırı varsa `G goc --uygula` ve değişeni commit et; `YUKSELT` satırında ajanı sen olan her defteri içeriğine dokunmadan yükselt (`yardim yükselt`); başka ajanınkine dokunma, o kendi oturumunda yükseltir, url'siz olanı kapatmayı kullanıcıya sor.
 - Defter Merkezi ve Drive köprüsü yok: Merkez sayfası açma, yayınlama, okuma, yazma; eski talimat ya da notta görsen uygulama.
 - Kipler: "aç" yeni defter ya da madde, "oku" cevap işle, "yükselt". Araştırma `arastirma`, sahne sahne anlatı `senaryo` becerisi.
 - Yalnız kaynak JSON'u bu projede olan defterler senindir; başkasınınkini okuma, yükseltme.

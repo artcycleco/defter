@@ -2032,11 +2032,13 @@ def goc(kok=".", uygula=False):
     is_ = []
     beceri = kok / ".claude" / "skills"
     for d in sorted(beceri.glob("*")) if beceri.is_dir() else []:
-        if not d.is_dir() or d.resolve() == benim:
+        if not d.is_dir():
             continue
-        for iz in ("guncelle.py", "merkez"):
+        for iz in ("guncelle.py", "merkez"):   # kendi klasorunde de: eski kancanin biraktigi dosya kalmaz
             if (d / iz).exists():
                 is_.append(("sil", d / iz))
+        if d.resolve() == benim:
+            continue
         if (d / "defter-yap.py").is_file() and _sablon_no(d / "karar-defteri.html") < simdi:
             is_.append(("kopya", d))
         sk = d / "SKILL.md"
@@ -2067,7 +2069,7 @@ def goc(kok=".", uygula=False):
             continue
         no = v.get("sablon") or _sablon_no(vk.parent / ("%s.html" % v.get("id")))
         if no < simdi:
-            eski.append((v.get("id"), no, bool(v.get("url"))))
+            eski.append(("%s (%s)" % (v.get("id"), v.get("agent") or "ajan?"), no, bool(v.get("url"))))
     if not uygula:
         for t, x in is_:
             print("ESKI %s: %s" % (t, x[0] if t == "beceri" else x))
