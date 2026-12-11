@@ -4,29 +4,24 @@
 > `python3 ${CLAUDE_SKILL_DIR}/defter-yap.py yardim <konu>` (ör. `yardim görünüş`). Konusuz çağrı bölüm listesini basar.
 
 ## Dosyalar yoksa
-Beceri hesaba zip olarak yüklendiyse ve `defter-yap.py` bulunamıyorsa: `artcycleco/defter` reposunu oturuma ekle (bulutta `add_repo`), `git clone --depth 1 https://github.com/artcycleco/defter /tmp/defter`, sonra proje kökünde `python3 /tmp/defter/kur/projeye-kur.py .`; bundan sonra `scripts/defter-yap.py` kullanılır. "Defter burada yok" deme; önce bu yolu dene.
+Beceri görünüyor ama `defter-yap.py` bulunamıyorsa eklenti eksik yüklenmiştir: kullanıcıya eklentiyi yeniden yüklemesini söyle (claude.ai: Customize → Plugins). Dışarıdan dosya indirme, repo kopyalama.
 
 Akademik kaynak araştırmasının protokolü `${CLAUDE_SKILL_DIR}/ARASTIRMA-PROTOKOLU.md` (yalnız araştırma işinde, `arastirma` becerisi yoksa).
 
-## Güncelleme ve kanca
-- Kanca yalnız bir şey yaptığında bağlama `[karar-defteri N] ...` satırı koyar: kopya güncellendiyse commit et; eski sürümde defter varsa her birini "yükselt". Satır yoksa her şey günceldir.
-- Eklenti kancasız kurulduysa (açık sürüm `defter` eklentisinde kanca yok): oturumdaki ilk defter işinden önce bir kez `python3 ${CLAUDE_SKILL_DIR}/guncelle.py --eklenti` çalıştır; aynı satırı o basar, boşsa her şey günceldir. Ağa çıkmaz.
-- Beceri yolu ne `plugins` ne `.claude/skills` içindeyse (hesaba zip olarak yüklenmiş), kanca çalışmaz: ilk kullanımda bir kez `python3 ${CLAUDE_SKILL_DIR}/guncelle.py --kontrol` çalıştır. Ağdan kaynak repoyu çeker ve bu klasörü yeniler; ağ yoksa tek satır yazıp geçer.
+## Güncelleme
+- Eklentinin yeni sürümü kullanıcının işidir: claude.ai'da yeni zip yüklenir, Claude Code'da eklenti kendi komutlarıyla güncellenir. Ajan dışarıdan kod indirmez, kendini güncellemez.
+- Eski şablonla yayınlanmış bir defteri ilk dokunuşta "yükselt" (`yardim yükselt`).
 
-## Ayar ve Merkez
-`docs/defterler/ayar.json`: `{"ad": "...", "merkez": "https://claude.ai/artifact/...", "eposta": "..."}`.
+## Ayar
+`docs/defterler/ayar.json`: `{"ad": "...", "eposta": "..."}`.
 - `ad` şart: dosya yoksa ilk defterden önce tek satırla adını sor, yalnız `ad` ile yaz. Bilmediğin alanı yazma, boş bırakma.
-- `merkez`: Defter Merkezi bağlantısı; üreteç her deftere kendisi koyar. Yoksa Merkez adımlarını atla. Kullanıcı "Merkez'i kur" derse `python3 ${CLAUDE_SKILL_DIR}/merkez/merkez-yap.py` `merkez.html` üretir (bu klasörde yoksa reponun `merkez/` klasörü); `capabilities: {"db": {}, "mcp": {"servers": [{"server": "Google Drive", "tools": ["search_files", "create_file", "download_file_content", "trash_file"]}]}}` ile yayınla, bağlantıyı `merkez`e yaz.
 - `eposta`: yalnız araştırmada (OpenAlex, Unpaywall iletişim adresi); başka yerde kullanılmaz.
-- Merkez varsa oturumda bir kez ArtifactData `get` Merkez `ayar/kendin`: `turler` listesindeki türleri hiçbir defterde sorma; kendin karar ver, ⚙ bildir.
-- Merkez varken `oku` `--merkez` ister (yoksa çıkış 2 ve tek satır sorgu): Merkez `cevap`, `query where [["defter","==","<defter url id>"],["islenmedi","==",true]]`, `out_dir` `.merkez/ham/<ad>-merkez`. Bilerek atlamak için `--merkez-yok`.
-- Merkez satırı her turda yazılmaz; oturum sonunda bir kez `defter-yap.py oturum-sonu VERI.json --durum "<tek satır>"` (ya da `isci merkez`). Çıktıdaki yazma: önce `get`, satır varsa `update` (`if_version`), yoksa `set`.
 
 ## Yayın ve ince sayfa
 Sayfa ince: maddeler sayfanın içinde; stil ve kod `defter-<özet>.css` ve `defter-<özet>.js` dosyalarında, adları içeriklerinin özeti.
 - Tam yayın: `defter-yap.py VERI.json docs/defterler/<ad>.html --yayin`. İki satır basar: `yazildi` ve `yayin: files {...}` (yalnız son yayından beri yeni ya da değişen dosyalar; "files verme" yazıyorsa `files` alanını hiç verme, sunucudakiler kalır) ile `ajan/canli` yazması. Artifact publish ve ArtifactData `set` aynı mesajda paralel istenir.
 - `--yayin` olmadan harita basılmaz; `--ayrinti` bütün uyarıları ve tam haritayı verir. Yerel durum `.merkez/<ad>/yayin.json`'dadır; başka makinede ya da yeni klonda harita yeniden tam basılır.
-- İlk yayın: `icon: "notebook"`, `description` = `purpose`, `capabilities: {"db": {}, "assets": {}, "downloads": true, "comments": {}, "sample": {}, "user": {"scopes": ["profile"]}, "mcp": {"servers": [{"server": "Google Drive", "tools": ["search_files", "create_file", "download_file_content", "trash_file"]}]}}`. Sonraki yayınlarda `url` ver; `icon` ve `capabilities` verme.
+- İlk yayın: `icon: "notebook"`, `description` = `purpose`, `capabilities: {"db": {}, "assets": {}, "downloads": true, "comments": {}, "sample": {}, "user": {"scopes": ["profile"]}}`. Sonraki yayınlarda `url` ver; `icon` ve `capabilities` verme.
 - Tam yayın gereken yerler: ilk yayın, yeni ek dosya, `tur` "tam yayin gerekli" dediğinde (canlı birikim 150 KB, yeni dosya, taban yok), yükseltme. Geri kalan her şey canlı belgeyle gider.
 - Yeni bir oturumda yayın bir dosya için "okumadın" diye reddedilirse ve o dosyayı bu turda değiştirmediysen (kod dosyaları, eski ekler) haritadan çıkar, yeniden gönder; sunucudaki kalır.
 - Sayfanın kendisi reddedilirse platformun verdiği canlı sürüme bak: fark yalnız senin değişikliğinse aynı yayını tekrar gönder; başka bir değişiklik varsa (başka oturum yayınlamış) kaynağına işle, sonra üret.
@@ -34,7 +29,7 @@ Sayfa ince: maddeler sayfanın içinde; stil ve kod `defter-<özet>.css` ve `def
 
 ## Bildirim ve takvim
 - Acil madde eklediysen ve `PushNotification` aracın varsa tek satır bildirim gönder.
-- Terminli (`due`) madde açtıysan ve Google Takvim bağlayıcın varsa Merkez'de `meta/ayar.takvim` takvimine etkinlik yaz (başlık `[Acil] ...` ya da `[Defter] ...`); 22.00 ile 08.00 arasına hatırlatma koyma.
+- Terminli (`due`) madde açtıysan ve Google Takvim bağlayıcın varsa kullanıcının varsayılan takvimine etkinlik yaz (başlık `[Acil] ...` ya da `[Defter] ...`); 22.00 ile 08.00 arasına hatırlatma koyma.
 
 ## Görünüş
 - Varyantlar `ekler`e: şık sırasıyla bir dosya bir varyant (`{"url": "ekler/<ad>/a.png", "ad": "A · Lacivert"}`); dört varyantı tek görselde gösterme. İkili önce/sonra: `"karsilastir": [{url, ad}, {url, ad}]`.
@@ -92,7 +87,6 @@ Durum `✓` tamam, `?` soru, `✎` taslak not, `✗` ret. Notlar kırpılır; s�
 - `DEGISTI`: işlendikten sonra değişen cevap; yeniden işle, `- ID` ile kapat.
 - `UYARI`: maddesi kaynakta olmayan cevap; kaynak canlı defterden eski. Canlı sayfayı Artifact read ile al, kaynağa işle, sonra üret.
 - `SAHNE`, `SIRA`: senaryo sayfasından; `senaryo` becerisindeki tabloya göre.
-- `(Merkez'den)`: Merkez'de verilen cevap; `oku` deftere aktarır ve Merkez belgesine `islenmedi: false` yazdırır (`yaz:` satırı).
 - `defter` koleksiyonunda kullanıcının eklediği `UG-` maddeleri (`SENDEN`) ve eski şablonların cevapları durur. `.merkez/` okuma önbelleğidir, git'e girmez.
 - "Defteri doldurdum" yorumuyla gelen okumada: ArtifactComments `{"action": "reply", "url": <defter>, "thread_id": <yorum mesajındaki>, "text": "tek satır"}`, sonra aynı url ve thread_id ile `{"action": "resolve"}`.
 - Hemen gelen mesajlar: yorum zincirine kısa yanıt, sonra `= ID yanıt` ile maddeye işle.
@@ -115,8 +109,10 @@ Durum `✓` tamam, `?` soru, `✎` taslak not, `✗` ret. Notlar kırpılır; s�
 | `= T1 yanıt` | Açık maddedeki soruya yanıt; madde açık kalır |
 | `~ K4 alan=değer` | Alan değiştir (JSON ya da düz metin; `-` siler) |
 | `~ url=https://...` | Defterin kendi alanı (`url`, `title`, `subtitle`) |
+| `@ kod Kod ve yayın [kod]` | Konu grubu: alttaki `+` maddeleri bu gruba girer; `@ -` gruplamayı bitirir. İkon: genel, donanim, kod, yayin, test, tasarim, belge, para, arastirma, takvim, film, hukuk. Yalnız iki ya da daha çok konu varsa grupla |
+| `  önce: R1, R2` | Okuma sırası: bu madde onlardan sonra gelir, kartta "Önce oku" bağlantısı çıkar |
 
-Tür harfleri: `d` ✎, `t` ⚙, `i` ⓘ, `r` ▤, `g` ☐, `f` ▦ (sembol de olur). Kalıplarda "Yapma" şıkkı (`yapma: true`) hep vardır ve üç şık sınırına sayılmaz. Kapanan maddenin koşulunu tutmayan çocukları `gereksiz` kapanır; notsuz tamamlanan rapor ve bilgi `okundu` kapanır. Açık karar 20'yi geçerse uyarı: dolgu soruyu sil, ⚙ ile kendin ver. Kapanmış id yeniden kullanılamaz.
+Sayfada görevler en üstte kendi grubunda, kapalı başlar ("7G"); grup içinde önce okunacaklar, sonra kararlar, sonra bilgi. Tür harfleri: `d` ✎, `t` ⚙, `i` ⓘ, `r` ▤, `g` ☐, `f` ▦ (sembol de olur). Kalıplarda "Yapma" şıkkı (`yapma: true`) hep vardır ve üç şık sınırına sayılmaz. Kapanan maddenin koşulunu tutmayan çocukları `gereksiz` kapanır; notsuz tamamlanan rapor ve bilgi `okundu` kapanır. Açık karar 20'yi geçerse uyarı: dolgu soruyu sil, ⚙ ile kendin ver. Kapanmış id yeniden kullanılamaz.
 
 ## Canlı belge
 `tur` her çağrıda `.merkez/<ad>/canli.json`'ı hazırlar; ajan onu ArtifactData `set`, collection `ajan`, doc_id `canli` ile yazar (yalnız ajan yazar).
@@ -132,13 +128,12 @@ Mekanik ağır iş ana ajanın bağlamını şişirmesin: `defter-yap.py isci <i
 | `tam-okuma` | `EKSIK`, `SIFIR` ya da ilk 70 okuması; çok belge |
 | `yukselt` | Eski sürüm defteri 70'e taşımak |
 | `tarama` | Bütün defterlerde işlenmemiş cevap var mı; `--kuru` okur, hiçbir şey yazmaz |
-| `merkez` | Oturum sonunda Merkez satırı |
 
 ## Cevap alanları
 Hepsi `oku` çıktısında yazılı; belgeyi ayrıca açma.
 - `sinif` (onay, ret, soru, serbest, gereksiz): onay ve ret kısa işlenir, soru ve serbest notu dikkatle oku. `ret` Hayır nedeni; `ret: "Başka öner"` gelirse aynı id ile iki yeni şık sun.
 - `gereksiz: true`: kararı kendin ver, ⚙ bildir, bu türü bir daha sorma. `gerekce`: karar kaydına aynen.
-- `notlar`: dosyalara ve görseldeki iğnelere yazılmış notlar (`[{ad, tur, not}]`), her biri o yere dair. `kaynak: "merkez"`: Merkez'den geldi, aynı işlenir. `bekledi`: kaç saat bekledi.
+- `notlar`: dosyalara ve görseldeki iğnelere yazılmış notlar (`[{ad, tur, not}]`), her biri o yere dair. `bekledi`: kaç saat bekledi.
 - `cikti [komut]`: Kullanıcının komut kutusunun altına yapıştırdığı çıktı (son satırlar); ekran görüntüsü isteme, buradan oku.
 - `ortak sahip | arkadas`: deftere birden çok kişi yazdı; sahibin sözü geçer, arkadaşın notu bilgi (çelişirse ✎ teyit sor).
 - Rapora gelen not geri bildirimdir; kararı değiştirecekse ayrı ✎ madde açılır.
@@ -162,4 +157,4 @@ Hepsi `oku` çıktısında yazılı; belgeyi ayrıca açma.
 
 - Her API çağrısı bütün bağlamı yeniden okur: büyük bağlamda (200 bin üstü) cevabı yeni bir oturumda okumak daha ucuzdur; kararlar defterde durur.
 - Ara turlarda yayın yok: canlı belge yeter. Tam yayın yalnız gerekince.
-- Yükseltme, tam okuma, tarama ve Merkez satırı işçiye (`yardim işçi`); karar ve metin işini kendin yap.
+- Yükseltme, tam okuma ve tarama işçiye (`yardim işçi`); karar ve metin işini kendin yap.

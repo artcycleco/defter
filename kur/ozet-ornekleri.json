@@ -1,0 +1,174 @@
+{
+ "tanim": "cevap ozeti: FNV-1a 32 bit, UTF-8 baytlari; girdi = ozet nesnesinin JSON'u (anahtarlar sirali, bosluksuz, ASCII disi karakter kacirilmadan). Alanlar: choice (metin ya da bos olmayan liste), note (kirpilmis), steps (en az biri true ise bool listesi), sorular (q metinleri, kirpilmis, bos olmayan), ret (kirpilmis), gereksiz (true), ciktilar (m metinleri), notlar ([{ad, not}] notu bos olmayanlar), done (true). Bos, false ve eksik alan yazilmaz.",
+ "ornekler": [
+  {
+   "girdi": {},
+   "nesne": {},
+   "ozet": "5465b825"
+  },
+  {
+   "girdi": {
+    "choice": "a",
+    "label": "Mavi",
+    "note": "  koyu olsun ",
+    "done": true,
+    "updatedAt": "x",
+    "doneAt": "y"
+   },
+   "nesne": {
+    "choice": "a",
+    "note": "koyu olsun",
+    "done": true
+   },
+   "ozet": "a1221a08"
+  },
+  {
+   "girdi": {
+    "choice": [
+     "a",
+     "c"
+    ],
+    "done": true
+   },
+   "nesne": {
+    "choice": [
+     "a",
+     "c"
+    ],
+    "done": true
+   },
+   "ozet": "779f318e"
+  },
+  {
+   "girdi": {
+    "note": "Şöyle mi: “tırnak” ve emoji 🎬",
+    "sorular": [
+     {
+      "q": "neden?",
+      "at": "t"
+     }
+    ],
+    "acik": true
+   },
+   "nesne": {
+    "note": "Şöyle mi: “tırnak” ve emoji 🎬",
+    "sorular": [
+     "neden?"
+    ]
+   },
+   "ozet": "63cfc2d2"
+  },
+  {
+   "girdi": {
+    "steps": [
+     true,
+     true,
+     false
+    ],
+    "sorular": [
+     "adım 3: kredi bitti"
+    ],
+    "acik": true
+   },
+   "nesne": {
+    "steps": [
+     true,
+     true,
+     false
+    ],
+    "sorular": [
+     "adım 3: kredi bitti"
+    ]
+   },
+   "ozet": "93c964c2"
+  },
+  {
+   "girdi": {
+    "steps": [
+     false,
+     false
+    ]
+   },
+   "nesne": {},
+   "ozet": "5465b825"
+  },
+  {
+   "girdi": {
+    "ret": "Başka öner",
+    "note": "Hayır: başka öner",
+    "done": true
+   },
+   "nesne": {
+    "note": "Hayır: başka öner",
+    "ret": "Başka öner",
+    "done": true
+   },
+   "ozet": "30169269"
+  },
+  {
+   "girdi": {
+    "gereksiz": true,
+    "done": true
+   },
+   "nesne": {
+    "gereksiz": true,
+    "done": true
+   },
+   "ozet": "b690f9bd"
+  },
+  {
+   "girdi": {
+    "ciktilar": [
+     {
+      "m": "ok 3 geçti",
+      "at": "t"
+     }
+    ],
+    "done": true
+   },
+   "nesne": {
+    "ciktilar": [
+     "ok 3 geçti"
+    ],
+    "done": true
+   },
+   "ozet": "f2cf64e6"
+  },
+  {
+   "girdi": {
+    "notlar": [
+     {
+      "ad": "a.png",
+      "not": "sol üst kırmızı",
+      "tur": "pin"
+     },
+     {
+      "ad": "b.png",
+      "not": " "
+     }
+    ],
+    "done": true
+   },
+   "nesne": {
+    "notlar": [
+     {
+      "ad": "a.png",
+      "not": "sol üst kırmızı"
+     }
+    ],
+    "done": true
+   },
+   "ozet": "fae3b3cc"
+  },
+  {
+   "girdi": {
+    "choice": "",
+    "note": "",
+    "done": false,
+    "islenmedi": true
+   },
+   "nesne": {},
+   "ozet": "5465b825"
+  }
+ ]
+}

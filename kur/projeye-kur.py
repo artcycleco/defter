@@ -10,7 +10,6 @@ import json, pathlib, re, shutil, sys
 
 KAYNAK_REPO = "https://github.com/artcycleco/defter"
 KOK = pathlib.Path(__file__).resolve().parent.parent
-KANCA = 'python3 "$CLAUDE_PROJECT_DIR/.claude/skills/defter-karar/guncelle.py" --proje 2>/dev/null || python "$CLAUDE_PROJECT_DIR/.claude/skills/defter-karar/guncelle.py" --proje 2>/dev/null || true'
 BECERI = KOK / "plugins" / "defter" / "skills" / "karar"
 ARASTIRMA = KOK / "plugins" / "defter" / "skills" / "arastirma"
 
@@ -81,21 +80,21 @@ def kur(proje):
         if p.exists():
             shutil.rmtree(p) if p.is_dir() else p.unlink()
             print("[ok] eski kopya silindi: %s" % p.relative_to(proje))
-    # oturum basi kancasi: bulutta kopyayi kaynaktan tazeler, eski defterleri haber verir
+    # 71: kendini guncelleyen kanca kalkti; eski kurulumdan kalan guncelle.py kancasi silinir
     ayar = proje / ".claude" / "settings.json"
     try:
-        veri = json.loads(ayar.read_text(encoding="utf-8")) if ayar.exists() else {}
+        veri = json.loads(ayar.read_text(encoding="utf-8")) if ayar.exists() else None
     except ValueError:
         veri = None
-    if veri is not None:
-        komut = KANCA
-        ss = veri.setdefault("hooks", {}).setdefault("SessionStart", [])
-        if not any("defter/guncelle.py" in h.get("command", "") for g in ss for h in g.get("hooks", [])):
-            ss.append({"matcher": "startup|resume", "hooks": [{"type": "command", "command": komut, "timeout": 60}]})
+    ss = ((veri or {}).get("hooks") or {}).get("SessionStart")
+    if ss:
+        kalan = [g for g in ss if not any("guncelle.py" in h.get("command", "") for h in g.get("hooks", []))]
+        if len(kalan) != len(ss):
+            veri["hooks"]["SessionStart"] = kalan
+            if not kalan:
+                del veri["hooks"]["SessionStart"]
             ayar.write_text(json.dumps(veri, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            print("[ok] kanca   -> .claude/settings.json (SessionStart)")
-    else:
-        print("[!] .claude/settings.json okunamadi; kancayi elle ekle")
+            print("[ok] eski guncelleme kancasi silindi: .claude/settings.json")
     # defter-yap.py oku: ham cevaplar ve okunan ozeti .merkez/ altinda; git'e girmez
     gi = proje / ".gitignore"
     satirlar = gi.read_text(encoding="utf-8").splitlines() if gi.exists() else []

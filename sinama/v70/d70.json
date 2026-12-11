@@ -1,0 +1,10 @@
+{"id": "d70", "title": "Deneme 70; güvenilir okuma", "agent": "Sınama", "date": "2026-10-15", "purpose": "Sürüm 70 sayfa sınaması", "url": "https://claude.ai/artifact/deneme70", "items": [
+{"id": "K1", "priority": 1, "type": "design", "title": "✎ Film türü", "why": "Tür seç.", "options": [{"v": "a", "t": "Belgesel"}, {"v": "b", "t": "Kurgu"}], "rec": "Belgesel", "recv": "a"},
+{"id": "K2", "priority": 2, "type": "tech", "title": "⚙ Hız", "why": "Hız.", "options": [{"v": "h", "t": "Hızlı"}, {"v": "y", "t": "Yavaş"}], "rec": "Hızlı", "recv": "h"},
+{"id": "K3", "priority": 2, "type": "design", "title": "✎ Müzik olsun mu?", "why": "Müzik.", "options": [{"v": "a", "t": "Evet"}, {"v": "b", "t": "Hayır"}], "rec": "Evet", "recv": "a"},
+{"id": "K4", "priority": 2, "type": "design", "title": "✎ Müzik türü", "why": "Yalnız müzik varsa.", "kosul": {"madde": "K3", "sik": "a"}, "options": [{"v": "a", "t": "Caz"}, {"v": "b", "t": "Klasik"}], "rec": "Caz", "recv": "a"},
+{"id": "K5", "priority": 2, "type": "design", "title": "✎ Paket", "why": "Karşılaştır.", "options": [{"v": "a", "t": "Pro"}, {"v": "b", "t": "Temel"}], "rec": "Pro", "recv": "a", "tablo": {"olcutler": ["Fiyat", "Hız"], "satirlar": {"a": ["30 $", "hızlı"], "b": ["10 $", "orta"]}}},
+{"id": "F1", "priority": 2, "type": "form", "title": "✎ Künye", "why": "İki kısa soru.", "alanlar": [{"id": "F1a", "soru": "Ad uzunluğu", "options": [{"v": "a", "t": "Kısa"}, {"v": "b", "t": "Uzun"}], "recv": "a"}, {"id": "F1b", "soru": "Renk", "options": [{"v": "a", "t": "Mavi"}, {"v": "b", "t": "Yeşil"}], "recv": "b"}]},
+{"id": "T1", "priority": 2, "type": "task", "title": "☐ Kurulum", "why": "Kur.", "steps": ["Kodu indir", "Kur", "Krediyi yükle"], "deliver": "ekran görüntüsü"},
+{"id": "R1", "priority": 3, "type": "report", "title": "▤ Rapor", "why": "Oku.", "body": "Kısa bir rapor metni.\n\nİkinci paragraf."}
+]}

@@ -6,7 +6,7 @@
 
 ## 1. Akış SKILL.md'de
 
-Ajanın bütün akışı (defter açmak, yayın, okuma, kapatma, Merkez satırı, bütçe) `SKILL.md`'dedir ve kendi başına yeter. Bu dosya başvurudur: JSON alanlarının tamamı (§4), sayfada kullanıcının yapabildikleri (§8), yasaklar (§9) ve sürüm notları (§13 ve sonrası). Normal işte açılmaz; yalnız gereken bölüm okunur.
+Ajanın bütün akışı (defter açmak, yayın, okuma, kapatma, bütçe) `SKILL.md`'dedir ve kendi başına yeter. Bu dosya başvurudur: JSON alanlarının tamamı (§4), sayfada kullanıcının yapabildikleri (§8), yasaklar (§9) ve sürüm notları (§13 ve sonrası). Normal işte açılmaz; yalnız gereken bölüm okunur.
 
 ## 4. JSON alanları
 
@@ -132,11 +132,11 @@ Ajanın bilmesi yeter, kod yazması gerekmez:
 - Kişisel veri yazmak. Defterler proje kararları içindir.
 - Görünüm, tema ya da kayıt kodunu değiştirmek. Şablon yalnız kullanıcının isteğiyle, planlama oturumunda değişir.
 
-## 10. Kurulum, güncelleme, Merkez
+## 10. Kurulum ve güncelleme
 
-Kurulum yolları reponun `KURULUM.md` dosyasındadır (claude.ai ve Claude Code için eklenti, bulut oturumu için projeye kopya). Güncelleme: eklentide `claude plugin update`; projeye kopyada kanca kendisi yeniler.
+Kurulum yolları reponun `KURULUM.md` dosyasındadır. Güncelleme kullanıcının işidir: claude.ai'da eklentinin yeni zip'i yüklenir, Claude Code'da eklenti kendi komutlarıyla güncellenir. Defter kendini güncellemez, dışarıdan dosya indirmez.
 
-Defter Merkezi bütün defterlerin açık sorularını ve kararlarını tek sayfada toplar. Bağlantısı `docs/defterler/ayar.json` içindeki `merkez` alanıdır. Merkez kendi başına hiçbir defteri okuyamaz (her artifact'ın veritabanı ayrı); satırını ajan yazar (`oku` hazırlar), cevaplar Drive köprüsüyle ya da ajanın okumasıyla deftere geçer.
+Defter Merkezi sürüm 71'de kalktı: Merkez sayfası, Drive köprüsü, oturum sonu satırı ve `ayar.json`'daki `merkez` alanı yok. Aşağıdaki sürüm notlarında Merkez'den söz eden satırlar geçmiştir.
 
 ## 13. Sürüm 38 ile gelenler
 
@@ -169,7 +169,7 @@ Terim ya sade sözle yazılır ya da `terimler`e girer (YAZIM-KURALI 11). Görü
 | `karsilastir` | Ölçüler aynıysa sürgü, değilse yalnız yan yana; görsele basınca tam ekran | Yok |
 | Tam ekran | Yakınlaştırma hafızası; karşılaştırma çiftinde iki görsel aynı bölgede | Yok |
 
-Defter Merkezi bağlantısı şablonda sabittir; başka bir Merkez için kaynak JSON'a `"merkez": "<url>"` yazılır. Açıklama satırları sayfadan kalktı; işaretlerin anlamı "Nasıl çalışır" bölümünde.
+Açıklama satırları sayfadan kalktı; işaretlerin anlamı "Nasıl çalışır" bölümünde.
 
 ## 16. Sürüm 42 ile gelenler
 
@@ -362,16 +362,26 @@ Kaynak kararlar: Atölye D136, D138, D139, D140, D141. Hedef: 40 kararlı testte
 | Cevap özeti | Her cevabın 8 haneli özeti (FNV-1a; `kur/ozet-ornekleri.json`); sayfa ve üreteç aynı tanımı kullanır | Yok |
 | Gelen kutusu | Sayfa her yazışta `islenmedi: true` ve `ozet` yazar; ajan `query where [["islenmedi","==",true]]` ile yalnız işlenmemişi çeker. Kaynakta `islendi: {id: özet}`; `oku` özeti farklı olanı basar | Eksi: tam liste yok |
 | Haber mesajı | Tek satır, cevaplar ve `#h` özet bloğuyla; ajan çoğu turda belge çekmeden mesajdan işler (`oku --mesaj`) | Eksi |
-| Bekçiler | Mesajda olup çekilmeyen cevap `EKSIK`, haber gelip iş yoksa `SIFIR` (çıkış 3, tam liste); Merkez kuruluyken `--merkez` yoksa çıkış 2 | Yok |
+| Bekçiler | Mesajda olup çekilmeyen cevap `EKSIK`, haber gelip iş yoksa `SIFIR` (çıkış 3, tam liste) | Yok |
 | `tur` | Ekle, kapat, yanıtla, değiştir tek çağrıda; kısa satır dilbilgisi ve kalıplar (`@evethayir`, `@metin`, `@ad`, `@renk`) | Eksi: JSON yazılmaz |
 | Canlı belge | `ajan/canli`: tabana göre yeni ve değişen maddeler, silinenler, `islendi`, rozet. Sayfa yeniden yüklenmeden uygular | Eksi: ara turda yayın yok |
 | Sessiz çıktı | Komutlar başarıda en çok iki satır; yayın haritası yalnız `--yayin` ile ve değişen dosyalar; `--ayrinti` eski çıktı | Eksi |
 | Kendiliğinden kapanış | Notsuz tamamlanan rapor ve bilgi `okundu`; koşulu tutmayan çocuk `gereksiz` | Eksi |
 | Toplu sahne | `sahne VERI.json --toplu -` ile sahne satırları tek çağrıda | Eksi |
-| İşçi | `isci tam-okuma, yukselt, tarama, merkez`: küçük model için hazır istem | Eksi: ana bağlam büyümez |
-| Oturum sonu | Merkez satırı yalnız oturum sonunda (`oturum-sonu`) | Eksi |
+| İşçi | `isci tam-okuma, yukselt, tarama`: küçük model için hazır istem | Eksi: ana bağlam büyümez |
 | Form, karşılaştırma, koşul | §4 | Yok |
 
 #### Geri uyum
 
 Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam liste yolunu söyler; `islenmedi` alanı olmayan eski belge varken "sonraki okuma: list" basar. İlk 70 okumasında kapalı maddelerin cevapları işlenmiş sayılır ve haritaya yazılır. Eski kaynak JSON'lar olduğu gibi üretilir; ilk tam yayında taban oluşur.
+
+## 32. Sürüm 71 ile gelenler: konu grupları, sade eklenti
+
+| Ne | Nasıl | Ajana maliyeti |
+| --- | --- | --- |
+| Konu grupları | `@ kod Kod [kod]` satırı alttaki maddeleri gruba alır; sayfada ince ayırıcı, çizgi ikon ve sayı; aç kapa hatırlanır. Yalnız iki ya da daha çok konu varsa | Satır başına birkaç token |
+| Görevler üstte | Görev maddeleri en üstte, büyük ve kapalı başlayan grupta; başlıkta yalnız sayı ("7G") | Yok |
+| Okuma sırası | Grup içinde önce rapor, sonra karar, sonra bilgi; `önce: R1` kararın üstünde "Önce oku" bağlantısı | Satır başına birkaç token |
+| İkonlar | genel, donanim, kod, yayin, test, tasarim, belge, para, arastirma, takvim, film, hukuk; emoji yok | Yok |
+| Merkez kalktı | Merkez sayfası, Drive köprüsü, `oturum-sonu`, `isci merkez`, `oku --merkez` yok (`--merkez-yok` yok sayılır) | Eksi |
+| Kendini güncelleme kalktı | `guncelle.py` ve "repoyu indir" talimatları yok; güncelleme kullanıcının eklenti yüklemesiyle | Yok |

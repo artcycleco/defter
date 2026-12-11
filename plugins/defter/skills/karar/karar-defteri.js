@@ -155,7 +155,7 @@
         if(!/^(_|UG-|SN-)/.test(id))await cevapYaz(id,d,oz);
         ozetYaz();
         if(bekleyenYaz.delete(id))bekleyenKaydet();
-        if(!id.startsWith('_'))kopruPlanla();
+        
         basari=true;setStatus('kaydedildi','ok');const e2=document.querySelector(`[data-saved="${id}"]`)||el;if(e2)e2.textContent='kaydedildi'}catch(e){bekleyenYaz.add(id);bekleyenKaydet();setStatus('bağlantı yok; '+bekleyenYaz.size+' cevap bekliyor, bağlanınca gider','uyari');const e2=document.querySelector(`[data-saved="${id}"]`)||el;if(e2)e2.textContent='bekliyor'}
     if(!$('tuval').hidden&&tv.id===id)$('tuvalKayit').textContent=basari?'kaydedildi':'bekliyor';
     if(basari&&typeof durumIsaretleri==='function')durumIsaretleri();
@@ -408,7 +408,7 @@
     const kararSatir=(s.choice&&secimEtiket(it,s.choice)?`<b>${esc(secimEtiket(it,s.choice))}</b>`:'')+(s.note?(s.choice?' · ':'')+`<span>${esc(s.note)}</span>`:'');
     const ans=done?`<div class="answer">${formHtml(it,true)}<div class="karar-kart">${kararSatir?`<div><span class="kk-e">Karar</span> ${kararSatir}</div>`:''}${it.sonuc?`<div><span class="kk-e">Sonuç</span> ${mdSatir(it.sonuc)}</div>`:''}${s.gerekce?`<div><span class="kk-e">Gerekçe</span> ${esc(s.gerekce)}</div>`:''}</div>${dosyaNotlari(it.id,s).length?`<div class="ek-notlar"><b>Dosya notları</b><ul>${dosyaNotlari(it.id,s).map(n=>`<li>${esc(n.ad)}: ${esc(n.not)}</li>`).join('')}</ul></div>`:''}${ !secimEtiket(it,s.choice||'')&&!s.note?'<i>'+(isText(it)?'okundu':(it.type==='tech'?'kabul edildi, itiraz yok':'cevapsız tamamlandı'))+'</i>':''}</div>`:'';
     const saat=done&&s.doneAt?(Date.now()-new Date(s.doneAt))/36e5:99,taslak=done&&!s.kesin&&saat<24,yg=done&&yerineGecen(it.id);
-    const durumPill=!done?'':(yg?`<span class="pill durum-yerine" title="${esc(yg.id)} bunun yerine geçti">yerine geçti · ${esc(yg.id)}</span>`:(taslak?`<span class="pill durum-taslak" title="24 saat taslak: fikrin değişirse Geri aç; sonra kesinleşir">taslak · ${window.Math.max(1,Math.ceil(24-saat))} sa</span>`:'<span class="pill durum-kesin">kesin</span>'))+(s.kaynak==='merkez'?'<span class="pill merkezden" title="Defter Merkezi\'nden cevaplandı">Merkez\'den</span>':'');
+    const durumPill=!done?'':(yg?`<span class="pill durum-yerine" title="${esc(yg.id)} bunun yerine geçti">yerine geçti · ${esc(yg.id)}</span>`:(taslak?`<span class="pill durum-taslak" title="24 saat taslak: fikrin değişirse Geri aç; sonra kesinleşir">taslak · ${window.Math.max(1,Math.ceil(24-saat))} sa</span>`:'<span class="pill durum-kesin">kesin</span>'));
     const oneriyle=!done&&it.recv&&!it.coklu&&!s.choice&&!s.note&&(it.options||[]).length&&!secimSart(it);
     const text=isText(it); const pinned=pins[it.id]!==undefined?pins[it.id]:text;
     const doneLabel=text?'Okudum':'Tamamla';
@@ -420,6 +420,7 @@
       ${done&&(it.ekler||[]).length?`<div class="gorseller">${ekSerit(it)}</div>`:''}
       ${ (it.docs||[]).length?`<div class="docs">${it.docs.map(d=>`<span class="doc">${esc(d)}</span>`).join('')}</div>`:''}
       ${done?ans+((s.history||[]).length?`<div class="hist">Önceki cevap: ${esc((s.history.at(-1).choice?((it.options||[]).find(o=>o.v===s.history.at(-1).choice)?.t||s.history.at(-1).choice)+' ':'')+(s.history.at(-1).note||''))}</div>`:''):`
+      ${done?'':onceOkuHtml(it)}
       ${ayar.onerimAcik&&it.rec&&!done?`<div class="rec acik${window.String(it.rec).length>240?' uzun':''}" ${window.String(it.rec).length>240?'title="Devamı için dokun"':''}><b>Önerim:</b> ${isaretAc(mdSatir(degisenIsaretle(it,recMetin(it))))}</div>`:''}
       ${it.why?`<details class="why"><summary>Neden soruyorum</summary><div class="why-in">${isaretAc(md(degisenIsaretle(it,it.why)))}</div>${it.rec&&!ayar.onerimAcik?`<div class="rec"><b>Önerim:</b> ${mdSatir(recMetin(it))}</div>`:''}</details>`:(it.rec&&!ayar.onerimAcik?`<div class="rec"><b>Önerim:</b> ${mdSatir(recMetin(it))}</div>`:'')}
       ${it.dene&&!done?`<div class="dene"><span class="rozet">dene</span><span>Seçeneği işaretle; sayfa hemen o hâle geçer, sonra Tamamla.</span></div>`:''}
@@ -479,6 +480,46 @@
   function canliDegisenGuvenli(){try{return canliDegisen}catch(e){return new Set()}}
   function yenidenAc(){D.items.forEach(it=>{const s=state[it.id];if(!s||!s.done||!it.duzenlendi||it.resolved||s.yenidenAcildi===it.duzenlendi)return;
     if(String(it.duzenlendi)>String(s.doneAt||'')||(canliDegisenGuvenli().has(it.id)))state[it.id]=Object.assign({},s,{done:false,yenidenAcildi:it.duzenlendi})})}
+  // ── konu grupları (Atölye D149-D152): görevler üstte ve kapalı başlar; konular ince ayırıcıyla; grup içinde önce okunacaklar
+  const KONU_SVG={genel:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/>',
+    donanim:'<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+    kod:'<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>',
+    yayin:'<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 15v4h14v-4"/>',
+    test:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>',
+    tasarim:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+    belge:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+    para:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>',
+    arastirma:'<path d="M4 5c3-1 6-1 8 1v14c-2-2-5-2-8-1z"/><path d="M20 5c-3-1-6-1-8 1v14c2-2 5-2 8-1z"/>',
+    takvim:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    hukuk:'<path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',
+    gorev:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'};
+  const ikonSvg=k=>'<svg class="grup-ikon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(KONU_SVG[k]||KONU_SVG.genel)+'</svg>';
+  function grupDurum(){try{return JSON.parse(localStorage.getItem('kd-grup-'+D.id)||'{}')||{}}catch(e){return {}}}
+  function grupYaz(d){try{localStorage.setItem('kd-grup-'+D.id,JSON.stringify(d))}catch(e){}}
+  const grupKapali=(d,id)=>id in d?!!d[id]:id==='_gorev';
+  const gorevMi=it=>it.type==='task'&&!it._mine;
+  function grupAc(it){if(!it)return;const d=grupDurum();if(gorevMi(it))d._gorev=false;d[it.konu||'_diger']=false;grupYaz(d)}
+  function grupla(list,rank){const kl=(Array.isArray(D.konular)?D.konular:[]).filter(k=>k&&k.id);
+    const konuVar=kl.filter(k=>list.some(it=>!gorevMi(it)&&it.konu===k.id)).length>=2;
+    const gor=list.filter(gorevMi),dig=list.filter(it=>!gorevMi(it));
+    if(!konuVar&&!(gor.length&&dig.length))return null;
+    const onceSet=new Set();list.forEach(it=>(Array.isArray(it.once)?it.once:[]).forEach(x=>onceSet.add(String(x))));
+    const okuSira=it=>it.type==='report'||onceSet.has(it.id)?0:(it.type==='info'?2:1);
+    const sirala=a=>a.slice().sort((x,y)=>{const rx=rank(x.id),ry=rank(y.id);if(rx!==ry)return rx-ry;
+      return ((state[x.id]||{}).later?1:0)-((state[y.id]||{}).later?1:0)||okuSira(x)-okuSira(y)||x.priority-y.priority||x._i-y._i});
+    const gr=[];if(gor.length)gr.push({id:'_gorev',ad:'Görevler',ikon:'gorev',say:gor.length+'G',buyuk:true,items:sirala(gor)});
+    if(konuVar){kl.forEach(k=>{const a=dig.filter(it=>it.konu===k.id);if(a.length)gr.push({id:k.id,ad:k.ad||k.id,ikon:k.ikon||'genel',say:String(a.length),items:sirala(a)})});
+      const kid=new Set(kl.map(k=>k.id)),d=dig.filter(it=>!kid.has(it.konu));if(d.length)gr.push({id:'_diger',ad:'Diğer',ikon:'genel',say:String(d.length),items:sirala(d)})}
+    else if(dig.length)gr.push({id:'_diger',ad:'',items:sirala(dig)});
+    const d=grupDurum();let html='',sira=[];
+    gr.forEach(g=>{const kapali=g.ad?grupKapali(d,g.id):false;
+      if(g.ad)html+=`<button type="button" class="grup-ayirici${g.buyuk?' buyuk':''}" data-grup="${esc(g.id)}" aria-expanded="${ !kapali}" title="${kapali?'Aç':'Kapat'}">${ikonSvg(g.ikon)}<span class="grup-ad">${esc(g.ad)}</span><span class="grup-say">${esc(g.say)}</span><span class="grup-ok" aria-hidden="true">${kapali?'▸':'▾'}</span></button>`;
+      if(!kapali){html+=g.items.map(it=>card(it,false)).join('');sira=sira.concat(g.items)}});
+    return {html,sira}}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-grup]');if(!b)return;const d=grupDurum(),id=b.dataset.grup;d[id]=!grupKapali(d,id);grupYaz(d);render(true)});
+  function onceOkuHtml(it){const l=(Array.isArray(it.once)?it.once:[]).map(x=>D.items.find(y=>y.id===String(x))).filter(o=>o&&!o.resolved&&!isDone(o));
+    return l.length?`<div class="once-oku">Önce oku: ${l.map(o=>`<a href="#${esc(o.id)}" class="madde-ref" data-madde-git="${esc(o.id)}" title="Maddeye git">${esc(o.id)}</a> ${esc(baslik(o.title))}`).join(' · ')}</div>`:''}
   function render(koru){
     yenidenAc();
     const items=D.items.filter(it=>!it.resolved&&kosulTutar(it)).concat(mine()).map((it,i)=>Object.assign({_i:i},it));
@@ -494,9 +535,10 @@
     const minis=open.filter(it=>(state[it.id]||{}).collapsed);const shown=open.filter(it=>!(state[it.id]||{}).collapsed);
     $('strip').hidden=!minis.length;
     $('strip').innerHTML=minis.map((it,i)=>`<div class="row" data-id="${it.id}"><button class="min-btn" data-min="${it.id}" title="Aç" aria-expanded="false">▸</button><span class="n">${i+1}</span><span class="id">${it.id}</span><span class="t">${esc(it.title)}</span><span class="pill going">devam ediyor</span></div>`).join('');
+    const gr=grupla(shown.filter(vis),rank),gorunen=gr?gr.sira:shown.filter(vis);
     const sinirN=+D.sinir||20;
-    kutuyaYaz($('open'),(open.length>sinirN&&!state._boyUyari?`<div class="boy-uyari"><span>Defter <b>${open.length}</b> açık maddeyle şişti; her okuma pahalılaşır.</span><button class="btn ghost" type="button" data-boy>Ajana eskileri arşivlemesini söyle</button></div>`:'')+shown.filter(vis).map(it=>card(it,false)).join('')||'<div class="empty">Cevaplanacak madde kalmadı. Ajan bir sonraki turda buradan okur. <button class="btn ghost" data-sekme="done" style="margin-left:10px">Bitti sekmesine geç</button></div>',koru);
-    const nowIds=shown.filter(vis).map(it=>it.id);
+    kutuyaYaz($('open'),(open.length>sinirN&&!state._boyUyari?`<div class="boy-uyari"><span>Defter <b>${open.length}</b> açık maddeyle şişti; her okuma pahalılaşır.</span><button class="btn ghost" type="button" data-boy>Ajana eskileri arşivlemesini söyle</button></div>`:'')+(gr?gr.html:gorunen.map(it=>card(it,false)).join(''))||'<div class="empty">Cevaplanacak madde kalmadı. Ajan bir sonraki turda buradan okur. <button class="btn ghost" data-sekme="done" style="margin-left:10px">Bitti sekmesine geç</button></div>',koru);
+    const nowIds=gorunen.map(it=>it.id);
     if(prevOpen.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){nowIds.forEach((id,i)=>{const pi=prevIdx.get(id);if(pi===undefined||pi>i){const el=document.querySelector(`#open .card[data-id="${id}"]`);if(el){el.classList.add('enter');if(i===0)el.classList.add('first')}}})}
     prevOpen=nowIds;
     odakUygula(nowIds);topluCiz();ciktiKutulari();kisiAdlari();rozetCiz();if(D.senaryo)senaryoCiz();
@@ -1218,9 +1260,9 @@
     if(lb)lb.appendChild(a);else if(yer)yer.after(a);else b.after(a)},true);
   new MutationObserver(()=>terimKur(document)).observe(document.body,{childList:true,subtree:true});terimKur(document);
 
-  // ── 45: #id ile maddeye git (Merkez'den ve paylaşılan bağlantıdan)
+  // ── 45: #id ile maddeye git (paylaşılan bağlantıdan)
   function hashGit(){let id='';try{id=decodeURIComponent((location.hash||'').slice(1))}catch(e){}if(id)maddeyeGit(id)}
-  function maddeyeGit(id){if(String(id).startsWith('SN-')){snGit(String(id).slice(3));return}const it=maddeBul(id);if(!it)return;
+  function maddeyeGit(id){if(String(id).startsWith('SN-')){snGit(String(id).slice(3));return}const it=maddeBul(id);if(!it)return;grupAc(it);
     setSekme(isDone(it)?'done':'open');if(odakKip)odakIdx=Math.max(0,lastOpen.indexOf(id));render();
     requestAnimationFrame(()=>{const el=document.querySelector(`.card[data-id="${window.CSS.escape(id)}"]`);if(!el)return;document.querySelectorAll('.card.kfocus').forEach(c=>c.classList.remove('kfocus'));el.classList.add('kfocus');korumaSonu=Date.now()+1500;el.scrollIntoView({block:'start',behavior:yumusak()})})}
   window.addEventListener('hashchange',hashGit);
@@ -1254,7 +1296,7 @@
       [odakKip?'Odak modundan çık':'Odak modu: tek kart','komut',()=>{setSekme('open');odakKur(!odakKip)}],[topluKip?'Toplu cevabı bitir':'Toplu cevap: birden çok maddeyi seç','komut',()=>{setSekme('open');topluKur(!topluKip)}],
       ['Ayarlar','komut',()=>setTimeout(()=>ayarAc(true),60)],['Tema: gündüz / gece','komut',()=>$('swBtn').click()],['Kararları kopyala','komut',()=>$('copy').click()],['Cevapları kopyala','komut',()=>$('cevapKopyala').click()],['Yeni oturumda devam','komut',()=>$('devamBtn').click()],
       ['Haftalık karar özeti','komut',()=>ozetAc()],['Yazdır / PDF','komut',()=>window.print()],['Ajana madde ekle','komut',()=>{setSekme('open');render();setTimeout(()=>{$('addTitle').scrollIntoView({block:'center'});$('addTitle').focus()},50)}],
-      ['Defter Merkezi','komut',()=>window.open($('merkezLink').href,'_blank','noopener')],['Kısayollar','komut',()=>keysAc(true)]];
+      ['Kısayollar','komut',()=>keysAc(true)]];
     document.querySelectorAll('.tab[data-sayfa]').forEach(t=>K.push([t.textContent,'sayfa',()=>{setSekme(t.dataset.sekme);render();scrollTo({top:0})}]));
     return K.map(([t,tur,f])=>({t,tur,f}))}
   function paletListe(q){q=(q||'').trim().toLocaleLowerCase('tr');
@@ -1330,52 +1372,9 @@
     else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const d=m.closest('details');d.open=false;d.querySelector('summary').focus()}},true);
   document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.rec.uzun');if(r&&!e.target.closest('a'))r.classList.toggle('ac')});
 
-  // ── 47: Drive köprüsü (Merkez'le eşitleme). Her artifact'ın veritabanı ayrı olduğu için defter ve Merkez,
-  // kullanıcının Drive'ındaki "Defter Esitleme" klasöründe küçük JSON dosyalarıyla haberleşir. Sayfa yapar; ajan, token yok.
-  const DRIVE='Google Drive',KLASOR='Defter Esitleme';let mcp=null,izinler=null,kopruSaat=null,kopruMesgul=false;
-  const aidim=()=>{const u=String(D.url||'');return u?u.replace(/[?#].*$/,'').replace(/\/$/,'').split('/').pop():''};
-  const kopruOku=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}};
-  const kopruSakla=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
-  async function kopruCagir(arac,girdi){const r=await mcp.callTool(DRIVE,arac,girdi,{cache:false});return r&&r.payload!==undefined?r.payload:r}
-  async function kopruKlasor(yeniden){let id=yeniden?null:kopruOku('kd-kopru-klasor');if(id)return id;
-    const r=await kopruCagir('search_files',{query:"title = '"+KLASOR+"' and mimeType = 'application/vnd.google-apps.folder' and owner = 'me'",excludeContentSnippets:true,pageSize:5});
-    const f=((r&&r.files)||[])[0];id=f?f.id:((await kopruCagir('create_file',{title:KLASOR,contentMimeType:'application/vnd.google-apps.folder'}))||{}).id;
-    if(id)kopruSakla('kd-kopru-klasor',id);return id}
-  const kisa=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t};
-  function maddeSatiri(it){const r={id:it.id,t:kisa(it.title,140),y:it.type,p:it.priority};if(it.why)r.w=kisa(it.why,320);if(it.rec)r.r=kisa(it.rec,240);if(it.body)r.b=kisa(it.body,260);
-    if((it.options||[]).length){r.o=it.options.map(o=>{const x={v:o.v,t:o.t};if(o.m)x.m=o.m;if(o.d)x.d=o.d;return x});if(it.recv)r.rv=it.recv;if(it.coklu)r.c=true}
-    if((it.steps||[]).length)r.s=it.steps.length;if(it.due)r.d=it.due;if(it.risk)r.k=it.risk;if(it.acildi)r.a=it.acildi;return r}
-  function kopruOzeti(){const acik=[],cevaplar={};D.items.filter(it=>!it.resolved).forEach(it=>{const s=state[it.id]||{};
-      if(s.done){const c={q:baslik(it.title).slice(0,100),doneAt:s.doneAt||''};if(s.choice)c.label=secimEtiket(it,s.choice)||String(s.choice);if(s.note)c.note=kisa(s.note,200);if(s.kaynak)c.kaynak=s.kaynak;cevaplar[it.id]=c}
-      else acik.push(maddeSatiri(it))});
-    return {defter:D.id,ad:D.title.split(';')[0].trim(),url:D.url||'',aid:aidim(),at:new Date().toISOString(),acik,cevaplar}}
-  async function kopruYaz(elle){if(!mcp||kopruMesgul)return false;const oz=kopruOzeti(),imza=JSON.stringify([oz.acik,oz.cevaplar]),onceki=kopruOku('kd-kopru-'+D.id)||{};
-    if(!elle&&onceki.imza===imza)return true;kopruMesgul=true;
-    try{let k=await kopruKlasor(),f;
-      const yaz=()=>kopruCagir('create_file',{title:'kd-'+D.id+'.json',parentId:k,textContent:JSON.stringify(oz),contentMimeType:'application/json',disableConversionToGoogleType:true});
-      try{f=await yaz()}catch(e){if(e&&e.code==='tool_error'){k=await kopruKlasor(true);f=await yaz()}else throw e}
-      const yeni=(f||{}).id;if(onceki.dosya&&onceki.dosya!==yeni)kopruCagir('trash_file',{fileId:onceki.dosya}).catch(()=>{});
-      kopruSakla('kd-kopru-'+D.id,{imza,dosya:yeni,at:oz.at});return true}
-    catch(e){if(elle)setStatus(kopruHata(e),'uyari');return false}finally{kopruMesgul=false}}
-  function kopruHata(e){const c=e&&e.code;return c==='server_not_connected'?'Google Drive bağlı değil: claude.ai Ayarlar → Bağlayıcılar':(c==='needs_reauth'?'Google Drive bağlantısı düşmüş; claude.ai Ayarlar → Bağlayıcılar\'dan yeniden bağla':(c==='not_in_manifest'||c==='not_granted'?'Bu defterde Drive izni kapalı; artifact menüsünde İzinler':'eşitlenemedi ('+(c||'hata')+'); biraz sonra yeniden dene'))}
-  function kopruPlanla(){if(!mcp)return;clearTimeout(kopruSaat);kopruSaat=setTimeout(()=>kopruYaz(false),4000)}
-  // Merkez'in gönderdiği cevaplar: kd-merkez-cevap.json; bu deftere ait olanlar sayfaya ve veritabanına işlenir
-  async function merkezCevaplariniAl(){if(!mcp)return 0;const k=await kopruKlasor();
-    const r=await kopruCagir('search_files',{query:"parentId = '"+k+"' and title = 'kd-merkez-cevap.json'",excludeContentSnippets:true,pageSize:5});
-    const f=((r&&r.files)||[]).sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))[0];if(!f)return 0;
-    const icerik=await kopruCagir('download_file_content',{fileId:f.id});let veri=null;
-    try{const b=atob((icerik||{}).content||'');veri=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0))))}catch(_){return 0}
-    const aid=aidim();let n=0;
-    ((veri&&veri.cevaplar)||[]).forEach(c=>{if(!(c.defterId===D.id||(aid&&c.defter===aid)))return;const it=D.items.find(x=>x.id===c.id);if(!it||it.resolved)return;const cur=state[c.id]||{};if(cur.done)return;
-      state[c.id]=Object.assign({},cur,{done:true,doneAt:c.at||new Date().toISOString(),kaynak:'merkez',later:false},c.choice!==undefined?{choice:c.choice}:{},c.note?{note:c.note}:{},c.ret?{ret:c.ret}:{});persist(c.id);n++});
-    if(n){renderSafe();setStatus(n+' cevap Merkez\'den geldi','ok')}return n}
-  async function esitle(elle){if(!mcp){if(elle)setStatus('Bu görünümde Drive köprüsü yok; ajana "defteri oku" de','uyari');return}
-    if(elle)setStatus('eşitleniyor…');try{const n=await merkezCevaplariniAl();const ok=await kopruYaz(true);if(elle&&ok)setStatus('Merkez\'le eşitlendi'+(n?'; '+n+' cevap Merkez\'den geldi':''),'ok')}catch(e){if(elle)setStatus(kopruHata(e),'uyari')}}
-  $('esitleBtn').addEventListener('click',()=>{menuAc(false);esitle(true)});
   // ── başlat
   document.documentElement.lang='tr';
   {const m=/\u015fablon s\u00fcr\u00fcm\u00fc: (\d+)/.exec(document.documentElement.innerHTML.slice(0,6000));const el=$('surumNo');if(el)el.textContent=m?m[1]:'?';$('menuSurum').textContent=m?m[1]:'?'}
-  if(D.merkez)$('merkezLink').href=D.merkez;
   if(D.purpose)$('purpose').innerHTML=mdSatir(D.purpose);
   // ── okuma sayfaları ve kaynakça: kaynak JSON'daki sayfalar ve kaynakca alanlarından
   function sayfalariKur(){const ss=(Array.isArray(D.sayfalar)?D.sayfalar:[]).filter(x=>x&&x.id&&x.ad).slice();
@@ -1749,6 +1748,7 @@
   // canlı belge (0.4): ajan/canli. Taban tutarsa maddeler sayfa yenilenmeden eklenir, değişir, kalkar; odaktaki girişe dokunulmaz
   let canliDegisen=new Set(),canliUyarildi=false;
   function canliUygula(c){canli=c&&typeof c==='object'?c:null;let yeni=[],deg=0,oldu=false;
+    if(canli&&D.taban&&canli.taban===D.taban&&Array.isArray(canli.konular)&&JSON.stringify(canli.konular)!==JSON.stringify(D.konular||[])){D.konular=canli.konular;oldu=true}
     if(canli&&D.taban&&canli.taban===D.taban){const once=new Map(D.items.map(x=>[x.id,JSON.stringify(x)]));
       const dg=new Map((Array.isArray(canli.items)?canli.items:[]).filter(x=>x&&x.id).map(x=>[String(x.id),maddeNormalle(JSON.parse(JSON.stringify(x)))]));const sil=new Set((Array.isArray(canli.sil)?canli.sil:[]).map(String));
       const ids=new Set(tabanItems.map(x=>x.id));const l=tabanItems.map(x=>dg.get(x.id)||x);dg.forEach((v,k)=>{if(!ids.has(k))l.push(v)});
@@ -1808,13 +1808,7 @@
     haberDurumu();setInterval(()=>{if(!document.hidden)haberDurumu()},30000);
     // 70: ajanın canlı belgesi (yalnız ajan yazar): yeni maddeler, kapananlar, işlenen cevapların özeti, rozet
     try{const cr=db.doc('ajan/canli');if(cr&&typeof cr.onSnapshot==='function')cr.onSnapshot(sn=>{try{canliUygula(sn&&sn.exists?sn.data():null)}catch(e){}},()=>{})}catch(e){}
-    db.collection('cevap').onSnapshot(snap=>{let deg=false;snap.docs.forEach(d=>{const c=d.data()||{};if(c.kaynak!=='merkez'||c.acik)return;const cur=state[d.id]||{};if(cur.done)return;
-      state[d.id]=Object.assign({},cur,{done:true,doneAt:c.doneAt||new Date().toISOString(),kaynak:'merkez',later:false},c.choice!==undefined?{choice:c.choice}:{},c.note?{note:c.note}:{},c.ret?{ret:c.ret}:{});persist(d.id);deg=true});if(deg)renderSafe()},()=>{});
     setTimeout(bekleyenGonder,1500);
-    try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
-    try{izinler=await window.claude.use('permissions')}catch(e){izinler=null}
-    if(mcp){let st='prompt';try{st=izinler?await izinler.state('mcp:'+DRIVE).catch(()=>'unavailable'):'prompt'}catch(_){}
-      if(st==='granted')setTimeout(()=>esitle(false),1200)}
     db.collection('defter').onSnapshot(snap=>{
       const before=sig();
       snap.docs.forEach(d=>{if(timers.has(d.id))return;const cur=state[d.id]||{};const inc=d.data()||{};if(!cur.updatedAt||!inc.updatedAt||inc.updatedAt>cur.updatedAt)state[d.id]=Object.assign({},cur,inc)});

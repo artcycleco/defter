@@ -8,21 +8,18 @@ Claude sana sohbette dağınık soru sormaz; soruları, kendi verdiği teknik ka
 
 | Komut | Ne yapar |
 | --- | --- |
-| `/defter:karar` (projede `/defter-karar`) | Karar defteri: soru, dosya sunumu, cevap okuma, Defter Merkezi |
-| `/defter:arastirma` (projede `/defter-arastirma`) | Araştırma defteri: tez ve akademik kaynak taraması için silinmez defter |
-| `/defter:senaryo` (projede `/defter-senaryo`) | Senaryo defteri: film ya da sahne sahne ilerleyen bir anlatı; senaryo sekmesi, sürümler, md dışa aktarım |
+| `/defter:karar` | Karar defteri: soru, dosya sunumu, cevap okuma |
+| `/defter:arastirma` | Araştırma defteri: tez ve akademik kaynak taraması için silinmez defter |
+| `/defter:senaryo` | Senaryo defteri: film ya da sahne sahne ilerleyen bir anlatı; senaryo sekmesi, sürümler, md dışa aktarım |
 
-İki noktalı biçim eklentiden gelir (Claude eklenti komutlarını böyle adlandırır); projeye kopyalanan beceride tireli biçim kullanılır.
-
-Bütün defterlerin açık sorularını tek sayfada görmek için **Defter Merkezi** de pakette; ilk kullanımda Claude senin için kendi Merkez'ini yayınlar (aşağıda).
+Komutlara gerek yok: "defter aç", "defteri oku" demen yeter, beceri kendiliğinden devreye girer.
 
 #### Kurulum
 
 | Nerede | Nasıl |
 | --- | --- |
-| claude.ai, Claude uygulaması, Cowork | Customize → Plugins → Add → Add marketplace → `artcycleco/defter` → Karar Defteri'ni kur |
-| Claude Code (bilgisayar) | `claude plugin marketplace add artcycleco/defter` sonra `claude plugin install defter@artcycle` |
-| Claude Code bulut oturumu | Bulut oturumu hesaptaki eklentiyi yüklemiyor; becerileri projeye kopyala: `git clone --depth 1 https://github.com/artcycleco/defter /tmp/defter && python3 /tmp/defter/kur/projeye-kur.py .` ve commit et |
+| claude.ai, Claude uygulaması, Cowork | Customize → Plugins sayfasında eklentiyi ekle: ya bu repoyu pazar olarak ekleyip Defter'i kur ya da eklenti zip'ini yükle. Bir kez yapılır; telefon, masaüstü ve Claude Code bulut oturumları hesaptan alır |
+| Claude Code (bilgisayar) | Aynı hesapla giriş yaptıysan eklenti hesaptan gelir. Elle kurmak için Claude Code'un eklenti belgelerindeki yolla bu repoyu pazar olarak ekle |
 
 Ayrıntı: `KURULUM.md`.
 
@@ -31,16 +28,14 @@ Ayrıntı: `KURULUM.md`.
 Claude'a "defter aç" de. İlk seferde adını sorar ve `docs/defterler/ayar.json` dosyasına yazar:
 
 ```json
-{"ad": "Adın", "merkez": "", "eposta": ""}
+{"ad": "Adın", "eposta": ""}
 ```
-
-<a id="merkez"></a>**Defter Merkezi:** "Merkez'i kur" dersen Claude `skills/karar/merkez/merkez-yap.py` ile Merkez sayfanı üretir, yayınlar ve bağlantısını `ayar.json` içine `merkez` olarak yazar. Bundan sonra her defterin menüsündeki Merkez bağlantısı senin Merkez'ine gider.
 
 #### Veri
 
-Cevaplar yalnız defter sayfasının kendi veritabanında durur. İstersen (Google Drive izni verirsen) defter, açık sorularını ve cevaplarını kendi Drive'ındaki "Defter Esitleme" klasörüne küçük bir dosya olarak bırakır; Merkez oradan okur. Araştırma defteri (`/defter:arastirma`) kaynak ararken akademik dizinlere arama sorgusu gönderir: OpenAlex, Crossref, Unpaywall, Semantic Scholar, CORE; `ayar.json`'a e-posta yazdıysan OpenAlex ve Unpaywall'a iletişim adresi olarak gider. Bunların dışında hiçbir yere veri gitmez.
+Cevaplar yalnız defter sayfasının kendi veritabanında durur. Araştırma defteri (`/defter:arastirma`) kaynak ararken akademik dizinlere arama sorgusu gönderir: OpenAlex, Crossref, Unpaywall, Semantic Scholar, CORE; `ayar.json`'a e-posta yazdıysan OpenAlex ve Unpaywall'a iletişim adresi olarak gider. Bunların dışında hiçbir yere veri gitmez. Defter dışarıdan kod indirmez, kendini güncellemez.
 
-*Data: answers stay in the notebook artifact's own database; optionally a small summary goes to the user's own Google Drive. The research skill sends search queries (and, if set, the user's contact e-mail) to OpenAlex, Crossref, Unpaywall, Semantic Scholar and CORE. Nothing else leaves the platform.*
+*Data: answers stay in the notebook artifact's own database. The research skill sends search queries (and, if set, the user's contact e-mail) to OpenAlex, Crossref, Unpaywall, Semantic Scholar and CORE. Nothing else leaves the platform. The plugin downloads no code and does not update itself.*
 
 #### Lisans
 

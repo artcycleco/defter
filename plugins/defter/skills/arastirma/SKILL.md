@@ -17,7 +17,7 @@ Sayfa, üreteç ve genel kurallar `karar` becerisi (projede `defter-karar`)ndedi
 
 1. `${CLAUDE_SKILL_DIR}/../karar/defter-yap.py` (eklenti) ya da `${CLAUDE_SKILL_DIR}/../defter-karar/defter-yap.py` (proje kopyası)
 2. projede `scripts/defter-yap.py`
-3. ikisi de yoksa: `artcycleco/defter` reposunu oturuma ekle, `git clone --depth 1 https://github.com/artcycleco/defter /tmp/defter`, sonra `python3 /tmp/defter/kur/projeye-kur.py .`
+3. ikisi de yoksa eklenti eksik yüklenmiştir: kullanıcıya eklentiyi yeniden yüklemesini söyle; dışarıdan dosya indirme.
 
 ## Araştırma defterinin farkı
 
