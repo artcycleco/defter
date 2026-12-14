@@ -1,0 +1,72 @@
+#!/bin/bash
+# Plan kipi (senaryo.tur = "plan"): uretec ve sayfa. Kullanim: bash test-plan.sh [playwright-core kurulu klasor]
+KOK=$(cd "$(dirname "$0")/.." && pwd); B=$KOK/plugins/defter/skills/karar; G="python3 $B/defter-yap.py"; H0=$(cd "$(dirname "$0")" && pwd)/v70
+PW=${1:-$PW_KLASOR}; D=$(mktemp -d) && cd "$D" || exit 1
+gec=0; kal=0; ok(){ if eval "$1"; then gec=$((gec+1)); echo "GEÇTİ $2"; else kal=$((kal+1)); echo "KALDI $2"; fi; }
+mkdir -p docs/defterler/veri ham/defter; J=docs/defterler/veri/sosyal.json
+cat > $J <<'E'
+{"id":"sosyal","title":"Sosyal; deneme","agent":"a","date":"2026-12-14","purpose":"p","url":"https://claude.ai/artifact/XX",
+ "items":[{"id":"K16","priority":2,"type":"design","title":"✎ Renk?","why":"w","options":[{"v":"a","t":"A"},{"v":"b","t":"B"}],"recv":"a","rec":"A"}],
+ "senaryo":{"tur":"plan","sekme":"Paylaşım planı","ad":"Açılış","surum":"0.1","tarih":"2026-12-14","ana_fikir":"Sırayı değiştir.",
+  "bilgi":{"Yayın":"Salı 19:00"},
+  "bolumler":[{"ad":"Hafta 1","slotlar":["Salı 22 Aralık · 19:00","Çarşamba 23 Aralık · 19:00"],
+   "sahneler":[{"id":"P1","ad":"Tanışma","etiket":"Kaydırmalı","ozet":"Biz kimiz.","alanlar":{"Metin":"Merhaba"},"bagli":["K16"]},
+               {"id":"P2","ad":"Atölye","etiket":"Reels","ozet":"Atölyeden bir gün."}]}]}}
+E
+$G $J docs/defterler/sosyal.html --yayin >/dev/null 2>&1
+ok '[[ -f docs/defterler/ekler/sosyal/senaryo-0.1.md && ! -e docs/defterler/ekler/sosyal/senaryo-0.1.fountain && ! -e docs/defterler/ekler/sosyal/senaryo-0.1-yazdir.html ]]' "plan kipinde film disa aktarimlari uretilmez, md kalir"
+ok 'grep -q "\"ad\":\"Paylaşım planı\"" docs/defterler/sosyal.html && grep -q "\"tur\":\"plan\"" docs/defterler/sosyal.html' "sekme adi 'sekme' alanindan; sayfaya tur gider"
+C=docs/defterler/veri/.merkez/sosyal/canli.json
+$G sahne $J P1 ozet "Yeni özet." >/dev/null; $G sahne $J P1 etiket "Tekli" >/dev/null; $G sahne $J P1 yanit "Yaptım." >/dev/null
+ok 'python3 -c "import json;s=json.load(open(\"$J\"))[\"senaryo\"][\"bolumler\"][0][\"sahneler\"][0];assert (s[\"ozet\"],s[\"etiket\"],s[\"yanit\"])==(\"Yeni özet.\",\"Tekli\",\"Yaptım.\")"' "sahne komutu ozet, etiket, yanit yazar"
+$G sahne $J P1 yanit - >/dev/null
+ok 'python3 -c "import json;s=json.load(open(\"$J\"))[\"senaryo\"][\"bolumler\"][0][\"sahneler\"][0];assert \"yanit\" not in s"' "'-' alani siler"
+o=$($G tur $J --durum x <<'T' 2>&1
+~ K16 why=Neden.
+T
+); ok 'python3 -c "import json;c=json.load(open(\"$C\"));assert c[\"senaryo\"][\"bolumler\"][0][\"sahneler\"][0][\"ozet\"]==\"Yeni özet.\""' "tur canli belgeye guncel plani yazar"
+# oku: sayfanin temizledigi not (temizlendi == islendi) ve kalan gorsel yeniden gelmez; yeni yazi gelir
+python3 - $J <<'E'
+import json,sys;p=sys.argv[1];v=json.load(open(p));v["islendi"]=dict(v.get("islendi") or {},**{"SN-P1":"abcd1234"});json.dump(v,open(p,"w"),ensure_ascii=False)
+E
+echo '{"not":"","gorseller":[{"id":"a1","url":"x.png","ad":"kapak"}],"temizlendi":"abcd1234","updatedAt":"2026-12-14T10:00:00Z"}' > ham/defter/SN-P1.json
+o=$($G oku $J --cevap ham 2>&1); ok '[[ "$o" != *"SAHNE   P1"* ]]' "temizlenmis notun kalan gorseli yeniden islenmedi gorunmez"
+echo '{"not":"","gorseller":[{"id":"a1","url":"x.png","ad":"kapak"},{"id":"a2","url":"y.png","ad":"yeni"}],"updatedAt":"2026-12-14T11:00:00Z"}' > ham/defter/SN-P1.json
+o=$($G oku $J --cevap ham 2>&1); ok '[[ "$o" == *"SAHNE   P1"*"yeni"* ]]' "isaret duserse yeni gorsel gelir"
+# not islenip kapaninca islendi, sayfanin belgeye yazdigi ozetle ayni olur (sayfa notu bununla temizler)
+echo '{"not":"kapak daha sade","updatedAt":"2026-12-14T12:00:00Z","islenmedi":true,"ozet":"1234abcd"}' > ham/defter/SN-P2.json
+$G oku $J --cevap ham >/dev/null 2>&1
+$G tur $J --durum x >/dev/null 2>&1 <<'T'
+- SN-P2 Kapağı sadeleştirdim.
+T
+BO(){ python3 -c "import importlib.util as u,json,sys;s=u.spec_from_file_location('g','$B/defter-yap.py');g=u.module_from_spec(s);sys.argv=['g'];s.loader.exec_module(g);print(g.belge_ozeti(json.load(open('$1'))))"; }
+ok 'python3 -c "import json;c=json.load(open(\"$C\"));assert c[\"islendi\"].get(\"SN-P2\")==\"$(BO ham/defter/SN-P2.json)\",c[\"islendi\"]"' "kapatilan notun ozeti canli belgede, belge ozetiyle ayni (sayfa bununla temizler)"
+# iskelet sosyal defter uretilir, uyarisiz
+cp $KOK/plugins/defter/skills/sosyal/ornek-sosyal.json docs/defterler/veri/sosyal-ornek.json
+o=$($G docs/defterler/veri/sosyal-ornek.json docs/defterler/sosyal-ornek.html --yayin 2>&1)
+ok '[[ "$o" == *"yazildi"* && "$o" != *"uyari"* && "$o" != *"HATA"* ]] && grep -q "Paylaşım planı" docs/defterler/sosyal-ornek.html' "sosyal iskeleti uyarisiz uretilir: $(echo "$o" | head -1 | cut -c1-120)"
+# plan olmayan senaryo eskisi gibi: fountain ve 'Senaryo 0.1' sekmesi
+python3 - $J <<'E'
+import json,sys;p=sys.argv[1];v=json.load(open(p));v["id"]="film";v["senaryo"].pop("tur");v["senaryo"].pop("sekme");json.dump(v,open(p.replace("sosyal","film"),"w"),ensure_ascii=False)
+E
+$G docs/defterler/veri/film.json docs/defterler/film.html --yayin >/dev/null 2>&1
+ok '[[ -f docs/defterler/ekler/film/senaryo-0.1.fountain ]] && grep -q "\"ad\":\"Senaryo 0.1\"" docs/defterler/film.html && ! grep -q "\"senaryo\"" docs/defterler/veri/.merkez/film/canli.json' "plan olmayan senaryo degismedi (fountain, sekme adi, canlida senaryo yok)"
+if [[ -n "$PW" ]]; then
+  $G $J docs/defterler/sosyal-tek.html --tek >/dev/null 2>&1
+  CH=${CHROME:-$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | head -1)}
+  (cd $PW && node "$H0/test-plan-sayfa.cjs" $PW $CH $D/docs/defterler/sosyal-tek.html 2>&1 | tail -1) > r.json
+  R=$D/r.json; py(){ python3 -c "import json;r=json.load(open('$R'));$1" 2>/dev/null; }
+  ok 'py "assert r[\"gsekme\"]==\"Paylaşım planı\""' "sayfada sekme adi"
+  ok 'py "assert r[\"gilk\"]==\"P1@Salı 22 Aralık · 19:00 | P2@Çarşamba 23 Aralık · 19:00\" and r[\"getiket\"]"' "satirlar slot etiketi ve hapla cizilir"
+  ok 'py "assert r[\"tasindi\"]==\"P2@Salı 22 Aralık · 19:00 | P1@Çarşamba 23 Aralık · 19:00\" and r[\"siraDb\"]==json.dumps([[\"P2\",\"P1\"]],separators=(\",\",\":\"))"' "tasininca slot yerinde kalir (tarih degisir), sira ajana gider"
+  ok 'py "assert r[\"acik\"] and r[\"yenidenAcik\"]"' "okla acilir, yenilenince acik kalir"
+  ok 'py "assert r[\"notDb\"]==\"kapak daha sade\" and r[\"notIsaret\"]"' "not kaydedilir, satirda isaret"
+  ok 'py "assert r[\"temizlendi\"]==\"\" and r[\"doc2\"][\"not\"]==\"\" and r[\"doc2\"][\"temizlendi\"]==r[\"doc2\"][\"eski\"] and r[\"doc2\"][\"islenmedi\"] is False"' "islenen not yayinsiz temizlenir, belge islenmis isaretlenir"
+  ok 'py "assert \"Kapak sadeleşti\" in r[\"yanit\"] and r[\"ayniSayfa\"]"' "yanit canli belgeyle gelir, sayfa yenilenmez"
+  ok 'py "assert r[\"doc3\"][\"not\"]==\"bir de renk\" and r[\"doc3\"][\"temizlendi\"] is None and r[\"doc3\"][\"islenmedi\"] is True"' "yeniden yazilinca isaret duser, ajana gider"
+  ok 'py "assert r[\"dtasiGorunur\"] is False and r[\"gtasiGorunur\"] is True"' "dar ekranda yukari asagi oklari gizli"
+  python3 -c "import json;json.dump(json.load(open('$R'))['docTam'],open('$D/doc.json','w'),ensure_ascii=False)" 2>/dev/null
+  ok '[[ "$(BO $D/doc.json)" == "$(py "print(r[\"docTam\"][\"ozet\"])")" ]]' "sayfanin belge ozeti uretecinkiyle ayni (Turkce harfli not)"
+  ok 'py "assert not r[\"gHata\"] and not r[\"dHata\"]"' "sayfa hatasi yok"
+fi
+echo "plan: $gec geçti, $kal kaldı"

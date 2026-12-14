@@ -8,3 +8,4 @@ for t in test-oku.sh test-senaryo.sh test-goc.sh v70/test-uretec70.sh v70/test-t
 bash $B/v70/kur.sh $S
 (cd $PW && node $B/v70/test70.js $S $PW 2>&1 | tail -1; node $B/v70/test71.js $S $PW 2>&1 | tail -1)
 bash $B/v70/test-grup.sh $PW 2>&1 | tail -1
+env -u S bash $B/test-plan.sh $PW 2>&1 | tail -1

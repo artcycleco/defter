@@ -14,6 +14,12 @@ Akademik kaynak araştırmasının protokolü `${CLAUDE_SKILL_DIR}/ARASTIRMA-PRO
 - `goc` (oturum başı, yerel, ağ yok): eski kopya (`guncelle.py`, `merkez/`, eski şablon), eski indirme talimatlı beceri, `guncelle.py` kancası, ayardaki `merkez` için `ESKI` yazar; `--uygula` bunları temizler, eski kopyayı bu sürümle değiştirir (SKILL.md'de ad ve açıklama kalır). Eski şablonla yayınlanmış açık defterler `YUKSELT` olur; tam yayın kaynağa `sablon` yazar, sonra liste boşalır.
 - Defter Merkezi 71'de kalktı ve geri gelmez. Kullanıcı Merkez isterse bu notu göster.
 
+## Plan kipi
+`senaryo.tur` `"plan"` ise Senaryo sekmesi sıralanabilir bir liste olur (sosyal medya, yayın takvimi, sıralı iş). Ayrıntı ve akış `sosyal` becerisinde.
+- Sekme adı `senaryo.sekme`; `bolumler[].slotlar` sıraya bağlı tarih etiketi (satır taşınınca etiket yerinde kalır). Satırda `etiket`, `ozet`, `yanit`; `sahne` komutu üçünü de yazar (`-` siler).
+- Film dışa aktarımları (Fountain, yazdırma), okuma modu, süre çizelgesi, karakterler ve üretim günlüğü bu kipte yok.
+- `tur` canlı belgeye planı da yazar: sıra, özet ve yanıt yayınsız gider. Kapatılan notu sayfa kendisi temizler ve `temizlendi` diye işaretler; kalan görsel yeniden "işlenmedi" görünmez.
+
 ## Ayar
 `docs/defterler/ayar.json`: `{"ad": "...", "eposta": "..."}`.
 - `ad` şart: dosya yoksa ilk defterden önce tek satırla adını sor, yalnız `ad` ile yaz. Bilmediğin alanı yazma, boş bırakma.

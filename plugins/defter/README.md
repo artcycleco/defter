@@ -9,6 +9,7 @@ A decision notebook for Claude. Instead of scattering questions across a chat, C
 | `karar` | Open, read and update a decision notebook |
 | `arastirma` | Research notebook for academic sources |
 | `senaryo` | Scene-by-scene screenplay notebook |
+| `sosyal` | Social media plan: a sortable list of posts with dates, captions, visuals and notes |
 
 ## What it runs, sends and stores
 

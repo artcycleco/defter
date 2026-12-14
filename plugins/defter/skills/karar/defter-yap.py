@@ -444,7 +444,7 @@ def cevap_ozeti(c):
     return _json_ozet(ozet_nesnesi(c))
 
 
-BELGE_META = ("updatedAt", "createdAt", "doneAt", "islenmedi", "ozet", "yazanlar", "kim")
+BELGE_META = ("updatedAt", "createdAt", "doneAt", "islenmedi", "ozet", "yazanlar", "kim", "temizlendi")
 
 
 def belge_ozeti(d):
@@ -705,8 +705,10 @@ def senaryo_isle(veri, cikti_yolu):
         dosya[anahtar] = goreli
     metin = _senaryo_md(s, maddeler, veri.get("kararlar"))
     yaz_ek("senaryo-%s.md" % sur, metin, "md")
-    yaz_ek("senaryo-%s.fountain" % sur, _senaryo_fountain(s, veri.get("kararlar")), "fountain")
-    yaz_ek("senaryo-%s-yazdir.html" % sur, _senaryo_yazdir(s, metin), "yazdir")
+    plan = s.get("tur") == "plan"   # plan kipi: paylasim/takvim listesi; film disa aktarimlari yok
+    if not plan:
+        yaz_ek("senaryo-%s.fountain" % sur, _senaryo_fountain(s, veri.get("kararlar")), "fountain")
+        yaz_ek("senaryo-%s-yazdir.html" % sur, _senaryo_yazdir(s, metin), "yazdir")
     # surum karsilastirma: her surumun sahneleri ayri kucuk dosyada (sayfa iki surumu yan yana koyar)
     yaz_ek("senaryo-%s.json" % sur, json.dumps({"surum": s.get("surum"), "bolumler": [{"ad": b.get("ad"), "sahneler": [{k: sh[k] for k in ("id", "ad", "alanlar", "sure", "kimler") if sh.get(k)} for sh in b.get("sahneler") or []]} for b in s.get("bolumler") or []]}, ensure_ascii=False), "json")
     for b in s.get("bolumler") or []:   # ajanin koydugu kareler (storyboard) yayina gider
@@ -723,7 +725,7 @@ def senaryo_isle(veri, cikti_yolu):
                         SEN_UYARI.append("%s karesi yok: %s" % (sh.get("id"), u))
     uretimler = [(sh, u) for b in s.get("bolumler") or [] for sh in b.get("sahneler") or [] for u in sh.get("uretim") or []]
     sayfalar = [x for x in veri.get("sayfalar") or [] if x.get("id") not in ("senaryo", "degisiklikler", "uretim")]
-    sayfalar.insert(0, {"id": "senaryo", "ad": "Senaryo " + str(s.get("surum", "")), "tur": "senaryo", "body": "[Metni indir (md)](%s)" % dosya["md"]})
+    sayfalar.insert(0, {"id": "senaryo", "ad": (str(s.get("sekme") or "Plan") if plan else "Senaryo " + str(s.get("surum", ""))), "tur": "senaryo", "body": "[Metni indir (md)](%s)" % dosya["md"]})
     if s.get("gunluk"):
         sayfalar.append({"id": "degisiklikler", "ad": "Değişiklikler", "durum": "kapali", "kosul": "Sürüm geçmişine bakmak istediğinde",
                          "body": "\n".join("- **%s** (%s): %s" % (g.get("surum", ""), g.get("tarih", ""), g.get("ne", "")) for g in reversed(s["gunluk"]))})
@@ -734,11 +736,16 @@ def senaryo_isle(veri, cikti_yolu):
         sayfalar.append({"id": "uretim", "ad": "Üretim günlüğü", "durum": "kapali", "kosul": "Yöntem bölümü ya da yapay zekâ beyanı yazarken",
                          "body": "[Günlüğü indir (md)](%s)\n\n" % dosya["uretim"] + "\n".join(ug[2:])})
     # sayfaya yapilandirilmis senaryo gider; sayfa onu kendisi cizer (not, kare, sure, sira, okuma modu)
-    sd = {k: s[k] for k in ("ad", "surum", "tarih", "bilgi", "logline", "ana_fikir", "bolumler", "karakterler", "hedef_sure", "gunluk") if s.get(k)}   # gunluk: baska oturum ice-al ile geri alabilsin
+    sd = _senaryo_sd(s)   # gunluk: baska oturum ice-al ile geri alabilsin
     sd["surumler"] = [str(g.get("surum")) for g in s.get("gunluk") or [] if g.get("surum")]
     sd["dosya"] = dosya
     veri = dict(veri, sayfalar=sayfalar, senaryo=sd)
     return veri, harita
+
+
+def _senaryo_sd(s):
+    """Sayfaya giden senaryo yapisi (plan kipinde canli belgeyle de gider)."""
+    return {k: s[k] for k in ("ad", "surum", "tarih", "bilgi", "logline", "ana_fikir", "bolumler", "karakterler", "hedef_sure", "gunluk", "tur", "sekme") if s.get(k)}
 
 
 def _senaryo_fountain(s, kararlar=None):
@@ -814,6 +821,11 @@ def _sahne_uygula(veri, sid, alan, metin):
         return "%s yok (yeni sahne icin sahne-ekle)" % sid
     if alan == "ad":
         sh["ad"] = metin
+    elif alan in ("etiket", "ozet", "yanit"):   # plan kipi: satir etiketi, gorunen ozet, son nota yanit
+        if metin == "-":
+            sh.pop(alan, None)
+        else:
+            sh[alan] = metin
     elif alan == "bagli":
         sh["bagli"] = [x.strip() for x in metin.split(",") if x.strip()]
     elif alan == "sure":
@@ -1403,7 +1415,8 @@ def _senaryo_oku(veri, veri_yolu, sahne_d, sira_d, kk_once, kuru=False):
             p.append("uretim: %d kayit kaynaga islendi" % len(yeni_u))
         kk = kk_once.get(k) or {}
         isl = (veri.get("islendi") or {}).get(k)
-        if not p or (isl and isl == belge_ozeti(d)) or (not isl and kk.get("y") and str(kk.get("at", "")) >= str(d.get("updatedAt", ""))):
+        temiz = isl and d.get("temizlendi") == isl and not str(d.get("not") or "").strip()   # plan kipi: sayfa islenen notu sildi; kalan zaten islendi
+        if not p or temiz or (isl and isl == belge_ozeti(d)) or (not isl and kk.get("y") and str(kk.get("at", "")) >= str(d.get("updatedAt", ""))):
             continue
         if any(x.startswith(("not:", "kare ", "sure:", "kimler:")) for x in p):
             bekleyen.append(k)
@@ -1852,6 +1865,11 @@ def canli_hazirla(veri, veri_yolu, durum=None, taban=None):
     belge = {"taban": taban["taban"], "surum": int(onceki.get("surum") or 0) + 1, "at": _simdi(), "items": degisen, "sil": sil,
              "islendi": veri.get("islendi") or {}, "konular": veri.get("konular") or [],
              "rozet": {"durum": _kisa(durum or aj.get("durum") or "cevaplari isledi", 60), "bekleyen": _bekleyenler(veri, cev), "at": _simdi()}}
+    s = veri.get("senaryo")
+    if isinstance(s, dict) and s.get("tur") == "plan":   # plan kipi: sira, ozet ve yanitlar tam yayin beklemeden gider
+        sd = _senaryo_sd(s)
+        sd["surumler"] = [str(g.get("surum")) for g in s.get("gunluk") or [] if g.get("surum")]
+        belge["senaryo"] = sd
     yol = cik / "canli.json"
     metin = json.dumps(belge, ensure_ascii=False, separators=(",", ":"))
     io.open(yol, "w", encoding="utf-8").write(metin)

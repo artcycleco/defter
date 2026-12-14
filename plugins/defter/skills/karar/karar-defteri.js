@@ -67,7 +67,7 @@
   function fnv1a(t){const b=new TextEncoder().encode(t);let h=0x811c9dc5;for(let i=0;i<b.length;i++){h^=b[i];h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
   function cevapOzeti(c){return fnv1a(JSON.stringify(sirali(ozetNesne(c))))}
   // SN- ve UG- belgeleri: meta dışında bütün belge (Python belge_ozeti ile aynı)
-  const BELGE_META=['updatedAt','createdAt','doneAt','islenmedi','ozet','yazanlar','kim'];
+  const BELGE_META=['updatedAt','createdAt','doneAt','islenmedi','ozet','yazanlar','kim','temizlendi'];
   function belgeOzeti(d){const x={};Object.keys(d||{}).forEach(k=>{if(!BELGE_META.includes(k)&&d[k]!==undefined)x[k]=d[k]});return fnv1a(JSON.stringify(sirali(x)))}
   // ozet sonu
   const BOS_OZET=cevapOzeti({});
@@ -118,8 +118,11 @@
     const sf2=s.gereksiz?'gereksiz':(s.ret?'ret':sf);
     if(sf2)s.sinif=sf2;else delete s.sinif;
   }
+  const temizlenen=new Set();   // plan kipi: sayfanın kendisinin temizlediği SN- belgeleri (ajana yeni iş gibi gitmez)
   async function persist(id){
     zenginlestir(id);
+    // plan kipi: sayfanın temizlediği işlenmiş not işaretlidir; kullanıcı sonra yeni bir şey yazarsa işaret düşer
+    if(id.startsWith('SN-')&&state[id]&&state[id].temizlendi&&!temizlenen.has(id)){const s2=Object.assign({},state[id]);delete s2.temizlendi;state[id]=s2}
     if(benimId&&!/^(_|UG-|SN-)/.test(id)&&state[id]){const s0=state[id],y=Object.assign({},s0.yazanlar),g={at:new Date().toISOString()};
       if(s0.label)g.label=s0.label;else if(s0.choice!==undefined&&s0.choice!==null&&s0.choice!=='')g.label=String(s0.choice);if(s0.note)g.note=s0.note;if(s0.done)g.done=true;if(benSahip)g.sahip=true;
       y[benimId]=g;state[id]=Object.assign({},s0,{yazanlar:y,kim:benimId})}
@@ -150,7 +153,7 @@
               if(cizimOnbellek.get(k)!==v){cizimOnbellek.set(k,v);db.doc(k).set({cizgiler:cizgiler||[]}).catch(()=>{})}}
             return kalan});
         }
-        if(/^(UG-|SN-)/.test(id)){const bo=belgeOzeti(yaz);yaz.ozet=bo;yaz.islenmedi=true;if(state[id])state[id]=Object.assign({},state[id],{ozet:bo})}
+        if(/^(UG-|SN-)/.test(id)){const bo=belgeOzeti(yaz);yaz.ozet=bo;yaz.islenmedi=!temizlenen.delete(id);if(state[id])state[id]=Object.assign({},state[id],{ozet:bo})}
         await db.doc('defter/'+id).set(yaz);
         if(!/^(_|UG-|SN-)/.test(id))await cevapYaz(id,d,oz);
         ozetYaz();
@@ -1503,7 +1506,41 @@
     return `<div class="sn-zaman"><div class="sn-serit">${tum.map((sh,i)=>sr[i]?`<button type="button" class="sn-dilim" data-sn-git="${esc(sh.id)}" style="flex:${sr[i]}" title="${esc(sh.id)} · ${esc(sh.ad||'')} · ${sr[i]} sn">${esc(sh.id)}</button>`:'').join('')}${hedef>top?`<span class="sn-bosluk" style="flex:${hedef-top}" title="Hedefe ${hedef-top} sn var"></span>`:''}</div>
       <div class="sn-zaman-yazi">Toplam <b>${top} sn</b>${hedef?' · hedef '+hedef+' sn':''}${hedef&&top>hedef?` <span class="sn-uyari">${top-hedef} sn fazla</span>`:''}${yok?' · '+yok+' sahnenin süresi yok':''}</div></div>`}
   function snZamanCiz(){const z=document.querySelector('[data-sn] .sn-zaman');if(z)z.outerHTML=snZamanHtml(snSira().sira)}
-  function senaryoHtml(){const s=D.senaryo,{sira,oneri}=snSira(),f=s.dosya||{},tum=sira.flat().map(snBul).filter(Boolean);
+  // plan kipi (senaryo.tur === "plan"): sıralı paylaşım listesi; satır özeti hep görünür, not ve görseller okla açılır
+  let snCanliIz='';const planAcik=new Set((()=>{try{return JSON.parse(localStorage.getItem('kd-plan-acik-'+D.id)||'[]')}catch(e){return []}})());
+  const planKip=()=>!!(D.senaryo&&D.senaryo.tur==='plan');
+  function planAcikYaz(){try{localStorage.setItem('kd-plan-acik-'+D.id,JSON.stringify([...planAcik]))}catch(e){}}
+  function planSatirHtml(sh,slot){const st=snSt(sh.id),id='SN-'+sh.id,sid=esc(sh.id),g=st.gorseller||[],kr=sh.kareler||[],acik=planAcik.has(sh.id);
+    const resim=x=>x&&x.url&&turu(x)==='resim';const ilk=kr.find(resim)||g.find(resim);
+    const kucuk=ilk?`<span class="plan-kucuk" title="Görsel var"><img src="${esc(ilk.url)}" alt="" loading="lazy"></span>`:'';
+    const alanlar=Object.entries(sh.alanlar||{}).map(([k,v])=>`<div class="sn-alan"><span class="sn-ad">${esc(k)}</span><div>${mdSatir(String(v))}</div></div>`).join('');
+    return `<li class="sn-sahne plan-satir${acik?' acik':''}" data-sahne="${sid}" id="sahne-${sid}">
+      <div class="plan-bas"><span class="sn-tut" data-sn-tut="${sid}" title="Sürükleyip sırala" aria-hidden="true">≡</span><span class="plan-tasi"><button type="button" class="sn-tasi" data-sn-tasi="${sid}" data-yon="-1" aria-label="${sid} yukarı">↑</button><button type="button" class="sn-tasi" data-sn-tasi="${sid}" data-yon="1" aria-label="${sid} aşağı">↓</button></span>
+        <div class="plan-ozet">${slot?`<span class="plan-slot">${esc(slot)}</span>`:''}<b class="sn-baslik">${esc(sh.ad||sh.id)}</b>${sh.etiket?` <span class="plan-etiket">${esc(sh.etiket)}</span>`:''}${sh.ozet?`<span class="plan-kisa">${mdSatir(String(sh.ozet))}</span>`:''}</div>
+        <span class="plan-isaret">${st.not?'<span class="plan-notlu" title="Notun var">●</span>':''}${kucuk}</span>
+        <button type="button" class="plan-ok" data-plan-ac="${sid}" aria-expanded="${acik}" aria-controls="plan-g-${sid}" title="Not ve görseller" aria-label="${sid} not ve görseller">▸</button></div>
+      <div class="plan-govde" id="plan-g-${sid}"${acik?'':' hidden'}>${alanlar}
+        ${sh.yanit?`<p class="plan-yanit"><b>Son notuna yanıt:</b> ${mdSatir(String(sh.yanit))}</p>`:''}
+        <div class="sn-kareler">${kr.length?`<div class="sn-kare"><span class="sn-kare-ad">Tasarım</span><span class="gorseller">${ekSerit({id,ekler:kr})}</span></div>`:''}${g.length?`<div class="sn-kare"><span class="sn-kare-ad">Senin görsellerin</span><span class="gorseller">${g.map((x,i)=>`<span class="gorsel-sar">${gorselKutu(id,x,i)}<button type="button" class="gorsel-sil" data-gorsel-sil="${id}" data-i="${i}" title="Kaldır" aria-label="Kaldır">✕</button></span>`).join('')}</span></div>`:''}<div class="sn-kare"><span class="sn-kare-ad">&nbsp;</span><button type="button" class="sn-kare-bos kucuk" data-kare-yukle="${sid}" data-rol="" aria-label="${sid} görsel ekle">+ Görsel</button></div></div>
+        <textarea class="sn-not" data-sahne-not="${sid}" rows="2" aria-label="${sid} için not" placeholder="Bu paylaşıma notun; işlenince temizlenir">${esc(st.not||'')}</textarea>
+      </div></li>`}
+  function planHtml(){const s=D.senaryo,{sira,oneri}=snSira(),bilgi=Object.entries(s.bilgi||{}),tum=sira.flat().map(snBul).filter(Boolean);
+    const acik={};tum.forEach(sh=>(sh.bagli||[]).forEach(x=>{const it=D.items.find(y=>y.id===x);if(it&&!it.resolved&&!isDone(it))(acik[x]=acik[x]||[]).push(sh.id)}));
+    return `${s.ana_fikir?`<div class="body plan-giris">${md(s.ana_fikir)}</div>`:''}
+      ${bilgi.length?`<div class="tablo-sar"><table class="sn-bilgi"><tbody>${bilgi.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${mdSatir(String(v))}</td></tr>`).join('')}</tbody></table></div>`:''}
+      ${oneri?`<div class="sn-oneri">Önerdiğin sıra ajana gidiyor; ajan uygulayınca kalıcı olur. <button type="button" class="hz kucuk" data-sn-sira-geri>Ajanın sırasına dön</button></div>`:''}
+      ${ (s.bolumler||[]).map((b,bi)=>`<section class="sn-bolum"><h4>${esc(b.ad||'')}${b.zaman?` <small>${esc(b.zaman)}</small>`:''}</h4><ol class="sn-liste plan-liste" data-bolum="${bi}">${ (sira[bi]||[]).map(snBul).filter(Boolean).map((sh,i)=>planSatirHtml(sh,(b.slotlar||[])[i])).join('')}</ol></section>`).join('')}
+      ${window.Object.keys(acik).length?`<section><h4>Açık sorular</h4><div class="tablo-sar"><table><thead><tr><th>Madde</th><th>Soru</th><th>Satır</th></tr></thead><tbody>${window.Object.entries(acik).map(([x,l])=>`<tr><td><a href="#${esc(x)}" class="madde-ref" data-madde-git="${esc(x)}">${esc(x)}</a></td><td>${esc(baslik(D.items.find(y=>y.id===x).title))}</td><td>${esc(l.join(', '))}</td></tr>`).join('')}</tbody></table></div></section>`:''}`}
+  function planNotTemizle(){if(!planKip())return;const isl=islendiHarita(),ak=document.activeElement;let oldu=false;
+    ((D.senaryo||{}).bolumler||[]).forEach(b=>(b.sahneler||[]).forEach(sh=>{const id='SN-'+sh.id,s=state[id];
+      if(!s||!String(s.not||'').trim()||!isl[id]||s.ozet!==isl[id])return;
+      if(timers.has(id)||yazKuyruk.has(id)){const q=yazKuyruk.get(id);(q||Promise.resolve()).then(()=>setTimeout(planNotTemizle,q?50:800));return}   // kayıt sürüyor: bitince yeniden bak
+      if(ak&&ak.dataset&&ak.dataset.sahneNot===sh.id)return;
+      state[id]=Object.assign({},s,{not:'',temizlendi:isl[id]});temizlenen.add(id);persist(id);oldu=true}));
+    if(oldu){senaryoCiz();setStatus('işlenen notların temizlendi; yenisini yazabilirsin','ok')}}
+  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-plan-ac]');if(!t)return;e.preventDefault();const sid=t.dataset.planAc,li=t.closest('.plan-satir'),gv=li&&li.querySelector('.plan-govde');if(!gv)return;
+    const ac=gv.hidden;gv.hidden=!ac;li.classList.toggle('acik',ac);t.setAttribute('aria-expanded',String(ac));if(ac)planAcik.add(sid);else planAcik.delete(sid);planAcikYaz()});
+  function senaryoHtml(){if(planKip())return planHtml();const s=D.senaryo,{sira,oneri}=snSira(),f=s.dosya||{},tum=sira.flat().map(snBul).filter(Boolean);
     const bilgi=Object.entries(s.bilgi||{});const kar=s.karakterler||[];
     const kimde=a=>tum.filter(sh=>snKimler(sh).includes(a)).map(sh=>sh.id);
     const acik={};tum.forEach(sh=>(sh.bagli||[]).forEach(x=>{const it=D.items.find(y=>y.id===x);if(it&&!it.resolved&&!isDone(it))(acik[x]=acik[x]||[]).push(sh.id)}));
@@ -1749,6 +1786,7 @@
   let canliDegisen=new Set(),canliUyarildi=false;
   function canliUygula(c){canli=c&&typeof c==='object'?c:null;let yeni=[],deg=0,oldu=false;
     if(canli&&D.taban&&canli.taban===D.taban&&Array.isArray(canli.konular)&&JSON.stringify(canli.konular)!==JSON.stringify(D.konular||[])){D.konular=canli.konular;oldu=true}
+    if(canli&&D.taban&&canli.taban===D.taban&&canli.senaryo&&typeof canli.senaryo==='object'){const j=JSON.stringify(canli.senaryo);if(j!==snCanliIz){snCanliIz=j;D.senaryo=Object.assign({},canli.senaryo,{dosya:(D.senaryo||{}).dosya||{}});oldu=true}}
     if(canli&&D.taban&&canli.taban===D.taban){const once=new Map(D.items.map(x=>[x.id,JSON.stringify(x)]));
       const dg=new Map((Array.isArray(canli.items)?canli.items:[]).filter(x=>x&&x.id).map(x=>[String(x.id),maddeNormalle(JSON.parse(JSON.stringify(x)))]));const sil=new Set((Array.isArray(canli.sil)?canli.sil:[]).map(String));
       const ids=new Set(tabanItems.map(x=>x.id));const l=tabanItems.map(x=>dg.get(x.id)||x);dg.forEach((v,k)=>{if(!ids.has(k))l.push(v)});
@@ -1756,7 +1794,7 @@
       son.forEach(x=>{const o=once.get(x.id);if(o===undefined){if(!x.resolved){yeni.push(x.id);canliDegisen.add(x.id)}}else if(o!==JSON.stringify(x)){canliDegisen.add(x.id);if(!x.resolved)deg++}});
       if(son.length!==once.size||canliDegisen.size){D.items=son;oldu=true}}
     else if(canli&&D.taban&&canli.taban&&canli.taban!==D.taban&&!canliUyarildi&&String(canli.at||'')>String(D.uretildi||'')){canliUyarildi=true;setStatus('ajan defteri yeniden yayımladı; güncel hâli için sayfayı yenile','uyari')}
-    rozetCiz();islenmediTemizle();
+    rozetCiz();islenmediTemizle();planNotTemizle();
     if(oldu){canliCiz();const g=yeni.filter(id=>gor[id]===undefined);if(g.length||deg)yeniBildir(g,deg)}else durumIsaretleri()}
   function canliCiz(){if(!$('tuval').hidden){pendingRender=true;return}render(true)}
   function yeniBildir(ids,deg){const b=$('canliBildirim');if(!b)return;b.dataset.ids=ids.join(',');b.textContent=ids.length?ids.length+' yeni madde'+(deg?' · '+deg+' değişti':''):deg+' madde değişti';b.hidden=false;setStatus(b.textContent,'ok')}
