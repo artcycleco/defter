@@ -1561,8 +1561,8 @@
     const resim=x=>x&&x.url&&turu(x)==='resim';
     return '<div class="plan-izgara">'+l.reverse().map(({sh,slot})=>{const st=snSt(sh.id),ilk=(sh.kareler||[]).find(resim)||(st.gorseller||[]).find(resim);
       return '<button type="button" class="plan-hucre" data-plan-git="'+esc(sh.id)+'" title="'+esc((sh.ad||sh.id)+(slot?' · '+slot:''))+'">'+(ilk?'<img src="'+esc(ilk.url)+'" alt="" loading="lazy">':'<span class="plan-hucre-yazi"><b>'+esc(sh.ad||sh.id)+'</b>'+(slot?'<small>'+esc(slot)+'</small>':'')+'</span>')+'</button>'}).join('')+'</div><p class="small">En yeni paylaşım sol üstte; hikâyeler ızgarada görünmez. Bir kareye dokunursan listede açılır.</p>'}
-  const planBekleyen=ids=>(ids||[]).map(snBul).filter(sh=>sh&&!['hazir','planlandi','yayinda'].includes(sh.durum)&&!snSt(sh.id).onay&&Object.keys(sh.alanlar||{}).some(k=>/^metin$/i.test(k)));
-  function planHaftaBtn(ids){const n=planBekleyen(ids).length;return n>1?'<button type="button" class="hz kucuk plan-hafta-onay" data-plan-hafta-onay="'+esc((ids||[]).join(','))+'" title="Bu bölümdeki onaylanmamış bütün metinleri onaylar">Hepsini onayla ('+n+')</button>':''}
+  const planBekleyen=ids=>(ids||[]).map(snBul).filter(sh=>sh&&(!sh.durum||sh.durum==='onay')&&!snSt(sh.id).onay&&Object.keys(sh.alanlar||{}).some(k=>/^metin$/i.test(k)));
+  function planHaftaBtn(ids){const n=planBekleyen(ids).length;return n>1?'<button type="button" class="hz kucuk plan-hafta-onay" data-plan-hafta-onay="'+esc((ids||[]).join(','))+'" title="Bu bölümde onay bekleyen bütün metinleri onaylar">Hepsini onayla ('+n+')</button>':''}
   function planHtml(){const s=D.senaryo,{sira,oneri}=snSira(),bilgi=Object.entries(s.bilgi||{}),tum=sira.flat().map(snBul).filter(Boolean);
     const gorBtn=(k,ad)=>'<button type="button" class="hz kucuk" data-plan-gorunum="'+k+'" aria-pressed="'+(planGorunum===k?'true':'false')+'">'+ad+'</button>';
     const ust='<div class="plan-gorunum">'+gorBtn('liste','Liste')+gorBtn('izgara','Izgara')+'</div>';
