@@ -1017,6 +1017,12 @@
     if(kap&&px!==undefined){kap.scrollLeft=px*yeni-(cx-r.left);kap.scrollTop=py*yeni-(cy-r.top)}
     if(kip()==='pdf')pdfNetlestir()}
   // tekerlek: Ctrl ile yakınlaştırır; yoksa yalnız tam ekranın içi kayar, arkadaki defter kaymaz
+  // dokunmatik yakınlaştırma: iki parmak görseli büyütür, sayfa değil (iOS gesture olayları da durdurulur)
+  (()=>{const t=$('tuval');let iki=0;const ara=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    t.addEventListener('touchstart',e=>{if(e.touches.length===2){e.preventDefault();iki=ara(e.touches[0],e.touches[1])}},{passive:false});
+    t.addEventListener('touchmove',e=>{if(e.touches.length<2||!iki)return;e.preventDefault();const a=e.touches[0],b=e.touches[1],d=ara(a,b);if(d>0){yakinlas(d/iki,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);iki=d}},{passive:false});
+    t.addEventListener('touchend',e=>{if(e.touches.length<2)iki=0},{passive:true});
+    ['gesturestart','gesturechange','gestureend'].forEach(n=>t.addEventListener(n,e=>e.preventDefault()))})();
   $('tuval').addEventListener('wheel',e=>{
     if(e.ctrlKey||e.metaKey){e.preventDefault();yakinlas(Math.exp(-e.deltaY*.0018),e.clientX,e.clientY);return}
     let el=e.target;const dy=e.deltaY,dx=e.deltaX;
@@ -1124,7 +1130,10 @@
   }
 
   const nokta=e=>{const c=$('tuvalKanvas'),r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  // iki parmak çizim değil yakınlaştırmadır: ikinci dokunuş başlayan çizgiyi siler
+  const dokunan=new Set();const dokunmaBitti=e=>dokunan.delete(e.pointerId);
   $('tuvalKanvas').addEventListener('pointerdown',e=>{if(!tv.im)return;e.preventDefault();
+    if(e.pointerType==='touch'){dokunan.add(e.pointerId);if(dokunan.size>1){if(tv.aktif){const i=tv.cizgiler.indexOf(tv.aktif);if(i>=0)tv.cizgiler.splice(i,1);tv.aktif=null;tuvalCiz()}return}}
     if(tv.igne){const n=nokta(e);tv.igneler=(tv.igneler||[]).concat([{x:n[0],y:n[1],not:''}]);tuvalCiz();igneListesi();igneKaydet();cizimPlanla();
       const inp=document.querySelector(`#igneListe input[data-igne="${tv.igneler.length-1}"]`);if(inp)inp.focus();return}
     $('tuvalKanvas').setPointerCapture(e.pointerId);
@@ -1134,8 +1143,8 @@
     if(Math.abs(n[0]-son[0])+Math.abs(n[1]-son[1])<.004)return;
     tv.aktif.n.push(n);tuvalCiz()});
   const cizBitir=()=>{if(!tv.aktif)return;tv.aktif=null;cizimPlanla()};
-  $('tuvalKanvas').addEventListener('pointerup',cizBitir);
-  $('tuvalKanvas').addEventListener('pointercancel',cizBitir);
+  $('tuvalKanvas').addEventListener('pointerup',e=>{dokunmaBitti(e);cizBitir()});
+  $('tuvalKanvas').addEventListener('pointercancel',e=>{dokunmaBitti(e);cizBitir()});
 
   function cizgiGeriAl(){
     if(!tv.cizgiler.length){if(tv.silinen&&tv.silinen.length){tv.cizgiler=tv.silinen;tv.silinen=null;tuvalCiz();cizimPlanla();$('tuvalKayit').textContent='temizleme geri alındı';return}
