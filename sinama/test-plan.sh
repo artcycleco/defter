@@ -10,7 +10,7 @@ cat > $J <<'E'
  "senaryo":{"tur":"plan","sekme":"Paylaşım planı","ad":"Açılış","surum":"0.1","tarih":"2026-12-14","ana_fikir":"Sırayı değiştir.",
   "bilgi":{"Yayın":"Salı 19:00","Platform":"Instagram"},
   "bolumler":[{"ad":"Hafta 1","slotlar":["Salı 22 Aralık · 19:00","Çarşamba 23 Aralık · 19:00"],
-   "sahneler":[{"id":"P1","ad":"Tanışma","etiket":"Kaydırmalı","ozet":"Biz kimiz.","alanlar":{"Metin":"Merhaba","Etiketler":"#atolye #el"},"bagli":["K16"],"durum":"onay"},
+   "sahneler":[{"id":"P1","ad":"Tanışma","etiket":"Kaydırmalı","ozet":"Biz kimiz.","alanlar":{"Metin":"Merhaba","Etiketler":"#atolye #el","Metin · Threads":"Kısa threads"},"bagli":["K16"],"durum":"onay"},
                {"id":"P2","ad":"Atölye","etiket":"Reels","ozet":"Atölyeden bir gün."}]}]}}
 E
 $G $J docs/defterler/sosyal.html --yayin >/dev/null 2>&1
@@ -62,6 +62,10 @@ P
 # paylasim: zamanlayiciya gidecek metin (etiketler eklenir, tekrar yok) ve slot tarihi
 o=$($G paylasim $J P1)
 ok 'python3 -c "import json,sys;d=json.loads(sys.argv[1]);assert d[\"metin\"]==\"Merhaba\n\n#atolye #el\" and d[\"tarih\"]==\"2026-12-22T19:00\",d" "$o"' "paylasim komutu metni etiketlerle ve ISO tarihle verir"
+ok 'python3 -c "import json,sys;d=json.loads(sys.argv[1]);assert d[\"kanallar\"]=={\"ana\":\"Merhaba\n\n#atolye #el\",\"Threads\":\"Kısa threads\n\n#atolye #el\"},d[\"kanallar\"]" "$o"' "paylasim kanal basina metni verir"
+echo '{"title":"Fikir: Yılbaşı çekilişi","body":"","from":"kullanici","fikir":"Hafta 1","updatedAt":"2026-12-14T13:00:00Z"}' > ham/defter/UG-fk1.json
+o=$($G oku $J --cevap ham 2>&1); ok '[[ "$o" == *"SENDEN  UG-fk1 Fikir: Yılbaşı çekilişi -> fikir (Hafta 1): sahne-ekle"* ]]' "fikir oku'da bolumuyle ve ne yapilacagiyla gelir"
+rm -f ham/defter/UG-fk1.json
 ok 'grep -q "\"tarihler\":\[\"2026-12-22T19:00\",\"2026-12-23T19:00\"\]" docs/defterler/sosyal.html' "sayfaya slot tarihleri gider (kaynaga yazilmaz)"
 ok '! grep -q tarihler $J' "kaynakta tarihler alani yok"
 # plan olmayan senaryo eskisi gibi: fountain ve 'Senaryo 0.1' sekmesi
@@ -76,9 +80,15 @@ if [[ -n "$PW" ]]; then
   python3 - $J <<'P'
 import json,sys;p=sys.argv[1];v=json.load(open(p));v["id"]="sosyal2";l=v["senaryo"]["bolumler"][0]["sahneler"]
 for x in l: x["durum"]="onay"; x.setdefault("alanlar",{})["Metin"]="Taslak metin"
+l[0]["kareler"]=[{"url":"ekler/s/kare.png","ad":"Kare"}]; l[0]["etiket"]="Instagram · Tekli"
 l[1]["etiket"]="Reels"; l[1]["alanlar"]["Metin"]="Bu reels açıklaması akışta ilk elli beş karakterden sonra kesilir, devamı soluk görünür."
 json.dump(v,open(p.replace("sosyal.json","sosyal2.json"),"w"),ensure_ascii=False)
 P
+  mkdir -p docs/defterler/ekler/s && python3 -c "
+import struct,zlib
+w=h=120;ham=b''.join(b'\x00'+bytes((200,120,80))*w for _ in range(h))
+par=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
+open('docs/defterler/ekler/s/kare.png','wb').write(b'\x89PNG\r\n\x1a\n'+par(b'IHDR',struct.pack('>IIBBBBB',w,h,8,2,0,0,0))+par(b'IDAT',zlib.compress(ham))+par(b'IEND',b''))"
   $G docs/defterler/veri/sosyal2.json docs/defterler/sosyal2-tek.html --tek >/dev/null 2>&1
   (cd $PW && node "$H0/test-plan-sayfa.cjs" $PW $CH $D/docs/defterler/sosyal-tek.html $D/docs/defterler/sosyal2-tek.html 2>&1 | tail -1) > r.json
   R=$D/r.json; py(){ python3 -c "import json;r=json.load(open('$R'));$1" 2>/dev/null; }
@@ -100,6 +110,9 @@ P
   ok 'py "assert r[\"izgara\"]==r[\"izgaraBek\"] and r[\"izgaraListeYok\"] and r[\"hucreActi\"]"' "izgara: en yeni sol ustte, kareye dokununca listede acilir"
   ok 'py "assert r[\"onayDb\"] and r[\"onayHap\"]==\"Onayladın\" and r[\"onayBtn\"]==\"Onayı geri al\" and r[\"geriDb\"] is False"' "Onayla belgeye yazilir, hap degisir, geri alinir"
   ok 'py "assert r[\"kesik\"]==\"… devamı\" and r[\"kesikYazi\"]==55",r' "Reels metninde akista gorunen ilk 55 karakter ayrilir"
+  ok 'py "assert r[\"kanallar\"]==\"Instagram,Threads\" and r[\"thBlok\"]==\"Kısa threads\n\n#atolye #el\" and \"/ 500 (Threads)\" in r[\"thSayac\"] and \"Kısa threads\" in r[\"thKopya\"]",r' "kanal sekmesi: metin, sinir ve kopya kanala gore"
+  ok 'py "assert r[\"oran\"]==\"1 görsel 3:4 ya da 4:5 değil (1:1); paylaşırken kırpılır\",r[\"oran\"]"' "orani uymayan gorsel satirda yazilir"
+  ok 'py "assert r[\"fikirDb\"]==[\"Fikir: Yılbaşı çekilişi\",\"Hafta 1\"] and \"Yılbaşı çekilişi\" in r[\"fikirListe\"]",r' "fikir kutusu: bolume bagli fikir ajana gider, listede bekler"
   ok 'py "assert r[\"haftaBtn\"]==\"Hepsini onayla (2)\" and r[\"haftaOnay\"]==[True,True] and r[\"haftaHap\"]==\"Onayladın,Onayladın\" and not r[\"haftaBtnSonra\"]",r' "Hepsini onayla bolumdeki bekleyen metinleri onaylar"
   ok 'py "assert not r[\"gHata\"] and not r[\"dHata\"]"' "sayfa hatasi yok"
 fi

@@ -788,10 +788,14 @@ def slot_tarihi(etiket, ref=None):
     return "%04d-%02d-%02dT%02d:%02d" % (y, a, g, int(sa), int(dk)) if sa else "%04d-%02d-%02d" % (y, a, g)
 
 
-def paylasim_metni(sh):
-    """Paylasima hazir metin: Metin alani, bos satir, metinde olmayan etiketler (sayfadaki Kopyala ile ayni kural)."""
+PLAN_METIN = re.compile(r"^metin(?:\s*[·:\-]\s*(.+))?$", re.I)
+
+
+def paylasim_metni(sh, anahtar=None):
+    """Paylasima hazir metin: Metin alani (ya da anahtar, ornek "Metin · Threads"), bos satir, metinde olmayan etiketler
+    (sayfadaki Kopyala ile ayni kural)."""
     al = sh.get("alanlar") or {}
-    m = str(next((v for k, v in al.items() if k.lower() == "metin"), "")).strip()
+    m = str(al.get(anahtar, "") if anahtar else next((v for k, v in al.items() if k.lower() == "metin"), "")).strip()
     ham = str(next((v for k, v in al.items() if k.lower() == "etiketler"), ""))
     var = {x.lower() for x in re.findall(r"#\w+", m)}
     gor, et = set(), []
@@ -817,6 +821,7 @@ def paylasim(veri_yolu, sid):
         slot = sl[i] if i < len(sl) else None
         print(json.dumps({"id": sid, "ad": sh.get("ad"), "etiket": sh.get("etiket"), "durum": sh.get("durum"), "slot": slot,
                           "tarih": slot_tarihi(slot, s.get("tarih")) if slot else None, "metin": paylasim_metni(sh),
+                          "kanallar": {(PLAN_METIN.match(k).group(1) or "ana").strip(): paylasim_metni(sh, k) for k in (sh.get("alanlar") or {}) if PLAN_METIN.match(k)},
                           "gorseller": [k.get("url") for k in sh.get("kareler") or [] if isinstance(k, dict) and k.get("url")]},
                          ensure_ascii=False, indent=1))
         return
@@ -1632,7 +1637,8 @@ def oku_komutu(veri_yolu, url=None, cevap_k=None, durum=None, proje=None, butce=
         print("  TASLAK  %s %s -> %s  (tamamlanmadi; notu oku, istek ya da soruysa yanitla; secimi Tamamla gelmeden uygulama)" % (k, baslik(k), _cevap_metni(cevap[k], maddeler.get(k))))
     for k in senden:
         d = sizden[k]
-        print("  SENDEN  %s %s%s" % (k, d.get("title"), (" | " + d["body"]) if d.get("body") else ""))
+        print("  SENDEN  %s %s%s%s" % (k, d.get("title"), (" | " + d["body"]) if d.get("body") else "",
+                                      (" -> fikir (%s): sahne-ekle ile paylasima cevir, sonra - %s" % (d["fikir"], k)) if d.get("fikir") else ""))
     sahne_bekleyen = _senaryo_oku(veri, veri_yolu, sahne_d, sira_d, kk_once, kuru)
     for k in degisti:
         print("  DEGISTI %s %s -> %s  (islendikten sonra degisti; yeniden isle)" % (k, baslik(k), _cevap_metni(cevap[k], tum.get(k))))

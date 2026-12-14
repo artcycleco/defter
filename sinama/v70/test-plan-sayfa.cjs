@@ -52,6 +52,11 @@ for(const w of [1100,390]){const c=await b.newContext({viewport:{width:w,height:
   r.blok=await p.$eval('#plan-g-P1 .plan-paylasim',e=>e.textContent).catch(()=>'');r.kopyaBtn=await p.$eval('[data-plan-kopyala="P1"]',e=>e.textContent).catch(()=>'');
   r.etiketSatiri=await p.$$eval('#plan-g-P1 .sn-ad',a=>a.some(e=>/etiket/i.test(e.textContent)));
   await p.click('[data-plan-kopyala="P1"]');await p.waitForTimeout(300);r.kopya=await p.$eval('#status',e=>e.textContent);
+  r.kanallar=await p.$$eval('[data-plan-kanal="P1"]',a=>a.map(e=>e.textContent).join(','));
+  await p.click('[data-plan-kanal="P1"][data-alan="Metin · Threads"]');await p.waitForTimeout(300);
+  r.thBlok=await p.$eval('#plan-g-P1 .plan-paylasim',e=>e.textContent).catch(()=>'');r.thSayac=await p.$eval('#plan-g-P1 .plan-metin .plan-sayac',e=>e.textContent).catch(()=>'');
+  await p.click('[data-plan-kopyala="P1"]');await p.waitForTimeout(300);r.thKopya=await p.$eval('#status',e=>e.textContent);
+  await p.click('[data-plan-kanal="P1"][data-alan="Metin"]');await p.waitForTimeout(300);
   await p.click('[data-plan-onay="P1"]');await p.waitForTimeout(1200);
   r.onayDb=await p.evaluate(()=>(window.__veri.get('defter/SN-P1')||{}).onay||null);
   r.onayHap=await p.$eval('.plan-satir[data-sahne="P1"] .plan-durum',e=>e.textContent).catch(()=>'');
@@ -74,6 +79,10 @@ if(process.argv[5]){const c=await b.newContext({viewport:{width:1100,height:900}
   const p=await c.newPage();await p.goto('file://'+process.argv[5]);await p.waitForTimeout(1200);await p.click('[data-sekme="s-senaryo"]');await p.waitForTimeout(300);
   await p.click('[data-plan-ac="P2"]');await p.waitForTimeout(200);r.kesik=await p.$eval('#plan-g-P2 .plan-kesik',e=>e.textContent).catch(()=>'');
   r.kesikYazi=await p.$eval('#plan-g-P2 .plan-paylasim',e=>[...e.firstChild.textContent].length).catch(()=>0);
+  await p.click('[data-plan-ac="P1"]');await p.waitForTimeout(800);r.oran=await p.$eval('.plan-satir[data-sahne="P1"] .plan-oran',e=>e.hidden?'':e.textContent).catch(()=>'?');
+  await p.fill('[data-plan-fikir="Hafta 1"] input','Yılbaşı çekilişi');await p.click('[data-plan-fikir="Hafta 1"] button');await p.waitForTimeout(1200);
+  r.fikirDb=await p.evaluate(()=>{const e=[...window.__veri].find(([k,v])=>k.startsWith('defter/UG-'));return e?[e[1].title,e[1].fikir]:null});
+  r.fikirListe=await p.$eval('.plan-fikirler',e=>e.textContent).catch(()=>'');
   r.haftaBtn=await p.$eval('[data-plan-hafta-onay]',e=>e.textContent).catch(()=>'');
   if(r.haftaBtn)await p.click('[data-plan-hafta-onay]');await p.waitForTimeout(1500);
   r.haftaOnay=await p.evaluate(()=>['P1','P2'].map(x=>!!(window.__veri.get('defter/SN-'+x)||{}).onay));

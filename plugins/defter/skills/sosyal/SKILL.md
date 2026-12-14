@@ -52,12 +52,15 @@ Yeni hafta ve slotlar kaynak JSON'da elle yazılır (`bolumler[].ad`, `slotlar`)
 6. **Yayınlanınca:** `sahne P3 durum yayinda`; satırı `bolumler`den çıkarma. Haftası geçen bölüm kaynakta kalır; kullanıcı isterse sonraki sürümde arşive al.
 
 ## Otomasyon
-- `bilgi`de kullanıcının seçtiği düzey durur: `Zamanlayıcı` (`Postiz, taslak` ya da `Postiz, zamanla`), `Haftalık tur` (gün ve saat). Düzeyi kullanıcı ✎ maddeyle seçer; sen yükseltmezsin.
-- Haftalık tur zamanlanmış görev olarak kurulur (kullanıcı isterse): defteri oku, notları ve onayları işle, onaylıları zamanla, bir sonraki haftanın taslaklarını yaz, defterde tek satır rapor.
-- Zamanlayıcıya giden her gönderi dışarı çıkan iştir: yalnız `hazir` satır, yalnız kullanıcının seçtiği biçimde.
+- `bilgi.Zamanlayıcı`: varsayılan `Postiz, zamanla` (onaylanan satır doğrudan tarihine zamanlanır); kullanıcı `Postiz, taslak` ya da `yok` yazdıysa ona uy. Hangi Postiz kanalına gideceği `bilgi.Kanallar`da; yoksa kanal listesini göster, ✎ maddeyle seçtir.
+- Zamanlayıcıya giden her gönderi dışarı çıkan iştir: yalnız `hazir` satır, yalnız seçilen kanal ve biçim. Hata dönerse satırın `yanit`ına yaz, `hazir`da bırak.
+- Haftalık zamanlanmış tur kurulmaz; tur kullanıcı defteri açıp haber verdiğinde döner.
+- **Kanal başına metin:** satır birden çok kanala gidiyorsa her kanala ayrı alan yaz: `Metin` (ana kanal), `Metin · Threads`, `Metin · LinkedIn`. Sayfa sekme yapar; sınır ve sayaç kanala göre (Threads 500). `paylasim` çıktısındaki `kanallar` her kanalın metnini verir.
+- **Görsel kaynağı** sırayla: kullanıcının Claude tasarım sistemi varsa (Design System türü artifact, `list` ile bul) ondan; yoksa Canva marka kiti; o da yoksa ✎ görev maddesiyle kişiden iste. Akış görseli 3:4 ya da 4:5, Reels ve hikâye 9:16 üret; sayfa oranı uymayanı satırda yazar.
+- **Fikir kutusu:** kullanıcı bölümün altına tek satır fikir yazar; `oku`da `SENDEN UG-... -> fikir (Hafta 1)` gelir. `sahne-ekle` ile o bölüme satır aç (ad, etiket, özet, Metin taslağı, durum `taslak`), `tur`da `- UG-... P9 olarak eklendi`.
 
 ## Kurallar
 - Gönderi metni kullanıcıya görünen metindir: son hâli kullanıcı onaylar. Onay notla ya da bağlı ✎ maddeyle gelir; onaysız metni "hazır" diye sunma.
 - Uzun tire yok; etiketlerde boşluk ve noktalama yok. Sınırlar: Instagram açıklaması 2.200 karakter ve en çok 5 etiket (Aralık 2025'ten beri), LinkedIn 3.000, X 280. Kancayı ilk cümleye koy: akışta yalnız ilk 125 karakter, Reels'te 55 görünür. Akış görseli 3:4 ya da 4:5, Reels ve hikâye 9:16.
-- Görsel yalnız kullanıcıdan ya da senin üretiminden gelir; başka hesaptan, siteden ya da sanatçıdan izinsiz görsel çekme. Müzik, alıntı, gerçek kişi ve marka adı ✎ madde, `risk: "dis"`.
+- Görsel yalnız kullanıcıdan, tasarım sisteminden ya da senin üretiminden gelir; başka hesaptan, siteden ya da sanatçıdan izinsiz görsel çekme. Müzik, alıntı, gerçek kişi ve marka adı ✎ madde, `risk: "dis"`.
 - Ölçüm ve yorum toplama bu defterin işi değil; kullanıcı isterse sonuçları `bilgi`ye ya da ayrı bir rapora yaz.

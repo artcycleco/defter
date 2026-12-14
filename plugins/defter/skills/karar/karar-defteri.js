@@ -1520,7 +1520,13 @@
   const planKip=()=>!!(D.senaryo&&D.senaryo.tur==='plan');
   const PLAN_DURUM={taslak:'Taslak',onay:'Onay bekliyor',hazir:'Hazır',planlandi:'Zamanlandı',yayinda:'Yayında'};
   // yaklaşık platform sınırları (karakter, etiket); etiket ya da bilgi tablosundaki Platform satırından
-  function planSinir(sh){const t=((sh.etiket||'')+' '+(((D.senaryo||{}).bilgi||{}).Platform||'')).toLowerCase();
+  // kanal başına metin: "Metin" ana kanal, "Metin · Threads" gibi alanlar ayrı sekme
+  const PLAN_METIN=/^metin(?:\s*[·:\-]\s*(.+))?$/i;
+  const planKanal=new Map();
+  function planMetinler(sh){return Object.entries(sh.alanlar||{}).filter(([k])=>PLAN_METIN.test(k))}
+  function planKanalAd(sh,k){const m=PLAN_METIN.exec(k);if(m&&m[1])return m[1].trim();const sn=planSinir(sh);return sn?sn.ad:'Metin'}
+  function planSinir(sh,kanal){const t=(kanal?kanal:((sh.etiket||'')+' '+(((D.senaryo||{}).bilgi||{}).Platform||''))).toLowerCase();
+    if(kanal&&/threads/.test(t))return {ad:'Threads',k:500};
     if(/instagram|reels|hikâye|hikaye/.test(t))return {ad:'Instagram',k:2200,e:5,o:/reels/.test(t)?55:125};if(/linkedin/.test(t))return {ad:'LinkedIn',k:3000};if(/(^|[^a-z])x([^a-z]|$)|twitter/.test(t))return {ad:'X',k:280};return null}
   function planDurumHtml(sh,st){const onayli=st.onay&&!['hazir','planlandi','yayinda'].includes(sh.durum);
     if(onayli)return '<span class="plan-durum d-onayli" title="Metni onayladın; ajan hazır diye işaretleyecek">Onayladın</span>';
@@ -1530,16 +1536,24 @@
   function planEtiketler(v){const gor=new Set(),l=[];String(v||'').split(/[\s,;]+/).forEach(x=>{const t=x.replace(/^#+/,'').replace(/[^\p{L}\p{N}_]/gu,'');if(!t)return;const k=t.toLowerCase();if(gor.has(k))return;gor.add(k);l.push('#'+t)});return l}
   function planAlan(sh,re){const e=Object.entries(sh.alanlar||{}).find(([k])=>re.test(k));return e?String(e[1]):''}
   // paylaşıma hazır metin: açıklama, boş satır, metinde olmayan etiketler (Python paylasim_metni ile aynı)
-  function planPaylasimMetni(sh){const m=planAlan(sh,/^metin$/i).trim(),var_=new Set((m.match(/#[\p{L}\p{N}_]+/gu)||[]).map(x=>x.toLowerCase()));
+  function planPaylasimMetni(sh,anahtar){const m=(anahtar?String((sh.alanlar||{})[anahtar]||''):planAlan(sh,/^metin$/i)).trim(),var_=new Set((m.match(/#[\p{L}\p{N}_]+/gu)||[]).map(x=>x.toLowerCase()));
     const et=planEtiketler(planAlan(sh,/^etiketler$/i)).filter(x=>!var_.has(x.toLowerCase()));return m+(et.length?(m?'\n\n':'')+et.join(' '):'')}
   // metin paylaşılacağı gibi tek blokta: açıklama ve etiketler; akışta görünen ilk kısım ayrı, devamı soluk
-  function planMetinHtml(sh,sid,k,v,st){const sn=planSinir(sh),tum=planPaylasimMetni(sh),h=[...tum],n=h.length,asim=sn&&n>sn.k;
+  function planMetinHtml(sh,sid,k,v,st){const ml=planMetinler(sh),kanal=PLAN_METIN.exec(k)[1],sn=kanal?planSinir(sh,kanal):planSinir(sh),tum=planPaylasimMetni(sh,k),h=[...tum],n=h.length,asim=sn&&n>sn.k;
     const et=new Set((tum.match(/#[\p{L}\p{N}_]+/gu)||[]).map(x=>x.toLowerCase())).size,etAsim=sn&&sn.e&&et>sn.e;
     const kes=sn&&sn.o&&n>sn.o?sn.o:0,blok=kes?esc(h.slice(0,kes).join(''))+'<span class="plan-kesik" title="Akışta burada kesilir">… devamı</span><span class="plan-devam">'+esc(h.slice(kes).join(''))+'</span>':esc(tum);
     const say=sn?n.toLocaleString('tr-TR')+' / '+sn.k.toLocaleString('tr-TR')+' ('+sn.ad+')':n.toLocaleString('tr-TR')+' karakter';
-    return '<div class="sn-alan plan-metin"><span class="sn-ad">'+esc(k)+'</span><div><div class="plan-paylasim">'+blok+'</div><div class="plan-metin-alt"><span class="plan-sayac'+(asim?' asim':'')+'">'+say+(asim?' · sınır aşıldı':'')+'</span>'+(et?'<span class="plan-sayac'+(etAsim?' asim':'')+'">'+et+' etiket'+(sn&&sn.e?' / '+sn.e:'')+(etAsim?' · fazla':'')+'</span>':'')+(kes?'<span class="plan-sayac">akışta ilk '+kes+' karakter görünür</span>':'')+'</div><div class="plan-metin-alt"><button type="button" class="hz kucuk" data-plan-kopyala="'+sid+'" title="Etiketler dahil, paylaşılacağı gibi">Metni kopyala</button>'+planOnayBtn(sid,st)+'</div></div></div>'}
+    return '<div class="sn-alan plan-metin"><span class="sn-ad">Metin</span><div>'+(ml.length>1?'<div class="plan-kanallar" role="tablist">'+ml.map(([a])=>'<button type="button" class="hz kucuk" role="tab" data-plan-kanal="'+sid+'" data-alan="'+esc(a)+'" aria-selected="'+(a===k?'true':'false')+'">'+esc(planKanalAd(sh,a))+'</button>').join('')+'</div>':'')+'<div class="plan-paylasim">'+blok+'</div><div class="plan-metin-alt"><span class="plan-sayac'+(asim?' asim':'')+'">'+say+(asim?' · sınır aşıldı':'')+'</span>'+(et?'<span class="plan-sayac'+(etAsim?' asim':'')+'">'+et+' etiket'+(sn&&sn.e?' / '+sn.e:'')+(etAsim?' · fazla':'')+'</span>':'')+(kes?'<span class="plan-sayac">akışta ilk '+kes+' karakter görünür</span>':'')+'</div><div class="plan-metin-alt"><button type="button" class="hz kucuk" data-plan-kopyala="'+sid+'" data-alan="'+esc(k)+'" title="Etiketler dahil, paylaşılacağı gibi">Metni kopyala</button>'+planOnayBtn(sid,st)+'</div></div></div>'}
   function planEtiketHtml(sh,k,v){const sn=planSinir(sh),n=planEtiketler(v).length,asim=sn&&sn.e&&n>sn.e;
     return '<div class="sn-alan"><span class="sn-ad">'+esc(k)+'</span><div>'+mdSatir(String(v))+(n?'<div class="plan-metin-alt"><span class="plan-sayac'+(asim?' asim':'')+'">'+n+' etiket'+(sn&&sn.e?' / '+sn.e:'')+(asim?' · fazla':'')+'</span></div>':'')+'</div></div>'}
+  // görsel oranı: akış 3:4 ya da 4:5, Reels ve hikâye 9:16; uymayan görsel satırda yazılır (paylaşırken kırpılır)
+  function planOranBek(sh){const t=((sh.etiket||'')+' '+(((D.senaryo||{}).bilgi||{}).Platform||'')).toLowerCase();
+    if(/reels|hikâye|hikaye|story|tiktok|shorts/.test(t))return {ad:'9:16',l:[9/16]};if(/instagram|threads/.test(t))return {ad:'3:4 ya da 4:5',l:[3/4,4/5]};return null}
+  const planOranAd=(w,h)=>{const r=w/h,b=[['1:1',1],['4:5',.8],['3:4',.75],['9:16',9/16],['16:9',16/9],['4:3',4/3]].find(([,o])=>Math.abs(r-o)<.02);return b?b[0]:w+'×'+h};
+  function planOranSatir(li){const sh=li&&snBul(li.dataset.sahne),kutu=li&&li.querySelector('.plan-oran'),bek=sh&&planOranBek(sh);if(!kutu)return;
+    const kotu=bek?[...li.querySelectorAll('.plan-govde img')].filter(im=>im.naturalWidth&&!bek.l.some(o=>Math.abs(im.naturalWidth/im.naturalHeight-o)<.02)):[];
+    kutu.textContent=kotu.length?kotu.length+' görsel '+bek.ad+' değil ('+kotu.map(im=>planOranAd(im.naturalWidth,im.naturalHeight)).join(', ')+'); paylaşırken kırpılır':'';kutu.hidden=!kotu.length}
+  document.addEventListener('load',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.closest&&im.closest('.plan-govde'))planOranSatir(im.closest('.plan-satir'))},true);
   function planAcikYaz(){try{localStorage.setItem('kd-plan-acik-'+D.id,JSON.stringify([...planAcik]))}catch(e){}}
   // tarih: üreteç slot etiketinden ISO tarih çıkarır (bolumler[].tarihler); geçen soluk, bugün ve yarın vurgulu, yaklaşan onaysız uyarır
   function planZaman(sh,st,tarih){if(!tarih)return {cls:'',hap:''};const t=new Date(tarih);if(isNaN(t))return {cls:'',hap:''};
@@ -1551,8 +1565,8 @@
   function planSatirHtml(sh,slot,tarih){const st=snSt(sh.id),id='SN-'+sh.id,sid=esc(sh.id),g=st.gorseller||[],kr=sh.kareler||[],acik=planAcik.has(sh.id);
     const resim=x=>x&&x.url&&turu(x)==='resim';const ilk=kr.find(resim)||g.find(resim);
     const kucuk=ilk?`<span class="plan-kucuk" title="Görsel var"><img src="${esc(ilk.url)}" alt="" loading="lazy"></span>`:'';
-    const metinli=Object.keys(sh.alanlar||{}).some(k=>/^metin$/i.test(k));
-    const alanlar=Object.entries(sh.alanlar||{}).filter(([k])=>!(metinli&&/^etiketler$/i.test(k))).map(([k,v])=>/^metin$/i.test(k)?planMetinHtml(sh,sid,k,v,st):(/^etiketler$/i.test(k)?planEtiketHtml(sh,k,v):`<div class="sn-alan"><span class="sn-ad">${esc(k)}</span><div>${mdSatir(String(v))}</div></div>`)).join('');
+    const ml=planMetinler(sh),metinli=ml.length>0,aktifK=(ml.find(([a])=>a===planKanal.get(sh.id))||ml[0]||[])[0];
+    const alanlar=Object.entries(sh.alanlar||{}).filter(([k])=>!(metinli&&/^etiketler$/i.test(k))&&!(PLAN_METIN.test(k)&&k!==aktifK)).map(([k,v])=>k===aktifK?planMetinHtml(sh,sid,k,v,st):(/^etiketler$/i.test(k)?planEtiketHtml(sh,k,v):`<div class="sn-alan"><span class="sn-ad">${esc(k)}</span><div>${mdSatir(String(v))}</div></div>`)).join('');
     const durum=planDurumHtml(sh,st),metinVar=Object.keys(sh.alanlar||{}).some(k=>/^metin$/i.test(k));
     const zm=planZaman(sh,st,tarih);
     return `<li class="sn-sahne plan-satir${acik?' acik':''}${zm.cls}" data-sahne="${sid}" id="sahne-${sid}">
@@ -1565,6 +1579,7 @@
         ${sh.yanit?`<p class="plan-yanit"><b>Son notuna yanıt:</b> ${mdSatir(String(sh.yanit))}</p>`:''}
         <div class="sn-kareler">${kr.length?`<div class="sn-kare"><span class="sn-kare-ad">Tasarım</span><span class="gorseller">${ekSerit({id,ekler:kr})}</span></div>`:''}${g.length?`<div class="sn-kare"><span class="sn-kare-ad">Senin görsellerin</span><span class="gorseller">${g.map((x,i)=>`<span class="gorsel-sar">${gorselKutu(id,x,i)}<button type="button" class="gorsel-sil" data-gorsel-sil="${id}" data-i="${i}" title="Kaldır" aria-label="Kaldır">✕</button></span>`).join('')}</span></div>`:''}<div class="sn-kare"><span class="sn-kare-ad">&nbsp;</span><button type="button" class="sn-kare-bos kucuk" data-kare-yukle="${sid}" data-rol="" aria-label="${sid} görsel ekle">+ Görsel</button></div></div>
         <textarea class="sn-not" data-sahne-not="${sid}" rows="2" aria-label="${sid} için not" placeholder="Bu paylaşıma notun; işlenince temizlenir">${esc(st.not||'')}</textarea>
+        <p class="plan-oran" hidden></p>
         ${metinVar?'':'<div class="plan-onay-sar">'+planOnayBtn(sid,st)+'</div>'}
       </div></li>`}
   let planGorunum=(()=>{try{return localStorage.getItem('kd-plan-gorunum-'+D.id)||'liste'}catch(e){return 'liste'}})();
@@ -1576,6 +1591,11 @@
       return '<button type="button" class="plan-hucre" data-plan-git="'+esc(sh.id)+'" title="'+esc((sh.ad||sh.id)+(slot?' · '+slot:''))+'">'+(ilk?'<img src="'+esc(ilk.url)+'" alt="" loading="lazy">':'<span class="plan-hucre-yazi"><b>'+esc(sh.ad||sh.id)+'</b>'+(slot?'<small>'+esc(slot)+'</small>':'')+'</span>')+'</button>'}).join('')+'</div><p class="small">En yeni paylaşım sol üstte; hikâyeler ızgarada görünmez. Bir kareye dokunursan listede açılır.</p>'}
   const planBekleyen=ids=>(ids||[]).map(snBul).filter(sh=>sh&&(!sh.durum||sh.durum==='onay')&&!snSt(sh.id).onay&&Object.keys(sh.alanlar||{}).some(k=>/^metin$/i.test(k)));
   function planHaftaBtn(ids){const n=planBekleyen(ids).length;return n>1?'<button type="button" class="hz kucuk plan-hafta-onay" data-plan-hafta-onay="'+esc((ids||[]).join(','))+'" title="Bu bölümde onay bekleyen bütün metinleri onaylar">Hepsini onayla ('+n+')</button>':''}
+  function planFikirHtml(b,bi){const isl=islendiHarita(),f=Object.entries(state).filter(([k,v])=>k.startsWith('UG-')&&v&&v.fikir===String(b.ad||bi)&&!isl[k]);
+    return (f.length?'<ul class="plan-fikirler">'+f.map(([k,v])=>'<li>'+esc(String(v.title||'').replace(/^Fikir:\s*/,''))+' <span class="small">ajan bekliyor</span></li>').join('')+'</ul>':'')+
+      '<form class="plan-fikir" data-plan-fikir="'+esc(String(b.ad||bi))+'"><input type="text" maxlength="200" placeholder="+ Fikir: tek satır yaz, ajan paylaşıma çevirir" aria-label="'+esc(String(b.ad||''))+' için fikir"><button type="submit" class="hz kucuk">Ekle</button></form>'}
+  document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('[data-plan-fikir]');if(!f)return;e.preventDefault();const i=f.querySelector('input'),t=i.value.trim();if(!t){i.focus();return}
+    const id='UG-'+Date.now().toString(36);state[id]={title:'Fikir: '+t,body:'',from:'kullanici',fikir:f.dataset.planFikir,createdAt:new Date().toISOString()};i.value='';persist(id);i.blur();senaryoCiz();setStatus('fikir eklendi; Ajana haber ver ile bildir','ok')});
   function planHtml(){const s=D.senaryo,{sira,oneri}=snSira(),bilgi=Object.entries(s.bilgi||{}),tum=sira.flat().map(snBul).filter(Boolean);
     const gorBtn=(k,ad)=>'<button type="button" class="hz kucuk" data-plan-gorunum="'+k+'" aria-pressed="'+(planGorunum===k?'true':'false')+'">'+ad+'</button>';
     const ust='<div class="plan-gorunum">'+gorBtn('liste','Liste')+gorBtn('izgara','Izgara')+'</div>';
@@ -1583,7 +1603,7 @@
     return `${s.ana_fikir?`<div class="body plan-giris">${md(s.ana_fikir)}</div>`:''}
       ${bilgi.length?`<div class="tablo-sar"><table class="sn-bilgi"><tbody>${bilgi.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${mdSatir(String(v))}</td></tr>`).join('')}</tbody></table></div>`:''}
       ${oneri?`<div class="sn-oneri">Önerdiğin sıra ajana gidiyor; ajan uygulayınca kalıcı olur. <button type="button" class="hz kucuk" data-sn-sira-geri>Ajanın sırasına dön</button></div>`:''}
-      ${ust}${planGorunum==='izgara'?planIzgaraHtml(sira):(s.bolumler||[]).map((b,bi)=>`<section class="sn-bolum"><h4 class="plan-bolum-bas">${esc(b.ad||'')}${b.zaman?` <small>${esc(b.zaman)}</small>`:''}${planHaftaBtn(sira[bi])}</h4><ol class="sn-liste plan-liste" data-bolum="${bi}">${ (sira[bi]||[]).map(snBul).filter(Boolean).map((sh,i)=>planSatirHtml(sh,(b.slotlar||[])[i],(b.tarihler||[])[i])).join('')}</ol></section>`).join('')}
+      ${ust}${planGorunum==='izgara'?planIzgaraHtml(sira):(s.bolumler||[]).map((b,bi)=>`<section class="sn-bolum"><h4 class="plan-bolum-bas">${esc(b.ad||'')}${b.zaman?` <small>${esc(b.zaman)}</small>`:''}${planHaftaBtn(sira[bi])}</h4><ol class="sn-liste plan-liste" data-bolum="${bi}">${ (sira[bi]||[]).map(snBul).filter(Boolean).map((sh,i)=>planSatirHtml(sh,(b.slotlar||[])[i],(b.tarihler||[])[i])).join('')}</ol>${planFikirHtml(b,bi)}</section>`).join('')}
       ${window.Object.keys(acik).length?`<section><h4>Açık sorular</h4><div class="tablo-sar"><table><thead><tr><th>Madde</th><th>Soru</th><th>Satır</th></tr></thead><tbody>${window.Object.entries(acik).map(([x,l])=>`<tr><td><a href="#${esc(x)}" class="madde-ref" data-madde-git="${esc(x)}">${esc(x)}</a></td><td>${esc(baslik(D.items.find(y=>y.id===x).title))}</td><td>${esc(l.join(', '))}</td></tr>`).join('')}</tbody></table></div></section>`:''}`}
   function planNotTemizle(){if(!planKip())return;const isl=islendiHarita(),ak=document.activeElement;let oldu=false;
     ((D.senaryo||{}).bolumler||[]).forEach(b=>(b.sahneler||[]).forEach(sh=>{const id='SN-'+sh.id,s=state[id];
@@ -1594,7 +1614,8 @@
     if(oldu){senaryoCiz();setStatus('işlenen notların temizlendi; yenisini yazabilirsin','ok')}}
   document.addEventListener('click',e=>{const gb=e.target.closest&&e.target.closest('[data-plan-gorunum]');if(gb){e.preventDefault();planGorunum=gb.dataset.planGorunum;try{localStorage.setItem('kd-plan-gorunum-'+D.id,planGorunum)}catch(_){}senaryoCiz();return}
     const hc=e.target.closest&&e.target.closest('[data-plan-git]');if(hc){e.preventDefault();const sid=hc.dataset.planGit;planGorunum='liste';try{localStorage.setItem('kd-plan-gorunum-'+D.id,'liste')}catch(_){}planAcik.add(sid);planAcikYaz();senaryoCiz();const li=document.getElementById('sahne-'+sid);if(li)li.scrollIntoView({block:'center'});return}});
-  document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('[data-plan-kopyala]');if(k){e.preventDefault();const sh=snBul(k.dataset.planKopyala);if(sh)metinKopyala(planPaylasimMetni(sh),k);return}
+  document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('[data-plan-kopyala]');if(k){e.preventDefault();const sh=snBul(k.dataset.planKopyala);if(sh)metinKopyala(planPaylasimMetni(sh,k.dataset.alan||undefined),k);return}
+    const kb=e.target.closest&&e.target.closest('[data-plan-kanal]');if(kb){e.preventDefault();planKanal.set(kb.dataset.planKanal,kb.dataset.alan);senaryoCiz();return}
     const ho=e.target.closest&&e.target.closest('[data-plan-hafta-onay]');if(ho){e.preventDefault();const l=planBekleyen(ho.dataset.planHaftaOnay.split(',')),zm=new Date().toISOString();
       l.forEach(sh=>{const id='SN-'+sh.id;state[id]=Object.assign({},state[id]||{},{onay:zm});persist(id)});senaryoCiz();setStatus(l.length+' metin onaylandı; Ajana haber ver ile bildir','ok');return}
     const o=e.target.closest&&e.target.closest('[data-plan-onay]');if(!o)return;e.preventDefault();const id='SN-'+o.dataset.planOnay,s0=state[id]||{};
