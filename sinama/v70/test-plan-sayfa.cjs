@@ -49,6 +49,8 @@ for(const w of [1100,390]){const c=await b.newContext({viewport:{width:w,height:
   if(!(await p.$eval('#plan-g-P1',e=>!e.hidden)))await p.click('[data-plan-ac="P1"]');await p.waitForTimeout(200);
   r.sayac=await p.$eval('#plan-g-P1 .plan-metin .plan-sayac',e=>e.textContent).catch(()=>'');
   r.etiketSay=await p.$$eval('#plan-g-P1 .plan-sayac',a=>a.map(e=>e.textContent).find(t=>/etiket/.test(t))||'');
+  r.blok=await p.$eval('#plan-g-P1 .plan-paylasim',e=>e.textContent).catch(()=>'');r.kopyaBtn=await p.$eval('[data-plan-kopyala="P1"]',e=>e.textContent).catch(()=>'');
+  r.etiketSatiri=await p.$$eval('#plan-g-P1 .sn-ad',a=>a.some(e=>/etiket/i.test(e.textContent)));
   await p.click('[data-plan-kopyala="P1"]');await p.waitForTimeout(300);r.kopya=await p.$eval('#status',e=>e.textContent);
   await p.click('[data-plan-onay="P1"]');await p.waitForTimeout(1200);
   r.onayDb=await p.evaluate(()=>(window.__veri.get('defter/SN-P1')||{}).onay||null);
@@ -70,6 +72,8 @@ for(const w of [1100,390]){const c=await b.newContext({viewport:{width:w,height:
 if(process.argv[5]){const c=await b.newContext({viewport:{width:1100,height:900}});
   for(const f of ['sahte-taban.js','sahte70.js'])await c.addInitScript({path:path.join(__dirname,f)});
   const p=await c.newPage();await p.goto('file://'+process.argv[5]);await p.waitForTimeout(1200);await p.click('[data-sekme="s-senaryo"]');await p.waitForTimeout(300);
+  await p.click('[data-plan-ac="P2"]');await p.waitForTimeout(200);r.kesik=await p.$eval('#plan-g-P2 .plan-kesik',e=>e.textContent).catch(()=>'');
+  r.kesikYazi=await p.$eval('#plan-g-P2 .plan-paylasim',e=>[...e.firstChild.textContent].length).catch(()=>0);
   r.haftaBtn=await p.$eval('[data-plan-hafta-onay]',e=>e.textContent).catch(()=>'');
   if(r.haftaBtn)await p.click('[data-plan-hafta-onay]');await p.waitForTimeout(1500);
   r.haftaOnay=await p.evaluate(()=>['P1','P2'].map(x=>!!(window.__veri.get('defter/SN-'+x)||{}).onay));

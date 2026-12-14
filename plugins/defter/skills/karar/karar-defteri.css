@@ -739,7 +739,7 @@ body{overflow-wrap:break-word}.steps li{grid-template-columns:auto auto minmax(0
 .plan-gorunum{display:inline-flex;gap:6px;margin:4px 0 12px}
 .plan-gorunum [aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .plan-izgara{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:480px}
-.plan-hucre{aspect-ratio:1;padding:0;border:0;border-radius:2px;overflow:hidden;background:var(--bg-2);cursor:pointer;display:block}
+.plan-hucre{aspect-ratio:3/4;padding:0;border:0;border-radius:2px;overflow:hidden;background:var(--bg-2);cursor:pointer;display:block}
 .plan-hucre img{width:100%;height:100%;object-fit:cover;display:block}
 .plan-hucre-yazi{display:flex;flex-direction:column;justify-content:center;gap:4px;height:100%;padding:8px;text-align:left;font-size:12px;color:var(--ink-2)}
 .plan-hucre-yazi b{color:var(--ink);font-size:13px;line-height:1.25}
@@ -751,3 +751,7 @@ body{overflow-wrap:break-word}.steps li{grid-template-columns:auto auto minmax(0
 .plan-satir.plan-yakin{border-color:var(--accent)}
 .plan-bolum-bas{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .plan-hafta-onay{margin-left:auto;font-weight:500}
+.plan-paylasim{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.5}
+.plan-kesik{color:var(--ink-3);font-size:12px;margin:0 4px}
+.plan-devam{color:var(--ink-3)}
+

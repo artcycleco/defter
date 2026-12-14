@@ -76,6 +76,7 @@ if [[ -n "$PW" ]]; then
   python3 - $J <<'P'
 import json,sys;p=sys.argv[1];v=json.load(open(p));v["id"]="sosyal2";l=v["senaryo"]["bolumler"][0]["sahneler"]
 for x in l: x["durum"]="onay"; x.setdefault("alanlar",{})["Metin"]="Taslak metin"
+l[1]["etiket"]="Reels"; l[1]["alanlar"]["Metin"]="Bu reels açıklaması akışta ilk elli beş karakterden sonra kesilir, devamı soluk görünür."
 json.dump(v,open(p.replace("sosyal.json","sosyal2.json"),"w"),ensure_ascii=False)
 P
   $G docs/defterler/veri/sosyal2.json docs/defterler/sosyal2-tek.html --tek >/dev/null 2>&1
@@ -92,12 +93,13 @@ P
   ok 'py "assert r[\"dtasiGorunur\"] is False and r[\"gtasiGorunur\"] is True"' "dar ekranda yukari asagi oklari gizli"
   python3 -c "import json;json.dump(json.load(open('$R'))['docTam'],open('$D/doc.json','w'),ensure_ascii=False)" 2>/dev/null
   ok '[[ "$(BO $D/doc.json)" == "$(py "print(r[\"docTam\"][\"ozet\"])")" ]]' "sayfanin belge ozeti uretecinkiyle ayni (Turkce harfli not)"
-  ok 'py "assert r[\"durumIlk\"]==\"Onay bekliyor\" and r[\"sayac\"].startswith(\"20 / 2.200 (Instagram)\") and r[\"etiketSay\"]==\"2 etiket / 30\""' "durum hapi, metin sayaci ve etiket sayisi"
+  ok 'py "assert r[\"durumIlk\"]==\"Onay bekliyor\" and r[\"sayac\"].startswith(\"20 / 2.200 (Instagram)\") and r[\"etiketSay\"]==\"2 etiket / 5\" and r[\"blok\"]==\"Merhaba\n\n#atolye #el\" and r[\"kopyaBtn\"]==\"Metni kopyala\" and not r[\"etiketSatiri\"]"' "durum hapi, metin sayaci ve etiket sayisi"
   ok 'py "assert r[\"kopya\"].startswith(\"kopyalandı: Merhaba\") and \"#atolye #el\" in r[\"kopya\"]"' "Kopyala metni etiketleriyle kopyalar"
   ok 'py "assert r[\"gzaman\"]==\"P1:Bugün+onay yok P2:Yarın\",r[\"gzaman\"]"' "bugun ve yarin vurgulu; yaklasan onaysiz paylasim uyarir"
   ok 'py "assert r[\"sonraZaman\"].count(\"gecti\")==2,r[\"sonraZaman\"]"' "gecen paylasimlar soluk"
   ok 'py "assert r[\"izgara\"]==r[\"izgaraBek\"] and r[\"izgaraListeYok\"] and r[\"hucreActi\"]"' "izgara: en yeni sol ustte, kareye dokununca listede acilir"
   ok 'py "assert r[\"onayDb\"] and r[\"onayHap\"]==\"Onayladın\" and r[\"onayBtn\"]==\"Onayı geri al\" and r[\"geriDb\"] is False"' "Onayla belgeye yazilir, hap degisir, geri alinir"
+  ok 'py "assert r[\"kesik\"]==\"… devamı\" and r[\"kesikYazi\"]==55",r' "Reels metninde akista gorunen ilk 55 karakter ayrilir"
   ok 'py "assert r[\"haftaBtn\"]==\"Hepsini onayla (2)\" and r[\"haftaOnay\"]==[True,True] and r[\"haftaHap\"]==\"Onayladın,Onayladın\" and not r[\"haftaBtnSonra\"]",r' "Hepsini onayla bolumdeki bekleyen metinleri onaylar"
   ok 'py "assert not r[\"gHata\"] and not r[\"dHata\"]"' "sayfa hatasi yok"
 fi

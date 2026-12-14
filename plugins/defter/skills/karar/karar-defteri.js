@@ -1512,7 +1512,7 @@
   const PLAN_DURUM={taslak:'Taslak',onay:'Onay bekliyor',hazir:'Hazır',planlandi:'Zamanlandı',yayinda:'Yayında'};
   // yaklaşık platform sınırları (karakter, etiket); etiket ya da bilgi tablosundaki Platform satırından
   function planSinir(sh){const t=((sh.etiket||'')+' '+(((D.senaryo||{}).bilgi||{}).Platform||'')).toLowerCase();
-    if(/instagram|reels|hikâye|hikaye/.test(t))return {ad:'Instagram',k:2200,e:30};if(/linkedin/.test(t))return {ad:'LinkedIn',k:3000};if(/(^|[^a-z])x([^a-z]|$)|twitter/.test(t))return {ad:'X',k:280};return null}
+    if(/instagram|reels|hikâye|hikaye/.test(t))return {ad:'Instagram',k:2200,e:5,o:/reels/.test(t)?55:125};if(/linkedin/.test(t))return {ad:'LinkedIn',k:3000};if(/(^|[^a-z])x([^a-z]|$)|twitter/.test(t))return {ad:'X',k:280};return null}
   function planDurumHtml(sh,st){const onayli=st.onay&&!['hazir','planlandi','yayinda'].includes(sh.durum);
     if(onayli)return '<span class="plan-durum d-onayli" title="Metni onayladın; ajan hazır diye işaretleyecek">Onayladın</span>';
     return sh.durum&&PLAN_DURUM[sh.durum]?'<span class="plan-durum d-'+esc(sh.durum)+'">'+PLAN_DURUM[sh.durum]+'</span>':''}
@@ -1523,9 +1523,12 @@
   // paylaşıma hazır metin: açıklama, boş satır, metinde olmayan etiketler (Python paylasim_metni ile aynı)
   function planPaylasimMetni(sh){const m=planAlan(sh,/^metin$/i).trim(),var_=new Set((m.match(/#[\p{L}\p{N}_]+/gu)||[]).map(x=>x.toLowerCase()));
     const et=planEtiketler(planAlan(sh,/^etiketler$/i)).filter(x=>!var_.has(x.toLowerCase()));return m+(et.length?(m?'\n\n':'')+et.join(' '):'')}
-  function planMetinHtml(sh,sid,k,v,st){const sn=planSinir(sh),tum=planPaylasimMetni(sh),etVar=tum.length>String(v).trim().length,n=[...tum].length,asim=sn&&n>sn.k;
+  // metin paylaşılacağı gibi tek blokta: açıklama ve etiketler; akışta görünen ilk kısım ayrı, devamı soluk
+  function planMetinHtml(sh,sid,k,v,st){const sn=planSinir(sh),tum=planPaylasimMetni(sh),h=[...tum],n=h.length,asim=sn&&n>sn.k;
+    const et=new Set((tum.match(/#[\p{L}\p{N}_]+/gu)||[]).map(x=>x.toLowerCase())).size,etAsim=sn&&sn.e&&et>sn.e;
+    const kes=sn&&sn.o&&n>sn.o?sn.o:0,blok=kes?esc(h.slice(0,kes).join(''))+'<span class="plan-kesik" title="Akışta burada kesilir">… devamı</span><span class="plan-devam">'+esc(h.slice(kes).join(''))+'</span>':esc(tum);
     const say=sn?n.toLocaleString('tr-TR')+' / '+sn.k.toLocaleString('tr-TR')+' ('+sn.ad+')':n.toLocaleString('tr-TR')+' karakter';
-    return '<div class="sn-alan plan-metin"><span class="sn-ad">'+esc(k)+'</span><div><div>'+mdSatir(String(v))+'</div><div class="plan-metin-alt"><span class="plan-sayac'+(asim?' asim':'')+'">'+say+(asim?' · sınır aşıldı':'')+'</span><button type="button" class="hz kucuk" data-plan-kopyala="'+sid+'" title="Paylaşıma hazır metin: açıklama ve etiketler">'+(etVar?'Kopyala (etiketlerle)':'Kopyala')+'</button>'+planOnayBtn(sid,st)+'</div></div></div>'}
+    return '<div class="sn-alan plan-metin"><span class="sn-ad">'+esc(k)+'</span><div><div class="plan-paylasim">'+blok+'</div><div class="plan-metin-alt"><span class="plan-sayac'+(asim?' asim':'')+'">'+say+(asim?' · sınır aşıldı':'')+'</span>'+(et?'<span class="plan-sayac'+(etAsim?' asim':'')+'">'+et+' etiket'+(sn&&sn.e?' / '+sn.e:'')+(etAsim?' · fazla':'')+'</span>':'')+(kes?'<span class="plan-sayac">akışta ilk '+kes+' karakter görünür</span>':'')+'</div><div class="plan-metin-alt"><button type="button" class="hz kucuk" data-plan-kopyala="'+sid+'" title="Etiketler dahil, paylaşılacağı gibi">Metni kopyala</button>'+planOnayBtn(sid,st)+'</div></div></div>'}
   function planEtiketHtml(sh,k,v){const sn=planSinir(sh),n=planEtiketler(v).length,asim=sn&&sn.e&&n>sn.e;
     return '<div class="sn-alan"><span class="sn-ad">'+esc(k)+'</span><div>'+mdSatir(String(v))+(n?'<div class="plan-metin-alt"><span class="plan-sayac'+(asim?' asim':'')+'">'+n+' etiket'+(sn&&sn.e?' / '+sn.e:'')+(asim?' · fazla':'')+'</span></div>':'')+'</div></div>'}
   function planAcikYaz(){try{localStorage.setItem('kd-plan-acik-'+D.id,JSON.stringify([...planAcik]))}catch(e){}}
@@ -1539,7 +1542,8 @@
   function planSatirHtml(sh,slot,tarih){const st=snSt(sh.id),id='SN-'+sh.id,sid=esc(sh.id),g=st.gorseller||[],kr=sh.kareler||[],acik=planAcik.has(sh.id);
     const resim=x=>x&&x.url&&turu(x)==='resim';const ilk=kr.find(resim)||g.find(resim);
     const kucuk=ilk?`<span class="plan-kucuk" title="Görsel var"><img src="${esc(ilk.url)}" alt="" loading="lazy"></span>`:'';
-    const alanlar=Object.entries(sh.alanlar||{}).map(([k,v])=>/^metin$/i.test(k)?planMetinHtml(sh,sid,k,v,st):(/^etiketler$/i.test(k)?planEtiketHtml(sh,k,v):`<div class="sn-alan"><span class="sn-ad">${esc(k)}</span><div>${mdSatir(String(v))}</div></div>`)).join('');
+    const metinli=Object.keys(sh.alanlar||{}).some(k=>/^metin$/i.test(k));
+    const alanlar=Object.entries(sh.alanlar||{}).filter(([k])=>!(metinli&&/^etiketler$/i.test(k))).map(([k,v])=>/^metin$/i.test(k)?planMetinHtml(sh,sid,k,v,st):(/^etiketler$/i.test(k)?planEtiketHtml(sh,k,v):`<div class="sn-alan"><span class="sn-ad">${esc(k)}</span><div>${mdSatir(String(v))}</div></div>`)).join('');
     const durum=planDurumHtml(sh,st),metinVar=Object.keys(sh.alanlar||{}).some(k=>/^metin$/i.test(k));
     const zm=planZaman(sh,st,tarih);
     return `<li class="sn-sahne plan-satir${acik?' acik':''}${zm.cls}" data-sahne="${sid}" id="sahne-${sid}">

@@ -5,8 +5,31 @@
  "date": "2026-12-14",
  "purpose": "İki haftalık paylaşım planı: sırayı, metinleri ve görselleri birlikte netleştiriyoruz.",
  "items": [
-  {"id": "K1", "priority": 2, "type": "design", "title": "✎ Paylaşımlar hangi saatte çıksın?", "why": "Bütün slotlar bu saate göre yazılır.",
-   "options": [{"v": "a", "t": "19:00", "d": "Akşam, işten sonra"}, {"v": "b", "t": "12:30", "d": "Öğle arası"}, {"v": "c", "t": "Yapma"}], "recv": "a", "rec": "19:00"}
+  {
+   "id": "K1",
+   "priority": 2,
+   "type": "design",
+   "title": "✎ Paylaşımlar hangi saatte çıksın?",
+   "why": "Bütün slotlar bu saate göre yazılır.",
+   "options": [
+    {
+     "v": "a",
+     "t": "19:00",
+     "d": "Akşam, işten sonra"
+    },
+    {
+     "v": "b",
+     "t": "12:30",
+     "d": "Öğle arası"
+    },
+    {
+     "v": "c",
+     "t": "Yapma"
+    }
+   ],
+   "recv": "a",
+   "rec": "19:00"
+  }
  ],
  "senaryo": {
   "tur": "plan",
@@ -15,30 +38,94 @@
   "surum": "0.1",
   "tarih": "2026-12-14",
   "ana_fikir": "Sırayı ≡ ile sürükle ya da ↑ ↓ ile değiştir; tarih yerinde kalır, paylaşım yer değiştirir. Sağdaki ok metni, görselleri ve not kutusunu açar; notun işlenince temizlenir.",
-  "bilgi": {"Hesap": "@ornek", "Platform": "Instagram", "Sıklık": "Haftada üç: Salı, Perşembe, Cumartesi", "Saat": "19:00 (varsayım, K1)", "Ton": "Sıcak, kısa cümleler"},
+  "bilgi": {
+   "Hesap": "@ornek",
+   "Platform": "Instagram",
+   "Sıklık": "Haftada üç: Salı, Perşembe, Cumartesi",
+   "Saat": "19:00 (varsayım, K1)",
+   "Ton": "Sıcak, kısa cümleler"
+  },
   "bolumler": [
    {
     "ad": "Hafta 1",
-    "slotlar": ["Salı 22 Aralık · 19:00", "Perşembe 24 Aralık · 19:00", "Cumartesi 26 Aralık · 19:00"],
+    "slotlar": [
+     "Salı 22 Aralık · 19:00",
+     "Perşembe 24 Aralık · 19:00",
+     "Cumartesi 26 Aralık · 19:00"
+    ],
     "sahneler": [
-     {"id": "P1", "ad": "Biz kimiz", "etiket": "Instagram · Kaydırmalı", "ozet": "Üç karede ekip, atölye ve ilk iş.",
-      "alanlar": {"Metin": "Merhaba! ...", "Etiketler": "#atolye #elyapimi", "Görsel": "Ekip fotoğrafı, atölye, ilk iş", "Çağrı": "Takip et"},
-      "bagli": ["K1"]},
-     {"id": "P2", "ad": "Atölyede bir gün", "etiket": "Reels", "ozet": "Sabahtan akşama 30 saniye.",
-      "alanlar": {"Metin": "...", "Etiketler": "...", "Görsel": "Telefonla dikey çekim", "Çağrı": "Kaydet"}},
-     {"id": "P3", "ad": "Sorunu sor", "etiket": "Hikâye", "ozet": "Takipçiye tek soru: hangi işi görmek istersin?",
-      "alanlar": {"Metin": "...", "Görsel": "Anket çıkartması", "Çağrı": "Oy ver"}}
+     {
+      "id": "P1",
+      "ad": "Biz kimiz",
+      "etiket": "Instagram · Kaydırmalı",
+      "ozet": "Üç karede ekip, atölye ve ilk iş.",
+      "alanlar": {
+       "Metin": "Merhaba! ...",
+       "Etiketler": "#atolye #elyapimi",
+       "Görsel": "Ekip fotoğrafı, atölye, ilk iş",
+       "Alt metin": "...",
+       "Çağrı": "Takip et"
+      },
+      "bagli": [
+       "K1"
+      ]
+     },
+     {
+      "id": "P2",
+      "ad": "Atölyede bir gün",
+      "etiket": "Reels",
+      "ozet": "Sabahtan akşama 30 saniye.",
+      "alanlar": {
+       "Metin": "...",
+       "Etiketler": "...",
+       "Görsel": "Telefonla dikey çekim",
+       "Alt metin": "...",
+       "Çağrı": "Kaydet"
+      }
+     },
+     {
+      "id": "P3",
+      "ad": "Sorunu sor",
+      "etiket": "Hikâye",
+      "ozet": "Takipçiye tek soru: hangi işi görmek istersin?",
+      "alanlar": {
+       "Metin": "...",
+       "Görsel": "Anket çıkartması",
+       "Alt metin": "...",
+       "Çağrı": "Oy ver"
+      }
+     }
     ]
    },
    {
     "ad": "Hafta 2",
-    "slotlar": ["Salı 29 Aralık · 19:00", "Perşembe 31 Aralık · 19:00"],
+    "slotlar": [
+     "Salı 29 Aralık · 19:00",
+     "Perşembe 31 Aralık · 19:00"
+    ],
     "sahneler": [
-     {"id": "P4", "ad": "Yeni yıl", "etiket": "Instagram · Tekli", "ozet": "Yılın son işi ve teşekkür.",
-      "alanlar": {"Metin": "...", "Etiketler": "...", "Görsel": "Son iş, sade arka plan", "Çağrı": "Yorum yaz"}}
+     {
+      "id": "P4",
+      "ad": "Yeni yıl",
+      "etiket": "Instagram · Tekli",
+      "ozet": "Yılın son işi ve teşekkür.",
+      "alanlar": {
+       "Metin": "...",
+       "Etiketler": "...",
+       "Görsel": "Son iş, sade arka plan",
+       "Alt metin": "...",
+       "Çağrı": "Yorum yaz"
+      }
+     }
     ]
    }
   ],
-  "gunluk": [{"surum": "0.1", "tarih": "2026-12-14", "ne": "İlk plan"}]
+  "gunluk": [
+   {
+    "surum": "0.1",
+    "tarih": "2026-12-14",
+    "ne": "İlk plan"
+   }
+  ]
  }
 }

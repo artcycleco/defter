@@ -13,11 +13,11 @@ Kaynaktaki `"senaryo"` alanı `"tur": "plan"` ile plan kipindedir: sekme sırala
 - `bilgi`: bütün plana ait kararlar (hesap, platformlar, yayın günleri ve saati, ton, dil). Satıra yazma.
 - `bolumler`: hafta ya da kampanya evresi. `slotlar` o bölümün yayın günleri ve saatleri, sırayla. Satır taşınınca slot yerinde kalır, yani paylaşımın tarihi değişir; bunu kullanıcıya `ana_fikir`de söyle.
 - Satır (`sahneler[]`): `id` `P` ve sayı (karar maddeleri başka önekle, `K1`). `ad` konu, 2 ile 5 sözcük. `etiket` "Platform · Biçim" (`Instagram · Kaydırmalı`, `Reels`, `Hikâye`, `LinkedIn · Metin`). `ozet` paylaşımın ilk cümlesi ya da kancası, en çok iki satır.
-- `alanlar` her satırda aynı adlarla: **Metin** (gönderi açıklaması), **Etiketler**, **Görsel** (ne görünecek), **Çağrı** (ne yapılsın), **Kaynak** (gerekirse). Uzun metin yalnız buraya.
+- `alanlar` her satırda aynı adlarla: **Metin** (gönderi açıklaması), **Etiketler** (en çok 5; ayrı yazılır ama sayfada metnin altında birleşik görünür), **Görsel** (ne görünecek), **Alt metin** (görme engelli için görselin bir cümlelik tarifi), **Çağrı** (ne yapılsın), **Kaynak** (gerekirse). Uzun metin yalnız buraya.
 - `kareler`: senin tasarımların; ilk resim kapalı satırda küçük önizleme olur. `bagli`: satıra bağlı açık karar maddesi; altta "Açık sorular" tablosu çıkar.
 - `yanit`: kullanıcının son notuna ne yaptığın, tek cümle. Bir sonraki notta güncellenir.
 - `durum`: `taslak`, `onay` (onay bekliyor), `hazir`, `planlandi` (zamanlayıcıda), `yayinda`; satırda renkli hap. Metni bitirince `onay`; kullanıcı onaylayınca `hazir`; zamanlayınca `planlandi` ve `zamanlama` (önizleme bağlantısı); paylaşılınca `yayinda`.
-- Sayfa kendisi yapar: Kopyala metni etiketlerle birlikte verir (etiketler `#`li, tekrarsız, metinde olanlar eklenmez); sayaç ikisini birlikte sayar (Instagram 2.200, LinkedIn 3.000, X 280). Izgara görünümü akışı profil gibi gösterir (hikâye hariç). Slot etiketinden tarih çıkarır ("Salı 22 Aralık · 19:00"); bugün, yarın, geçen ve yaklaşan onaysız paylaşımı işaretler. Bölümde "Hepsini onayla" var.
+- Sayfa kendisi yapar: Metin alanını paylaşılacağı gibi tek blokta gösterir (açıklama, boş satır, etiketler; `#`li, tekrarsız, metinde olanlar eklenmez). "Metni kopyala" bu bloğu verir; sayaç ikisini birlikte sayar. Akışta görünen ilk kısım (Instagram yaklaşık 125, Reels 55 karakter) ayrılır, devamı soluk. Izgara profil gibi 3:4 karelerle (hikâye hariç). Slot etiketinden tarih çıkarır ("Salı 22 Aralık · 19:00"); bugün, yarın, geçen ve yaklaşan onaysız paylaşımı işaretler. Bölümde "Hepsini onayla" var.
 
 ## Komutlar
 ```bash
@@ -58,6 +58,6 @@ Yeni hafta ve slotlar kaynak JSON'da elle yazılır (`bolumler[].ad`, `slotlar`)
 
 ## Kurallar
 - Gönderi metni kullanıcıya görünen metindir: son hâli kullanıcı onaylar. Onay notla ya da bağlı ✎ maddeyle gelir; onaysız metni "hazır" diye sunma.
-- Uzun tire yok; etiketlerde boşluk ve noktalama yok. Yaklaşık sınırlar: Instagram açıklaması 2.200 karakter ve 30 etiket, LinkedIn 3.000, X 280. Sınır değişmiş olabilir; emin değilsen kısa tut.
+- Uzun tire yok; etiketlerde boşluk ve noktalama yok. Sınırlar: Instagram açıklaması 2.200 karakter ve en çok 5 etiket (Aralık 2025'ten beri), LinkedIn 3.000, X 280. Kancayı ilk cümleye koy: akışta yalnız ilk 125 karakter, Reels'te 55 görünür. Akış görseli 3:4 ya da 4:5, Reels ve hikâye 9:16.
 - Görsel yalnız kullanıcıdan ya da senin üretiminden gelir; başka hesaptan, siteden ya da sanatçıdan izinsiz görsel çekme. Müzik, alıntı, gerçek kişi ve marka adı ✎ madde, `risk: "dis"`.
 - Ölçüm ve yorum toplama bu defterin işi değil; kullanıcı isterse sonuçları `bilgi`ye ya da ayrı bir rapora yaz.
