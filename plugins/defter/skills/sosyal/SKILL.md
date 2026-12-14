@@ -16,6 +16,8 @@ Kaynaktaki `"senaryo"` alanı `"tur": "plan"` ile plan kipindedir: sekme sırala
 - `alanlar` her satırda aynı adlarla: **Metin** (gönderi açıklaması), **Etiketler**, **Görsel** (ne görünecek), **Çağrı** (ne yapılsın), **Kaynak** (gerekirse). Uzun metin yalnız buraya.
 - `kareler`: senin tasarımların; ilk resim kapalı satırda küçük önizleme olur. `bagli`: satıra bağlı açık karar maddesi; altta "Açık sorular" tablosu çıkar.
 - `yanit`: kullanıcının son notuna ne yaptığın, tek cümle. Bir sonraki notta güncellenir.
+- `durum`: `taslak`, `onay` (onay bekliyor), `hazir`, `yayinda`; satırda renkli hap. Metin taslağını bitirince `onay` yap. Kullanıcı "Metni onayla"ya basınca `hazir`, paylaşılınca `yayinda`.
+- Metin alanında sayfa karakter sayar (Instagram 2.200, LinkedIn 3.000, X 280; platform `etiket` ya da `bilgi.Platform`dan) ve Kopyala düğmesi koyar. Etiketler alanında etiket sayısı çıkar.
 
 ## Komutlar
 ```bash
@@ -24,12 +26,13 @@ P3 ozet Atölyede bir gün, sabah 8'den akşama.
 P3 Metin Sabah ilk iş ...
 P4 etiket Instagram · Reels
 P2 kare ekler/<id>/p2-kapak.png|Kapak
+P3 durum onay
 T
 G sahne VERI.json P3 yanit "Metni kısalttım, kapanış sorusunu ekledim."   # "-" siler
 G sahne-ekle VERI.json 2 P9 "Yılbaşı" --sonra P7
 G sahne-sira VERI.json "P2,P1|P3,P4"                                      # | bölüm ayırır
 ```
-Yeni hafta ve slotlar kaynak JSON'da elle yazılır (`bolumler[].ad`, `slotlar`).
+Yeni hafta ve slotlar kaynak JSON'da elle yazılır (`bolumler[].ad`, `slotlar`). Satır sayısı slottan fazlaysa üreteç uyarır; slot ekle.
 
 ## Akış
 1. **Aç:** önce `bilgi` için gereken temel kararları sor (platform, sıklık, saat, ton); ✎ madde, en çok üç. Cevap gelmeden satır doldurma; tahminle yazacaksan `bilgi`ye "varsayım" diye işle.
@@ -39,11 +42,12 @@ Yeni hafta ve slotlar kaynak JSON'da elle yazılır (`bolumler[].ad`, `slotlar`)
 | Satır | Ne yaparsın |
 | --- | --- |
 | `SAHNE P3 -> not: ...` | Değiştir (`sahne --toplu`), `sahne P3 yanit "..."`, `tur`da `- SN-P3 kısa` |
+| `... onay: metin onaylandi -> sahne P3 durum hazir` | Satırdaki komutu çalıştır, `tur`da `- SN-P3 hazır` |
 | `... kare ... [asset a9]` | Kullanıcının görseli; gerekirse Artifact read ile bak, notu uygula |
 | `SIRA önerilen sahne sırası` | Satırdaki `sahne-sira`yı çalıştır; tarihler slotla birlikte değişir |
 
 4. **Sayfa yenilenmeden:** `tur` canlı belgeye planı da yazar; sıra, özet, metin ve yanıt yayınsız gider. Notu işleyip kapattığında sayfa notu kendisi temizler. Yeni görsel dosyası tam yayın ister.
-5. **Yayınlanınca:** `etiket`e "Yayında" ekleme; satırı `bolumler`den çıkarma. Haftası geçen bölüm kaynakta kalır; kullanıcı isterse sonraki sürümde arşive al.
+5. **Yayınlanınca:** `sahne P3 durum yayinda`; satırı `bolumler`den çıkarma. Haftası geçen bölüm kaynakta kalır; kullanıcı isterse sonraki sürümde arşive al.
 
 ## Kurallar
 - Gönderi metni kullanıcıya görünen metindir: son hâli kullanıcı onaylar. Onay notla ya da bağlı ✎ maddeyle gelir; onaysız metni "hazır" diye sunma.

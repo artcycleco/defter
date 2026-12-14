@@ -8,9 +8,9 @@ cat > $J <<'E'
 {"id":"sosyal","title":"Sosyal; deneme","agent":"a","date":"2026-12-14","purpose":"p","url":"https://claude.ai/artifact/XX",
  "items":[{"id":"K16","priority":2,"type":"design","title":"✎ Renk?","why":"w","options":[{"v":"a","t":"A"},{"v":"b","t":"B"}],"recv":"a","rec":"A"}],
  "senaryo":{"tur":"plan","sekme":"Paylaşım planı","ad":"Açılış","surum":"0.1","tarih":"2026-12-14","ana_fikir":"Sırayı değiştir.",
-  "bilgi":{"Yayın":"Salı 19:00"},
+  "bilgi":{"Yayın":"Salı 19:00","Platform":"Instagram"},
   "bolumler":[{"ad":"Hafta 1","slotlar":["Salı 22 Aralık · 19:00","Çarşamba 23 Aralık · 19:00"],
-   "sahneler":[{"id":"P1","ad":"Tanışma","etiket":"Kaydırmalı","ozet":"Biz kimiz.","alanlar":{"Metin":"Merhaba"},"bagli":["K16"]},
+   "sahneler":[{"id":"P1","ad":"Tanışma","etiket":"Kaydırmalı","ozet":"Biz kimiz.","alanlar":{"Metin":"Merhaba","Etiketler":"#atolye #el"},"bagli":["K16"],"durum":"onay"},
                {"id":"P2","ad":"Atölye","etiket":"Reels","ozet":"Atölyeden bir gün."}]}]}}
 E
 $G $J docs/defterler/sosyal.html --yayin >/dev/null 2>&1
@@ -45,6 +45,20 @@ ok 'python3 -c "import json;c=json.load(open(\"$C\"));assert c[\"islendi\"].get(
 cp $KOK/plugins/defter/skills/sosyal/ornek-sosyal.json docs/defterler/veri/sosyal-ornek.json
 o=$($G docs/defterler/veri/sosyal-ornek.json docs/defterler/sosyal-ornek.html --yayin 2>&1)
 ok '[[ "$o" == *"yazildi"* && "$o" != *"uyari"* && "$o" != *"HATA"* ]] && grep -q "Paylaşım planı" docs/defterler/sosyal-ornek.html' "sosyal iskeleti uyarisiz uretilir: $(echo "$o" | head -1 | cut -c1-120)"
+# durum: gecerli deger yazilir, gecersizi reddedilir
+$G sahne $J P2 durum hazir >/dev/null; o=$($G sahne $J P2 durum bitti 2>&1)
+ok 'python3 -c "import json;s=json.load(open(\"$J\"))[\"senaryo\"][\"bolumler\"][0][\"sahneler\"][1];assert s[\"durum\"]==\"hazir\"" && [[ "$o" == *"taslak, onay, hazir"* ]]' "sahne durum gecerli degeri yazar, gecersizi reddeder"
+# onay: kullanicinin onayi oku'da gorunur, durum hazirsa gorunmez
+echo '{"onay":"2026-12-14T12:30:00Z","updatedAt":"2026-12-14T12:30:00Z"}' > ham/defter/SN-P1.json
+o=$($G oku $J --cevap ham 2>&1); ok '[[ "$o" == *"SAHNE   P1"*"onay: metin onaylandi -> sahne P1 durum hazir"* ]]' "onay oku'da isle satiriyla gelir"
+$G sahne $J P1 durum hazir >/dev/null; o=$($G oku $J --cevap ham 2>&1); ok '[[ "$o" != *"onay: metin"* ]]' "durum hazir olunca onay yeniden gelmez"
+$G sahne $J P1 durum onay >/dev/null
+# slotu olmayan satir uyarilir
+$G sahne-ekle $J 1 P5 "Fazla" >/dev/null; o=$($G $J docs/defterler/sosyal.html --yayin --ayrinti 2>&1)
+ok '[[ "$o" == *"Hafta 1: 1 satirin slotu (tarihi) yok"* ]]' "slotu olmayan satir uyarilir"
+python3 - $J <<'P'
+import json,sys;p=sys.argv[1];v=json.load(open(p));b=v["senaryo"]["bolumler"][0];b["sahneler"]=[x for x in b["sahneler"] if x["id"]!="P5"];json.dump(v,open(p,"w"),ensure_ascii=False)
+P
 # plan olmayan senaryo eskisi gibi: fountain ve 'Senaryo 0.1' sekmesi
 python3 - $J <<'E'
 import json,sys;p=sys.argv[1];v=json.load(open(p));v["id"]="film";v["senaryo"].pop("tur");v["senaryo"].pop("sekme");json.dump(v,open(p.replace("sosyal","film"),"w"),ensure_ascii=False)
@@ -67,6 +81,9 @@ if [[ -n "$PW" ]]; then
   ok 'py "assert r[\"dtasiGorunur\"] is False and r[\"gtasiGorunur\"] is True"' "dar ekranda yukari asagi oklari gizli"
   python3 -c "import json;json.dump(json.load(open('$R'))['docTam'],open('$D/doc.json','w'),ensure_ascii=False)" 2>/dev/null
   ok '[[ "$(BO $D/doc.json)" == "$(py "print(r[\"docTam\"][\"ozet\"])")" ]]' "sayfanin belge ozeti uretecinkiyle ayni (Turkce harfli not)"
+  ok 'py "assert r[\"durumIlk\"]==\"Onay bekliyor\" and r[\"sayac\"].startswith(\"7 / 2.200 (Instagram)\") and r[\"etiketSay\"]==\"2 etiket / 30\""' "durum hapi, metin sayaci ve etiket sayisi"
+  ok 'py "assert r[\"kopya\"].startswith(\"kopyalandı: Merhaba\")"' "Kopyala metni kopyalar"
+  ok 'py "assert r[\"onayDb\"] and r[\"onayHap\"]==\"Onayladın\" and r[\"onayBtn\"]==\"Onayı geri al\" and r[\"geriDb\"] is False"' "Onayla belgeye yazilir, hap degisir, geri alinir"
   ok 'py "assert not r[\"gHata\"] and not r[\"dHata\"]"' "sayfa hatasi yok"
 fi
 echo "plan: $gec geçti, $kal kaldı"

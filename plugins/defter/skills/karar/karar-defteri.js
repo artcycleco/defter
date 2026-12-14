@@ -1509,20 +1509,35 @@
   // plan kipi (senaryo.tur === "plan"): sıralı paylaşım listesi; satır özeti hep görünür, not ve görseller okla açılır
   let snCanliIz='';const planAcik=new Set((()=>{try{return JSON.parse(localStorage.getItem('kd-plan-acik-'+D.id)||'[]')}catch(e){return []}})());
   const planKip=()=>!!(D.senaryo&&D.senaryo.tur==='plan');
+  const PLAN_DURUM={taslak:'Taslak',onay:'Onay bekliyor',hazir:'Hazır',yayinda:'Yayında'};
+  // yaklaşık platform sınırları (karakter, etiket); etiket ya da bilgi tablosundaki Platform satırından
+  function planSinir(sh){const t=((sh.etiket||'')+' '+(((D.senaryo||{}).bilgi||{}).Platform||'')).toLowerCase();
+    if(/instagram|reels|hikâye|hikaye/.test(t))return {ad:'Instagram',k:2200,e:30};if(/linkedin/.test(t))return {ad:'LinkedIn',k:3000};if(/(^|[^a-z])x([^a-z]|$)|twitter/.test(t))return {ad:'X',k:280};return null}
+  function planDurumHtml(sh,st){const onayli=st.onay&&!['hazir','yayinda'].includes(sh.durum);
+    if(onayli)return '<span class="plan-durum d-onayli" title="Metni onayladın; ajan hazır diye işaretleyecek">Onayladın</span>';
+    return sh.durum&&PLAN_DURUM[sh.durum]?'<span class="plan-durum d-'+esc(sh.durum)+'">'+PLAN_DURUM[sh.durum]+'</span>':''}
+  function planOnayBtn(sid,st){return '<button type="button" class="hz kucuk plan-onay'+(st.onay?' onayli':'')+'" data-plan-onay="'+sid+'" aria-pressed="'+(st.onay?'true':'false')+'" title="Metnin son hâli olduğunu ajana bildirir">'+(st.onay?'Onayı geri al':'Metni onayla')+'</button>'}
+  function planMetinHtml(sh,sid,k,v,st){const sn=planSinir(sh),n=[...String(v)].length,asim=sn&&n>sn.k;
+    const say=sn?n.toLocaleString('tr-TR')+' / '+sn.k.toLocaleString('tr-TR')+' ('+sn.ad+')':n.toLocaleString('tr-TR')+' karakter';
+    return '<div class="sn-alan plan-metin"><span class="sn-ad">'+esc(k)+'</span><div><div>'+mdSatir(String(v))+'</div><div class="plan-metin-alt"><span class="plan-sayac'+(asim?' asim':'')+'">'+say+(asim?' · sınır aşıldı':'')+'</span><button type="button" class="hz kucuk" data-plan-kopyala="'+sid+'" data-alan="'+esc(k)+'">Kopyala</button>'+planOnayBtn(sid,st)+'</div></div></div>'}
+  function planEtiketHtml(sh,k,v){const sn=planSinir(sh),n=(String(v).match(/#[^\s#]+/g)||[]).length,asim=sn&&sn.e&&n>sn.e;
+    return '<div class="sn-alan"><span class="sn-ad">'+esc(k)+'</span><div>'+mdSatir(String(v))+(n?'<div class="plan-metin-alt"><span class="plan-sayac'+(asim?' asim':'')+'">'+n+' etiket'+(sn&&sn.e?' / '+sn.e:'')+(asim?' · fazla':'')+'</span></div>':'')+'</div></div>'}
   function planAcikYaz(){try{localStorage.setItem('kd-plan-acik-'+D.id,JSON.stringify([...planAcik]))}catch(e){}}
   function planSatirHtml(sh,slot){const st=snSt(sh.id),id='SN-'+sh.id,sid=esc(sh.id),g=st.gorseller||[],kr=sh.kareler||[],acik=planAcik.has(sh.id);
     const resim=x=>x&&x.url&&turu(x)==='resim';const ilk=kr.find(resim)||g.find(resim);
     const kucuk=ilk?`<span class="plan-kucuk" title="Görsel var"><img src="${esc(ilk.url)}" alt="" loading="lazy"></span>`:'';
-    const alanlar=Object.entries(sh.alanlar||{}).map(([k,v])=>`<div class="sn-alan"><span class="sn-ad">${esc(k)}</span><div>${mdSatir(String(v))}</div></div>`).join('');
+    const alanlar=Object.entries(sh.alanlar||{}).map(([k,v])=>/^metin$/i.test(k)?planMetinHtml(sh,sid,k,v,st):(/^etiketler$/i.test(k)?planEtiketHtml(sh,k,v):`<div class="sn-alan"><span class="sn-ad">${esc(k)}</span><div>${mdSatir(String(v))}</div></div>`)).join('');
+    const durum=planDurumHtml(sh,st),metinVar=Object.keys(sh.alanlar||{}).some(k=>/^metin$/i.test(k));
     return `<li class="sn-sahne plan-satir${acik?' acik':''}" data-sahne="${sid}" id="sahne-${sid}">
       <div class="plan-bas"><span class="sn-tut" data-sn-tut="${sid}" title="Sürükleyip sırala" aria-hidden="true">≡</span><span class="plan-tasi"><button type="button" class="sn-tasi" data-sn-tasi="${sid}" data-yon="-1" aria-label="${sid} yukarı">↑</button><button type="button" class="sn-tasi" data-sn-tasi="${sid}" data-yon="1" aria-label="${sid} aşağı">↓</button></span>
-        <div class="plan-ozet">${slot?`<span class="plan-slot">${esc(slot)}</span>`:''}<b class="sn-baslik">${esc(sh.ad||sh.id)}</b>${sh.etiket?` <span class="plan-etiket">${esc(sh.etiket)}</span>`:''}${sh.ozet?`<span class="plan-kisa">${mdSatir(String(sh.ozet))}</span>`:''}</div>
+        <div class="plan-ozet">${slot?`<span class="plan-slot">${esc(slot)}</span>`:''}<b class="sn-baslik">${esc(sh.ad||sh.id)}</b>${sh.etiket?` <span class="plan-etiket">${esc(sh.etiket)}</span>`:''}${durum}${sh.ozet?`<span class="plan-kisa">${mdSatir(String(sh.ozet))}</span>`:''}</div>
         <span class="plan-isaret">${st.not?'<span class="plan-notlu" title="Notun var">●</span>':''}${kucuk}</span>
         <button type="button" class="plan-ok" data-plan-ac="${sid}" aria-expanded="${acik}" aria-controls="plan-g-${sid}" title="Not ve görseller" aria-label="${sid} not ve görseller">▸</button></div>
       <div class="plan-govde" id="plan-g-${sid}"${acik?'':' hidden'}>${alanlar}
         ${sh.yanit?`<p class="plan-yanit"><b>Son notuna yanıt:</b> ${mdSatir(String(sh.yanit))}</p>`:''}
         <div class="sn-kareler">${kr.length?`<div class="sn-kare"><span class="sn-kare-ad">Tasarım</span><span class="gorseller">${ekSerit({id,ekler:kr})}</span></div>`:''}${g.length?`<div class="sn-kare"><span class="sn-kare-ad">Senin görsellerin</span><span class="gorseller">${g.map((x,i)=>`<span class="gorsel-sar">${gorselKutu(id,x,i)}<button type="button" class="gorsel-sil" data-gorsel-sil="${id}" data-i="${i}" title="Kaldır" aria-label="Kaldır">✕</button></span>`).join('')}</span></div>`:''}<div class="sn-kare"><span class="sn-kare-ad">&nbsp;</span><button type="button" class="sn-kare-bos kucuk" data-kare-yukle="${sid}" data-rol="" aria-label="${sid} görsel ekle">+ Görsel</button></div></div>
         <textarea class="sn-not" data-sahne-not="${sid}" rows="2" aria-label="${sid} için not" placeholder="Bu paylaşıma notun; işlenince temizlenir">${esc(st.not||'')}</textarea>
+        ${metinVar?'':'<div class="plan-onay-sar">'+planOnayBtn(sid,st)+'</div>'}
       </div></li>`}
   function planHtml(){const s=D.senaryo,{sira,oneri}=snSira(),bilgi=Object.entries(s.bilgi||{}),tum=sira.flat().map(snBul).filter(Boolean);
     const acik={};tum.forEach(sh=>(sh.bagli||[]).forEach(x=>{const it=D.items.find(y=>y.id===x);if(it&&!it.resolved&&!isDone(it))(acik[x]=acik[x]||[]).push(sh.id)}));
@@ -1538,6 +1553,9 @@
       if(ak&&ak.dataset&&ak.dataset.sahneNot===sh.id)return;
       state[id]=Object.assign({},s,{not:'',temizlendi:isl[id]});temizlenen.add(id);persist(id);oldu=true}));
     if(oldu){senaryoCiz();setStatus('işlenen notların temizlendi; yenisini yazabilirsin','ok')}}
+  document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('[data-plan-kopyala]');if(k){e.preventDefault();const sh=snBul(k.dataset.planKopyala);const v=sh&&(sh.alanlar||{})[k.dataset.alan];if(v!=null)metinKopyala(String(v),k);return}
+    const o=e.target.closest&&e.target.closest('[data-plan-onay]');if(!o)return;e.preventDefault();const id='SN-'+o.dataset.planOnay,s0=state[id]||{};
+    state[id]=Object.assign({},s0,{onay:s0.onay?false:new Date().toISOString()});persist(id);senaryoCiz();setStatus(s0.onay?'onay geri alındı; Ajana haber ver ile bildir':'metin onaylandı; Ajana haber ver ile bildir','ok')});
   document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-plan-ac]');if(!t)return;e.preventDefault();const sid=t.dataset.planAc,li=t.closest('.plan-satir'),gv=li&&li.querySelector('.plan-govde');if(!gv)return;
     const ac=gv.hidden;gv.hidden=!ac;li.classList.toggle('acik',ac);t.setAttribute('aria-expanded',String(ac));if(ac)planAcik.add(sid);else planAcik.delete(sid);planAcikYaz()});
   function senaryoHtml(){if(planKip())return planHtml();const s=D.senaryo,{sira,oneri}=snSira(),f=s.dosya||{},tum=sira.flat().map(snBul).filter(Boolean);

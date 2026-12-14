@@ -725,4 +725,13 @@ body{overflow-wrap:break-word}.steps li{grid-template-columns:auto auto minmax(0
 .plan-satir.acik .plan-isaret .plan-kucuk{display:none}
 .plan-govde{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .plan-yanit{font-size:13px;color:var(--ink-2);background:var(--accent-soft);border-radius:8px;padding:6px 10px;margin:6px 0}
-@media (max-width:560px){.plan-tasi{display:none}.plan-bas{gap:6px}}
+@media (max-width:560px){.plan-tasi{display:none}.plan-bas{gap:6px}.plan-satir .sn-tut{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;margin-left:-8px}}
+.plan-durum{font-size:11px;font-weight:600;letter-spacing:.02em;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--ink-2);background:var(--bg-2)}
+.plan-durum.d-onay{background:var(--going-soft);color:var(--going-ink);border-color:transparent}
+.plan-durum.d-hazir,.plan-durum.d-onayli{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.plan-durum.d-yayinda{background:var(--accent-soft);color:var(--accent-ink);border-color:transparent}
+.plan-metin-alt{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.plan-sayac{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.plan-sayac.asim{color:var(--urgent);font-weight:600}
+.plan-onay-sar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.plan-onay.onayli{background:var(--ok-soft);color:var(--ok)}

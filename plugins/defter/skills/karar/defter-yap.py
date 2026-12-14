@@ -706,6 +706,11 @@ def senaryo_isle(veri, cikti_yolu):
     metin = _senaryo_md(s, maddeler, veri.get("kararlar"))
     yaz_ek("senaryo-%s.md" % sur, metin, "md")
     plan = s.get("tur") == "plan"   # plan kipi: paylasim/takvim listesi; film disa aktarimlari yok
+    if plan:   # slotu olmayan satir tarihsiz kalir: ajan slot eklesin
+        for b in s.get("bolumler") or []:
+            fark = len(b.get("sahneler") or []) - len(b.get("slotlar") or [])
+            if b.get("slotlar") is not None and fark > 0:
+                SEN_UYARI.append("%s: %d satirin slotu (tarihi) yok; bolumun slotlar listesine ekle" % (b.get("ad") or "bolum", fark))
     if not plan:
         yaz_ek("senaryo-%s.fountain" % sur, _senaryo_fountain(s, veri.get("kararlar")), "fountain")
         yaz_ek("senaryo-%s-yazdir.html" % sur, _senaryo_yazdir(s, metin), "yazdir")
@@ -821,7 +826,9 @@ def _sahne_uygula(veri, sid, alan, metin):
         return "%s yok (yeni sahne icin sahne-ekle)" % sid
     if alan == "ad":
         sh["ad"] = metin
-    elif alan in ("etiket", "ozet", "yanit"):   # plan kipi: satir etiketi, gorunen ozet, son nota yanit
+    elif alan == "durum" and metin not in ("taslak", "onay", "hazir", "yayinda", "-"):
+        return "%s durum: taslak, onay, hazir ya da yayinda (- siler)" % sid
+    elif alan in ("etiket", "ozet", "yanit", "durum"):   # plan kipi: satir etiketi, gorunen ozet, son nota yanit, durum
         if metin == "-":
             sh.pop(alan, None)
         else:
@@ -1413,12 +1420,16 @@ def _senaryo_oku(veri, veri_yolu, sahne_d, sira_d, kk_once, kuru=False):
             p.append("kare " + ek + "".join(" | " + n for n in notlar if n))
         if yeni_u:
             p.append("uretim: %d kayit kaynaga islendi" % len(yeni_u))
+        if d.get("onay") and sh.get("durum") not in ("hazir", "yayinda"):   # plan kipi: kullanici metni onayladi
+            p.append("onay: metin onaylandi -> sahne %s durum hazir" % sid)
+        elif d.get("onay") is False and sh.get("durum") in ("hazir",):
+            p.append("onay: geri alindi -> sahne %s durum onay" % sid)
         kk = kk_once.get(k) or {}
         isl = (veri.get("islendi") or {}).get(k)
         temiz = isl and d.get("temizlendi") == isl and not str(d.get("not") or "").strip()   # plan kipi: sayfa islenen notu sildi; kalan zaten islendi
         if not p or temiz or (isl and isl == belge_ozeti(d)) or (not isl and kk.get("y") and str(kk.get("at", "")) >= str(d.get("updatedAt", ""))):
             continue
-        if any(x.startswith(("not:", "kare ", "sure:", "kimler:")) for x in p):
+        if any(x.startswith(("not:", "kare ", "sure:", "kimler:", "onay:")) for x in p):
             bekleyen.append(k)
         print("  SAHNE   %s %s -> %s" % (sid, _kisa(sh.get("ad"), 40), " | ".join(p)))
     if isinstance(sira_d, dict) and isinstance(sira_d.get("bolumler"), list):

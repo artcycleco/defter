@@ -43,5 +43,17 @@ for(const w of [1100,390]){const c=await b.newContext({viewport:{width:w,height:
   await p.fill('[data-sahne-not="P2"]','bir de renk');await p.click('.sn-bolum h4');await p.waitForTimeout(1500);
   const doc3=await p.evaluate(()=>window.__veri.get('defter/SN-P2')||null);
   r.doc3={not:doc3&&doc3.not,temizlendi:doc3&&doc3.temizlendi||null,islenmedi:doc3&&doc3.islenmedi};
+  // durum, sayac, kopyala, onay
+  r.durumIlk=await p.$eval('.plan-satir[data-sahne="P1"] .plan-durum',e=>e.textContent).catch(()=>'');
+  if(!(await p.$eval('#plan-g-P1',e=>!e.hidden)))await p.click('[data-plan-ac="P1"]');await p.waitForTimeout(200);
+  r.sayac=await p.$eval('#plan-g-P1 .plan-metin .plan-sayac',e=>e.textContent).catch(()=>'');
+  r.etiketSay=await p.$$eval('#plan-g-P1 .plan-sayac',a=>a.map(e=>e.textContent).find(t=>/etiket/.test(t))||'');
+  await p.click('[data-plan-kopyala="P1"]');await p.waitForTimeout(300);r.kopya=await p.$eval('#status',e=>e.textContent);
+  await p.click('[data-plan-onay="P1"]');await p.waitForTimeout(1200);
+  r.onayDb=await p.evaluate(()=>(window.__veri.get('defter/SN-P1')||{}).onay||null);
+  r.onayHap=await p.$eval('.plan-satir[data-sahne="P1"] .plan-durum',e=>e.textContent).catch(()=>'');
+  r.onayBtn=await p.$eval('[data-plan-onay="P1"]',e=>e.textContent).catch(()=>'');
+  await p.click('[data-plan-onay="P1"]');await p.waitForTimeout(1200);
+  r.geriDb=await p.evaluate(()=>(window.__veri.get('defter/SN-P1')||{}).onay);
   r.gHata=h;await c.close()}
 await b.close();console.log(JSON.stringify(r))})();
