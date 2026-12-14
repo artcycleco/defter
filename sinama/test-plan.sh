@@ -59,6 +59,11 @@ ok '[[ "$o" == *"Hafta 1: 1 satirin slotu (tarihi) yok"* ]]' "slotu olmayan sati
 python3 - $J <<'P'
 import json,sys;p=sys.argv[1];v=json.load(open(p));b=v["senaryo"]["bolumler"][0];b["sahneler"]=[x for x in b["sahneler"] if x["id"]!="P5"];json.dump(v,open(p,"w"),ensure_ascii=False)
 P
+# paylasim: zamanlayiciya gidecek metin (etiketler eklenir, tekrar yok) ve slot tarihi
+o=$($G paylasim $J P1)
+ok 'python3 -c "import json,sys;d=json.loads(sys.argv[1]);assert d[\"metin\"]==\"Merhaba\n\n#atolye #el\" and d[\"tarih\"]==\"2026-12-22T19:00\",d" "$o"' "paylasim komutu metni etiketlerle ve ISO tarihle verir"
+ok 'grep -q "\"tarihler\":\[\"2026-12-22T19:00\",\"2026-12-23T19:00\"\]" docs/defterler/sosyal.html' "sayfaya slot tarihleri gider (kaynaga yazilmaz)"
+ok '! grep -q tarihler $J' "kaynakta tarihler alani yok"
 # plan olmayan senaryo eskisi gibi: fountain ve 'Senaryo 0.1' sekmesi
 python3 - $J <<'E'
 import json,sys;p=sys.argv[1];v=json.load(open(p));v["id"]="film";v["senaryo"].pop("tur");v["senaryo"].pop("sekme");json.dump(v,open(p.replace("sosyal","film"),"w"),ensure_ascii=False)
@@ -68,7 +73,13 @@ ok '[[ -f docs/defterler/ekler/film/senaryo-0.1.fountain ]] && grep -q "\"ad\":\
 if [[ -n "$PW" ]]; then
   $G $J docs/defterler/sosyal-tek.html --tek >/dev/null 2>&1
   CH=${CHROME:-$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | head -1)}
-  (cd $PW && node "$H0/test-plan-sayfa.cjs" $PW $CH $D/docs/defterler/sosyal-tek.html 2>&1 | tail -1) > r.json
+  python3 - $J <<'P'
+import json,sys;p=sys.argv[1];v=json.load(open(p));v["id"]="sosyal2";l=v["senaryo"]["bolumler"][0]["sahneler"]
+for x in l: x["durum"]="onay"; x.setdefault("alanlar",{})["Metin"]="Taslak metin"
+json.dump(v,open(p.replace("sosyal.json","sosyal2.json"),"w"),ensure_ascii=False)
+P
+  $G docs/defterler/veri/sosyal2.json docs/defterler/sosyal2-tek.html --tek >/dev/null 2>&1
+  (cd $PW && node "$H0/test-plan-sayfa.cjs" $PW $CH $D/docs/defterler/sosyal-tek.html $D/docs/defterler/sosyal2-tek.html 2>&1 | tail -1) > r.json
   R=$D/r.json; py(){ python3 -c "import json;r=json.load(open('$R'));$1" 2>/dev/null; }
   ok 'py "assert r[\"gsekme\"]==\"Paylaşım planı\""' "sayfada sekme adi"
   ok 'py "assert r[\"gilk\"]==\"P1@Salı 22 Aralık · 19:00 | P2@Çarşamba 23 Aralık · 19:00\" and r[\"getiket\"]"' "satirlar slot etiketi ve hapla cizilir"
@@ -81,9 +92,13 @@ if [[ -n "$PW" ]]; then
   ok 'py "assert r[\"dtasiGorunur\"] is False and r[\"gtasiGorunur\"] is True"' "dar ekranda yukari asagi oklari gizli"
   python3 -c "import json;json.dump(json.load(open('$R'))['docTam'],open('$D/doc.json','w'),ensure_ascii=False)" 2>/dev/null
   ok '[[ "$(BO $D/doc.json)" == "$(py "print(r[\"docTam\"][\"ozet\"])")" ]]' "sayfanin belge ozeti uretecinkiyle ayni (Turkce harfli not)"
-  ok 'py "assert r[\"durumIlk\"]==\"Onay bekliyor\" and r[\"sayac\"].startswith(\"7 / 2.200 (Instagram)\") and r[\"etiketSay\"]==\"2 etiket / 30\""' "durum hapi, metin sayaci ve etiket sayisi"
-  ok 'py "assert r[\"kopya\"].startswith(\"kopyalandı: Merhaba\")"' "Kopyala metni kopyalar"
+  ok 'py "assert r[\"durumIlk\"]==\"Onay bekliyor\" and r[\"sayac\"].startswith(\"20 / 2.200 (Instagram)\") and r[\"etiketSay\"]==\"2 etiket / 30\""' "durum hapi, metin sayaci ve etiket sayisi"
+  ok 'py "assert r[\"kopya\"].startswith(\"kopyalandı: Merhaba\") and \"#atolye #el\" in r[\"kopya\"]"' "Kopyala metni etiketleriyle kopyalar"
+  ok 'py "assert r[\"gzaman\"]==\"P1:Bugün+onay yok P2:Yarın\",r[\"gzaman\"]"' "bugun ve yarin vurgulu; yaklasan onaysiz paylasim uyarir"
+  ok 'py "assert r[\"sonraZaman\"].count(\"gecti\")==2,r[\"sonraZaman\"]"' "gecen paylasimlar soluk"
+  ok 'py "assert r[\"izgara\"]==r[\"izgaraBek\"] and r[\"izgaraListeYok\"] and r[\"hucreActi\"]"' "izgara: en yeni sol ustte, kareye dokununca listede acilir"
   ok 'py "assert r[\"onayDb\"] and r[\"onayHap\"]==\"Onayladın\" and r[\"onayBtn\"]==\"Onayı geri al\" and r[\"geriDb\"] is False"' "Onayla belgeye yazilir, hap degisir, geri alinir"
+  ok 'py "assert r[\"haftaBtn\"]==\"Hepsini onayla (2)\" and r[\"haftaOnay\"]==[True,True] and r[\"haftaHap\"]==\"Onayladın,Onayladın\" and not r[\"haftaBtnSonra\"]",r' "Hepsini onayla bolumdeki bekleyen metinleri onaylar"
   ok 'py "assert not r[\"gHata\"] and not r[\"dHata\"]"' "sayfa hatasi yok"
 fi
 echo "plan: $gec geçti, $kal kaldı"

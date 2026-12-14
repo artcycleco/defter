@@ -22,6 +22,7 @@ Ekle:    python3 defter-yap.py ekle VERI.json MADDE.json   (ya da - ile stdin; n
 Sil:     python3 defter-yap.py sil VERI.json D31 D32
 Liste:   python3 defter-yap.py liste VERI.json            (id, tur, oncelik, baslik; JSON'u okumadan)
 Goster:  python3 defter-yap.py goster VERI.json D31 [S4]  (tek maddeyi ya da senaryo sahnesini kisa basar)
+Paylasim: python3 defter-yap.py paylasim VERI.json P3   (plan kipi: zamanlayiciya gidecek metin, tarih, gorseller; JSON)
 Goc:     python3 defter-yap.py goc [PROJE] [--uygula]   (71: Merkez, eski kopya, eski kanca; eski sablonla yayinlanmis defterler)
 Isci:    python3 defter-yap.py isci tam-okuma|yukselt|tarama [VERI.json]   (kucuk model icin hazir istem)
 Yardim:  python3 defter-yap.py yardim [konu]               (AYRINTI.md'den tek bolum; konusuz: bolum listesi)
@@ -750,7 +751,76 @@ def senaryo_isle(veri, cikti_yolu):
 
 def _senaryo_sd(s):
     """Sayfaya giden senaryo yapisi (plan kipinde canli belgeyle de gider)."""
-    return {k: s[k] for k in ("ad", "surum", "tarih", "bilgi", "logline", "ana_fikir", "bolumler", "karakterler", "hedef_sure", "gunluk", "tur", "sekme") if s.get(k)}
+    sd = {k: s[k] for k in ("ad", "surum", "tarih", "bilgi", "logline", "ana_fikir", "bolumler", "karakterler", "hedef_sure", "gunluk", "tur", "sekme") if s.get(k)}
+    if s.get("tur") == "plan" and sd.get("bolumler"):   # sayfa tarihi tanisin: slot etiketinden ISO tarih (kaynaga yazilmaz)
+        sd["bolumler"] = [dict(b, tarihler=b.get("tarihler") or [slot_tarihi(x, s.get("tarih")) for x in b.get("slotlar") or []]) for b in sd["bolumler"]]
+    return sd
+
+
+PLAN_DURUM = ("taslak", "onay", "hazir", "planlandi", "yayinda")
+AYLAR = ("ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık")
+
+
+def slot_tarihi(etiket, ref=None):
+    """'Salı 22 Aralık · 19:00' -> '2026-12-22T19:00' (yerel saat). Yil yazmiyorsa ref tarihine en yakin yil
+    (ay alti aydan fazla gerideyse sonraki yil). '2026-12-22 19:00' de olur. Tanimazsa None."""
+    t = str(etiket or "").strip()
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?", t)
+    if m:
+        y, a, g, sa, dk = int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4), m.group(5)
+    else:
+        kucuk = t.replace("I", "ı").replace("İ", "i").lower()
+        m = re.search(r"(\d{1,2})\s+(%s)(?:\s+(\d{4}))?" % "|".join(AYLAR), kucuk)
+        if not m:
+            return None
+        g, a = int(m.group(1)), AYLAR.index(m.group(2)) + 1
+        try:
+            r0 = datetime.date.fromisoformat(str(ref)[:10]) if ref else datetime.date.today()
+        except ValueError:
+            r0 = datetime.date.today()
+        y = int(m.group(3)) if m.group(3) else (r0.year + 1 if a < r0.month - 6 else (r0.year - 1 if a > r0.month + 6 else r0.year))
+        s2 = re.search(r"(\d{1,2}):(\d{2})", kucuk[m.end():])
+        sa, dk = (s2.group(1), s2.group(2)) if s2 else (None, None)
+    try:
+        datetime.date(y, a, g)
+    except ValueError:
+        return None
+    return "%04d-%02d-%02dT%02d:%02d" % (y, a, g, int(sa), int(dk)) if sa else "%04d-%02d-%02d" % (y, a, g)
+
+
+def paylasim_metni(sh):
+    """Paylasima hazir metin: Metin alani, bos satir, metinde olmayan etiketler (sayfadaki Kopyala ile ayni kural)."""
+    al = sh.get("alanlar") or {}
+    m = str(next((v for k, v in al.items() if k.lower() == "metin"), "")).strip()
+    ham = str(next((v for k, v in al.items() if k.lower() == "etiketler"), ""))
+    var = {x.lower() for x in re.findall(r"#\w+", m)}
+    gor, et = set(), []
+    for x in re.split(r"[\s,;]+", ham):
+        t = re.sub(r"\W", "", x.lstrip("#"))
+        if t and t.lower() not in gor:
+            gor.add(t.lower())
+            if "#" + t.lower() not in var:
+                et.append("#" + t)
+    return m + ((("\n\n" if m else "") + " ".join(et)) if et else "")
+
+
+def paylasim(veri_yolu, sid):
+    """Zamanlayiciya (Postiz gibi) gidecek tek paylasim: metin, slot, tarih, durum, gorseller. JSON basar."""
+    s = oku(veri_yolu).get("senaryo") or {}
+    for b in s.get("bolumler") or []:
+        sh_l = b.get("sahneler") or []
+        ids = [str(x.get("id")) for x in sh_l]
+        if sid not in ids:
+            continue
+        i = ids.index(sid)
+        sh, sl = sh_l[i], b.get("slotlar") or []
+        slot = sl[i] if i < len(sl) else None
+        print(json.dumps({"id": sid, "ad": sh.get("ad"), "etiket": sh.get("etiket"), "durum": sh.get("durum"), "slot": slot,
+                          "tarih": slot_tarihi(slot, s.get("tarih")) if slot else None, "metin": paylasim_metni(sh),
+                          "gorseller": [k.get("url") for k in sh.get("kareler") or [] if isinstance(k, dict) and k.get("url")]},
+                         ensure_ascii=False, indent=1))
+        return
+    sys.exit("paylasim: %s yok" % sid)
 
 
 def _senaryo_fountain(s, kararlar=None):
@@ -826,9 +896,9 @@ def _sahne_uygula(veri, sid, alan, metin):
         return "%s yok (yeni sahne icin sahne-ekle)" % sid
     if alan == "ad":
         sh["ad"] = metin
-    elif alan == "durum" and metin not in ("taslak", "onay", "hazir", "yayinda", "-"):
-        return "%s durum: taslak, onay, hazir ya da yayinda (- siler)" % sid
-    elif alan in ("etiket", "ozet", "yanit", "durum"):   # plan kipi: satir etiketi, gorunen ozet, son nota yanit, durum
+    elif alan == "durum" and metin not in PLAN_DURUM + ("-",):
+        return "%s durum: %s (- siler)" % (sid, ", ".join(PLAN_DURUM))
+    elif alan in ("etiket", "ozet", "yanit", "durum", "zamanlama"):   # zamanlama: zamanlayicidaki onizleme baglantisi   # plan kipi: satir etiketi, gorunen ozet, son nota yanit, durum
         if metin == "-":
             sh.pop(alan, None)
         else:
@@ -2272,6 +2342,8 @@ if __name__ == "__main__":
         p = [x for i, x in enumerate(a[2:], 2) if not x.startswith("--") and a[i - 1] not in ("--durum", "--mesaj", "--mesaj-dosya")]
         ms = sec("--mesaj") or (io.open(sec("--mesaj-dosya"), encoding="utf-8").read() if sec("--mesaj-dosya") else None)
         tur(a[1], stdin_ya_da(p[0] if p else "-"), sec("--durum"), ms)
+    elif a[:1] == ["paylasim"] and len(a) == 3:
+        paylasim(a[1], a[2])
     elif a[:1] == ["goc"]:
         p = [x for x in a[1:] if not x.startswith("--")]
         goc(p[0] if p else ".", uygula="--uygula" in a)

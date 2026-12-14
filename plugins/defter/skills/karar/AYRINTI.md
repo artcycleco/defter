@@ -17,6 +17,7 @@ Akademik kaynak araştırmasının protokolü `${CLAUDE_SKILL_DIR}/ARASTIRMA-PRO
 ## Plan kipi
 `senaryo.tur` `"plan"` ise Senaryo sekmesi sıralanabilir bir liste olur (sosyal medya, yayın takvimi, sıralı iş). Ayrıntı ve akış `sosyal` becerisinde.
 - Sekme adı `senaryo.sekme`; `bolumler[].slotlar` sıraya bağlı tarih etiketi (satır taşınınca etiket yerinde kalır). Satırda `etiket`, `ozet`, `yanit`, `durum` (taslak, onay, hazir, yayinda); `sahne` komutu dördünü de yazar (`-` siler). Kullanıcının "Metni onayla"sı `oku`da `onay:` satırıyla gelir. Metin alanında sayaç ve Kopyala.
+- Üreteç slot etiketinden yerel ISO tarih çıkarır (`bolumler[].tarihler`, yalnız sayfaya); `paylasim VERI P3` zamanlayıcı için metni (etiketlerle), tarihi ve görselleri JSON verir. Sayfada Liste ve Izgara görünümü, "Hepsini onayla".
 - Film dışa aktarımları (Fountain, yazdırma), okuma modu, süre çizelgesi, karakterler ve üretim günlüğü bu kipte yok.
 - `tur` canlı belgeye planı da yazar: sıra, özet ve yanıt yayınsız gider. Kapatılan notu sayfa kendisi temizler ve `temizlendi` diye işaretler; kalan görsel yeniden "işlenmedi" görünmez.
 

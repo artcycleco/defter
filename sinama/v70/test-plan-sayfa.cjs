@@ -5,13 +5,14 @@ const r={};
 (async()=>{const b=await chromium.launch({executablePath:C});
 for(const w of [1100,390]){const c=await b.newContext({viewport:{width:w,height:900},hasTouch:w<600});
   for(const f of ['sahte-taban.js','sahte70.js'])await c.addInitScript({path:path.join(__dirname,f)});
-  const p=await c.newPage();const h=[];p.on('pageerror',e=>h.push(e.message));
+  const p=await c.newPage();await p.clock.setFixedTime(new Date('2026-12-22T10:00:00'));const h=[];p.on('pageerror',e=>h.push(e.message));
   await p.goto('file://'+H);await p.waitForTimeout(1200);
   const k=w>600?'g':'d';
+  const zaman=()=>p.$$eval('.plan-satir',a=>a.map(e=>e.dataset.sahne+':'+[...e.querySelectorAll('.plan-zaman')].map(z=>z.textContent).join('+')+(e.classList.contains('plan-gecti')?':gecti':'')).join(' '));
   const sekme=await p.$('[data-sekme="s-senaryo"]');r[k+'sekme']=sekme?(await sekme.textContent()).trim():'';
   if(sekme)await sekme.click();await p.waitForTimeout(400);
-  const satirlar=()=>p.$$eval('.plan-satir',a=>a.map(e=>e.dataset.sahne+'@'+((e.querySelector('.plan-slot')||{}).textContent||'')).join(' | '));
-  r[k+'ilk']=await satirlar();
+  const satirlar=()=>p.$$eval('.plan-satir',a=>a.map(e=>e.dataset.sahne+'@'+(((e.querySelector('.plan-slot')||{}).firstChild||{}).textContent||'')).join(' | '));
+  r[k+'ilk']=await satirlar();r[k+'zaman']=await zaman();
   r[k+'etiket']=await p.$eval('.plan-satir[data-sahne="P1"] .plan-etiket',e=>e.textContent).catch(()=>'');
   r[k+'tasiGorunur']=await p.$eval('.plan-tasi',e=>getComputedStyle(e).display!=='none');
   if(w<600){r.dHata=h;await c.close();continue}
@@ -55,5 +56,23 @@ for(const w of [1100,390]){const c=await b.newContext({viewport:{width:w,height:
   r.onayBtn=await p.$eval('[data-plan-onay="P1"]',e=>e.textContent).catch(()=>'');
   await p.click('[data-plan-onay="P1"]');await p.waitForTimeout(1200);
   r.geriDb=await p.evaluate(()=>(window.__veri.get('defter/SN-P1')||{}).onay);
+  // ızgara: akıştaki paylaşımlar, en yeni sol üstte; kareye dokununca listede açılır
+  const liste=await p.$$eval('.plan-satir',a=>a.map(e=>e.dataset.sahne));
+  await p.click('[data-plan-gorunum="izgara"]');await p.waitForTimeout(300);
+  r.izgara=await p.$$eval('.plan-hucre',a=>a.map(e=>e.dataset.planGit).join(','));r.izgaraBek=liste.slice().reverse().join(',');
+  r.izgaraListeYok=!(await p.$('.plan-satir'));
+  await p.click('.plan-hucre');await p.waitForTimeout(400);
+  r.hucreActi=await p.$eval('#plan-g-'+liste[liste.length-1],e=>!e.hidden).catch(()=>false);
+  // zaman ilerler: geçen paylaşımlar soluk
+  await p.clock.setFixedTime(new Date('2026-12-24T10:00:00'));await p.click('[data-plan-gorunum="liste"]');await p.waitForTimeout(300);
+  r.sonraZaman=await zaman();
   r.gHata=h;await c.close()}
+if(process.argv[5]){const c=await b.newContext({viewport:{width:1100,height:900}});
+  for(const f of ['sahte-taban.js','sahte70.js'])await c.addInitScript({path:path.join(__dirname,f)});
+  const p=await c.newPage();await p.goto('file://'+process.argv[5]);await p.waitForTimeout(1200);await p.click('[data-sekme="s-senaryo"]');await p.waitForTimeout(300);
+  r.haftaBtn=await p.$eval('[data-plan-hafta-onay]',e=>e.textContent).catch(()=>'');
+  if(r.haftaBtn)await p.click('[data-plan-hafta-onay]');await p.waitForTimeout(1500);
+  r.haftaOnay=await p.evaluate(()=>['P1','P2'].map(x=>!!(window.__veri.get('defter/SN-'+x)||{}).onay));
+  r.haftaHap=await p.$$eval('.plan-durum',a=>a.map(e=>e.textContent).join(','));
+  r.haftaBtnSonra=!!(await p.$('[data-plan-hafta-onay]'));await c.close()}
 await b.close();console.log(JSON.stringify(r))})();
