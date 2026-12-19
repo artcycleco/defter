@@ -387,3 +387,4 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | Kendini güncelleme kalktı | `guncelle.py` ve "repoyu indir" talimatları yok; güncelleme kullanıcının eklenti yüklemesiyle | Yok |
 | Göç (71.1) | `goc` eski kopya, `guncelle.py` kancası, ayardaki `merkez` izini bulur, `--uygula` temizler; eski şablonla yayınlanmış defterleri `YUKSELT` diye listeler, tam yayın kaynağa `sablon` yazar | Eksi |
 | Plan kipi ve sosyal (71.2) | `senaryo.tur: "plan"` sıralanabilir paylaşım listesi; slot tarihleri, okla açılan not ve görsel, işlenen not kendiliğinden temizlenir; `defter:sosyal` becerisi | Yayınsız güncellemede plan canlı belgeye girer |
+| Telefonda haber düğmesi (71.2.1) | Altta ortada; aşağı kaydırırken çekilir, durunca döner; sayfa sonu altında kalmaz | Yok |

@@ -6,6 +6,10 @@ const [T,C,H]=process.argv.slice(2);const {chromium}=require(T+'/node_modules/pl
   for(const f of ['sahte-taban.js','sahte70.js'])await c.addInitScript({path:path.join(__dirname,f)});
   const p=await c.newPage();const h=[];p.on('pageerror',e=>h.push(e.message));await p.goto('file://'+H);await p.waitForTimeout(1200);
   r.kart=await p.$eval('#open .card',e=>getComputedStyle(e).touchAction);
+  await p.evaluate(()=>{const b=document.getElementById('haberBtn');if(b)b.hidden=false});
+  r.haberOrta=await p.$eval('#haberBtn',e=>{const q=e.getBoundingClientRect();return q.left+q.width/2});r.altBosluk=await p.evaluate(()=>parseFloat(getComputedStyle(document.body).paddingBottom));
+  await p.evaluate(()=>window.scrollBy(0,400));await p.waitForTimeout(150);r.kaydirGizli=await p.$eval('#haberBtn',e=>e.classList.contains('gizle'));
+  await p.waitForTimeout(1500);r.durGizli=await p.$eval('#haberBtn',e=>e.classList.contains('gizle'));await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(200);
   await p.click('[data-ek-ac]');await p.waitForTimeout(800);
   r.acik=await p.$eval('#tuval',e=>!e.hidden);r.tuval=await p.$eval('#tuval',e=>getComputedStyle(e).touchAction);
   const z0=await p.$eval('#zoomDeger',e=>e.textContent.trim());

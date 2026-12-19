@@ -559,6 +559,10 @@
     $('quick').innerHTML=bugunHtml(open);
     geriSeritCiz();
   }
+  // telefonda haber düğmesi aşağı kaydırırken çekilir; yukarı kaydırınca ya da durunca geri gelir
+  (()=>{let son=window.scrollY,bekle=0;const dar=()=>window.matchMedia('(max-width:640px)').matches;
+    window.addEventListener('scroll',()=>{const b=$('haberBtn');if(!b||!dar())return;const y=window.scrollY,asagi=y>son+4,yukari=y<son-4;son=y;
+      if(asagi)b.classList.add('gizle');else if(yukari)b.classList.remove('gizle');clearTimeout(bekle);bekle=setTimeout(()=>b.classList.remove('gizle'),1200)},{passive:true})})();
   function hepsiBitti(){const acik=D.items.filter(it=>!it.resolved&&kosulTutar(it)&&!(state[it.id]||{}).done).length;if(!acik&&!sessizMi()&&!$('haberBtn').hidden&&!$('haberBtn').disabled){const k=$('haberBtn').dataset.kip==='kopyala';if(!k)$('haberBtn').classList.add('nabiz');setStatus(k?'hepsi tamam; "Cevapları kopyala"ya bas, sohbete yapıştır':'hepsi tamam; "Ajana haber ver"e basabilirsin','ok')}}
   function complete(id){setTimeout(hepsiBitti,300);kaydet_geri('tamamlama',[id]);sonIslem={id,ne:'Bitti sekmesine geçti',t:Date.now()};
     if(ayar.tamamlaGit==='siradaki'){const sira=[...document.querySelectorAll('#open .card')].map(c=>c.dataset.id);const i=sira.indexOf(id);hedefId=sira[i+1]||sira[i-1]||null}clearTimeout(timers.get(id));timers.delete(id);state[id]=Object.assign({},state[id],{done:true,doneAt:new Date().toISOString(),later:false});persist(id);formTamamla(id,state[id].doneAt);ilkeDon=ayar.tamamlaGit!=='yerinde';render()}
