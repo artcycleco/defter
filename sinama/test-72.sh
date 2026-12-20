@@ -84,6 +84,9 @@ ok 'py "assert r[\"hepsi\"]==\"2\""' "iki gorselli kartta hepsini indir"
 ok 'py "assert r[\"ikon\"] and not r[\"kaydetBtn\"] and r[\"kapatYazi\"]==0"' "gorsel ekrani: ikon serit, Şimdi kaydet ve yazili Kapat yok"
 ok 'py "assert r[\"silgi\"]==[1,0,1]"' "silgi dokunulan cizgiyi siler; geri al silmeyi geri getirir"
 ok 'py "assert r[\"uzanti\"]==\"Kapak.png\""' "uzantisiz gorsel turunden uzanti alir"
+ok 'py "assert r[\"paletAcik\"] and r[\"palet\"]==[\"#2F7BFF\",True]",r' "+ ile kalem paleti acilir; secilen renk hizli seride gecer, panel kapanir"
+ok 'py "assert r[\"raporHayir\"]==0"' "raporda Hayır dugmesi yok"
+ok 'py "assert r[\"ipad\"][0]==\"fixed\" and r[\"ipad\"][1]<=760",r[\"ipad\"]' "iPad dikeyde mobil duzen, icerik okunur genislikte"
 ok 'py "assert not r[\"hata\"],r[\"hata\"]"' "sayfa hatasi yok"
 # gruplamasiz defter: kume en ondeki uyesinin yerinde; sona atilan kumeden cikar; riskli karar seride girmez
 U=docs/defterler/veri/u.json

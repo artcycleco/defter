@@ -408,4 +408,6 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | Kaynak geri kurma | `ice-al SAYFA V CANLI`: canlı belgeyle son değişiklikler, işlendi kaydı ve taban gelir | Eksi |
 | Grup kodu koruması | Aynı kod başka adla yazılırsa `tur` durur; ad değiştirmek `@ kod =Yeni ad` | Yok |
 | Ek dosya deposu | Yeni görsel ve video `asset: true` ile yüklenir, `ekler`e adres ve `tur` yazılır; tam yayın gerekmez | Eksi |
-
+| Kalem paleti (72.1) | Şeritte son kullanılan üç renk; "+" süzülen panel açar: 12 renk, üç kalınlık, fosforlu kalem (yarı saydam, kalın); seçim tarayıcıda hatırlanır | Yok |
+| iPad ve altı mobil düzen (72.1) | 1024 px'e kadar, dokunmatik ekranda 1366 px'e kadar telefon düzeni; telefondan geniş ekranda içerik 760 px, alt paneller ortada | Yok |
+| Raporda Hayır yok (72.1) | Rapor ve bilgi kartında yalnız Okudum, Soru sor, Açıklama iste | Yok |

@@ -9,7 +9,7 @@ r.ozet=await p.$$eval('#open > .grup-ozet li',a=>a.map(e=>e.textContent.trim()).
 r.kume=await p.$$eval('.card[data-id="K1"], .card[data-id="K2"]',a=>a.map(e=>e.classList.contains('kume')));
 r.onceOku=await p.$$eval('.card[data-id="K1"] .once-oku, .card[data-id="K2"] .once-oku',a=>a.length);
 r.recSerit=await p.$$eval('.card[data-id="K1"] .rec.acik',a=>a.length);
-r.hayir=await p.$$eval('.card[data-id="K1"] [data-hz="hayir"]',a=>a.length);
+r.hayir=await p.$$eval('.card[data-id="K1"] [data-hz="hayir"]',a=>a.length);r.raporHayir=await p.$$eval('.card[data-id="R1"] [data-hz="hayir"]',a=>a.length);
 r.hizliNot=await p.$$eval('.card[data-id="K1"] details.hazir-d summary',a=>a.length);
 r.pill=await p.$$eval('#open .card .pill.p1, #open .card .pill.p2, #open .card .pill.p3',a=>a.map(e=>e.textContent));
 r.hepsi=await p.$eval('.card[data-id="K2"] [data-hepsi-indir] span',e=>e.textContent).catch(()=>'');
@@ -31,8 +31,12 @@ const q=await p.$eval('#tuvalKanvas',c=>{const r=c.getBoundingClientRect();retur
 await p.mouse.move(q.x-30,q.y);await p.mouse.down();await p.mouse.move(q.x,q.y,{steps:4});await p.mouse.move(q.x+30,q.y,{steps:4});await p.mouse.up();await p.waitForTimeout(100);
 const say=()=>p.evaluate(()=>{const c=document.getElementById('tuvalKanvas'),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<90&&d[i+2]<80)n++;return n>0?1:0});
 const n1=await say();await p.click('#silgiBtn');await p.mouse.click(q.x,q.y);await p.waitForTimeout(150);const n2=await say();await p.click('[data-ciz="geri"]');await p.waitForTimeout(150);const n3=await say();const sil=[n1,n2,n3];
-r.silgi=sil;await p.keyboard.press('Escape');await p.waitForTimeout(300);
+r.silgi=sil;
+await p.click('#paletBtn');await p.waitForTimeout(150);r.paletAcik=await p.evaluate(()=>!document.getElementById('renkPaneli').hidden);
+await p.click('#rpRenkler [data-renk="#2F7BFF"]');await p.waitForTimeout(150);r.palet=[await p.$eval('#renkHizli .renk',e=>e.dataset.renk),await p.evaluate(()=>document.getElementById('renkPaneli').hidden)];await p.keyboard.press('Escape');await p.waitForTimeout(300);
 // öneri şeridi
 await p.click('[data-oneri-serit]');await p.waitForTimeout(200);r.serit=await p.$$eval('.oneri-serit li',a=>a.length);
 await p.click('[data-oneri-onay]');await p.waitForTimeout(300);r.seritBitti=await p.$$eval('#done .card',a=>a.filter(e=>['K1','K2','K3','K4'].includes(e.dataset.id)).length);
+{const c2=await b.newContext({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});await c2.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{const m=document.createElement('meta');m.name='viewport';m.content='width=device-width, initial-scale=1';document.head.appendChild(m)}));
+  const p2=await c2.newPage();await p2.goto('file://'+H);await p2.waitForTimeout(800);r.ipad=await p2.evaluate(()=>[getComputedStyle(document.getElementById('haberBtn')).position,Math.round(document.getElementById('open').getBoundingClientRect().width)]);await c2.close()}
 r.hata=h;console.log(JSON.stringify(r));await b.close()})();

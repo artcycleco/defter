@@ -191,10 +191,8 @@
     <span class="medya-bilgi"><span class="medya-sayac" id="medyaSayac"></span><span class="medya-ad" id="medyaAd"></span><input id="medyaAdGir" aria-label="Bu dosyanın adı" title="Adını değiştir" hidden></span>
     <span class="zoom-arac"><button type="button" data-ciz="zoom-" title="Uzaklaş (Ctrl -)" aria-label="Uzaklaş">−</button><button type="button" data-ciz="zoom0" id="zoomDeger" title="Sığdır (Ctrl 0)">100%</button><button type="button" data-ciz="zoom+" title="Yakınlaş (Ctrl +)" aria-label="Yakınlaş">+</button><button type="button" data-ciz="el" id="elBtn" hidden>✋ Kaydır</button></span>
     <span class="ciz-arac">
-    <button class="renk" data-renk="#E23E2C" aria-pressed="true" style="background:#E23E2C" aria-label="Kırmızı"></button>
-    <button class="renk" data-renk="#F2C230" aria-pressed="false" style="background:#F2C230" aria-label="Sarı"></button>
-    <button class="renk" data-renk="#39B36A" aria-pressed="false" style="background:#39B36A" aria-label="Yeşil"></button>
-    <button type="button" class="ikon" data-ciz="kalinlik" id="kalinBtn" data-kalin="1" title="Kalınlık: orta" aria-label="Kalınlık: orta"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="kalin-cizgi" d="M5 12h14"/></svg></button>
+    <span class="renk-hizli" id="renkHizli"></span>
+    <button type="button" class="ikon" data-ciz="palet" id="paletBtn" aria-expanded="false" aria-controls="renkPaneli" title="Renkler, kalınlık, fosforlu kalem" aria-label="Renkler ve kalınlık"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button type="button" class="ikon" data-ciz="silgi" id="silgiBtn" aria-pressed="false" title="Silgi: dokunduğun çizgiyi siler" aria-label="Silgi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l8-8 6 6-5 5H8z"/><path d="M13 19h7"/></svg></button>
     <button type="button" class="ikon" data-ciz="geri" title="Son çizgiyi geri al (Ctrl+Z)" aria-label="Geri al"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 5 5v1"/></svg></button>
     <button type="button" class="ikon" data-ciz="temizle" title="Hepsini temizle (Ctrl+Z geri alır)" aria-label="Temizle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
@@ -205,6 +203,7 @@
     <a class="ikon" id="medyaAyri" target="_blank" rel="noopener" hidden title="Ayrı sekmede aç" aria-label="Ayrı sekmede aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/></svg></a>
     <span class="sag-uc"><span class="ipucu" id="tuvalIpucu"></span><button type="button" class="tuval-kapat-x" data-ciz="kapat" title="Kapat (Esc)" aria-label="Kapat">✕</button></span>
   </div>
+  <div class="renk-paneli" id="renkPaneli" role="dialog" aria-label="Kalem" hidden><div class="rp-renkler" id="rpRenkler"></div><div class="rp-alt"><span class="rp-ad">Kalınlık</span><span class="rp-kalin" id="rpKalin"></span><button type="button" class="rp-fosfor" data-fosfor aria-pressed="false" title="Yarı saydam, kalın; altını çizmek için">Fosforlu</button></div></div>
   <div class="sahne"><button class="medya-ok sol" data-ciz="onceki" title="Önceki (←)" aria-label="Önceki" hidden>‹</button><button class="medya-ok sag" data-ciz="sonraki" title="Sonraki (→)" aria-label="Sonraki" hidden>›</button><div class="alan"><div class="medya" id="medyaKutu"></div><div class="tuval-sar"><canvas id="tuvalKanvas"></canvas></div></div></div>
   <div class="tuval-alt">
     <label class="tuval-soru" for="tuvalNot" id="tuvalSoru"></label>
