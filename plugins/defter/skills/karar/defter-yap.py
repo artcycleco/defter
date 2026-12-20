@@ -99,6 +99,9 @@ def yayin_girdisi(dosya):
     return yol
 
 
+VARLIK = re.compile(r"^/_blob/[0-9a-f]{16,64}$")   # Artifact asset adresi (dosya deposu)
+
+
 def medya_denetle(veri, cikti_yolu):
     """gorseller ve ekler: dosya var mi, yol guvenli mi, boyut sinirda mi. Yayin haritasini dondurur."""
     hata, uyari, harita = [], [], {}
@@ -130,6 +133,10 @@ def medya_denetle(veri, cikti_yolu):
                     continue
                 if alan == "ekler" and url.startswith("https://"):
                     continue   # baglanti eki: dosya yok, yayina gitmez (buyuk uretimler ayri artifact olarak)
+                if alan in ("ekler", "karsilastir") and VARLIK.match(url):   # 72: dosya deposundaki varlik (Artifact asset); yayina gitmez
+                    if not g.get("tur"):
+                        uyari.append("%s: %s varlik adresinde tur yok; resim sayilir (video ise \"tur\": \"video\")" % (iid, url))
+                    continue
                 if re.match(r"^[a-z]+:", url, re.I) or url.startswith("/") or ".." in url.split("/"):
                     hata.append("%s: %s yolu goreli olmali (ornek/x.jpg, ekler/rapor.pdf): %s" % (iid, alan, url))
                     continue
@@ -1966,7 +1973,7 @@ def _madde_dosyalari(it):
     for alan in ("gorseller", "ekler", "karsilastir"):
         for g in it.get(alan) or []:
             u = str((g or {}).get("url", "")) if isinstance(g, dict) else ""
-            if not u or re.match(r"^[a-z]+:", u, re.I):
+            if not u or re.match(r"^[a-z]+:", u, re.I) or VARLIK.match(u):
                 continue
             if g.get("tur") == "paket":
                 d |= {u.rstrip("/") + "/" + f for f in g.get("dosyalar") or []}

@@ -49,7 +49,7 @@ Sayfa ince: maddeler sayfanın içinde; stil ve kod `defter-<özet>.css` ve `def
 - `ekler`: `[{"url": "ekler/<ad>/rapor.pdf", "ad": "Rapor"}]`; tür uzantıdan (pdf, html, md, txt, mp4, webm, görsel). `https://` adresi bağlantı ekidir. Dosyalar `docs/defterler/ekler/<ad>/`, `url` göreli. 15 MB'tan büyük dosya ayrı artifact olur, bağlantısı `ekler`e. Birden çok dosya tek zip: `{"url": "ekler/<ad>/paket", "tur": "paket", "dosyalar": [...], "zipAdi": "x.zip"}`.
 - Okuma sayfaları: `"sayfalar": [{"id": "strateji", "ad": "Strateji", "body": "md"}]` sekme olur. Yalnız gerekeni aç: `"durum": "kapali"`, `"kosul": "ne zaman açılır"`, gerekirse `"m": "yüksek"`; kapalı sayfa "Diğer" altında listelenir, onu güncelleme. Koşul gelince `durum`u sil; `m` yüksekse önce tek ✎ maddeyle sor; başta onaylanan sayfa sormadan açılır.
 - Kaynakça: `"kaynakca": [{baslik, yazar, yil, dergi, doi, url, grup, neden}]`.
-- Yeni görsel ya da video için tam yayın gerekmez: Artifact publish `url` defter, `asset: true`, `file_path` dosya. Dönen adresi `ekler`e `{"url": "<adres>", "ad": "...", "tur": "resim"}` (video `"video"`) olarak yaz, `tur` ile gönder. `tur` alanı şart: yoksa https adresi bağlantı sayılır.
+- Yeni görsel ya da video için tam yayın gerekmez: Artifact publish `url` defter, `asset: true`, `file_path` dosya. Dönen adresi (`/_blob/<id>`) aynen `ekler`e `{"url": "/_blob/<id>", "ad": "...", "tur": "resim"}` (video `"video"`) olarak yaz, `tur` ile gönder; canlı belgeyle gider.
 - Bir maddede iki ve üstü görsel varsa sayfa "hepsini indir" (zip) gösterir; telefonda tek görsel paylaşım menüsüyle kaydedilir.
 
 ## Kalıplar

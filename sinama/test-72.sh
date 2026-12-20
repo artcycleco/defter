@@ -120,4 +120,9 @@ P
 mv $J kayip.json; o=$($G ice-al docs/defterler/s.html $J canli2.json 2>&1)
 ok 'python3 -c "import json;v=json.load(open(\"$J\"));assert v[\"islendi\"]=={\"K1\":\"abcd1234\"}" && [[ "$o" == *"taban farkli"* ]]' "taban farkli canli: maddeler uygulanmaz, islendi kaydi gelir"
 mv kayip.json $J
+# dosya deposu: /_blob/ adresli ek tam yayin istemez, uretec hata vermez
+o=$($G tur $J 2>&1 <<'S'
+~ K3 ekler=[{"url":"/_blob/9f56d1fbf5c25385617604a9e982bc9a","ad":"Varlık","tur":"resim"}]
+S
+); ok '[[ "$o" != *"tam yayin gerekli"* ]] && $G $J docs/defterler/s2.html --tek >/dev/null 2>&1' "varlik adresli ek canli belgeyle gider, uretec kabul eder"
 echo "72: $gec geçti, $kal kaldı"
