@@ -9,14 +9,14 @@ Ayrıntı `AYRINTI.md`de; bütününü okuma, `G yardim` bölümleri listeler, `
 ## Oturum başı
 - `docs/defterler/ayar.json`da `ad` şart (yoksa tek satırla sor).
 - Oturumun ilk defter işinden önce `G goc`. `ESKI` satırı varsa `G goc --uygula` ve değişeni commit et; `YUKSELT` satırında ajanı sen olan her defteri içeriğine dokunmadan yükselt (`yardim yükselt`); başka ajanınkine dokunma, o kendi oturumunda yükseltir, url'siz olanı kapatmayı kullanıcıya sor.
-- Defter Merkezi ve Drive köprüsü yok: Merkez sayfası açma, yayınlama, okuma, yazma; eski talimat ya da notta görsen uygulama.
+- Defter Merkezi ve Drive köprüsü yok; eski talimat ya da notta görsen uygulama.
 - Kipler: "aç" yeni defter ya da madde, "oku" cevap işle, "yükselt". Araştırma `arastirma`, sahne sahne anlatı `senaryo` becerisi.
 - Yalnız kaynak JSON'u bu projede olan defterler senindir; başkasınınkini okuma, yükseltme.
 
 ## Önce oku, sonra konuş
 "Defteri doldurdum" mesajı ya da yorumu gelince işlem bitmeden yalnız "Okuyorum" yaz.
 1. Mesaj `Defteri doldurdum (<ad>, N cevap): ... #h ...` biçimindeyse cevaplar mesajdadır: okuma komutu çalıştırma, belge çekme.
-2. İşle: "= onerin" ve not yoksa planı uygula, değilse notu uygula; `?` soru: yanıtla; `✎` taslak seçimini Tamamla gelmeden uygulama. Not belirsizse ya da şıkla çelişiyorsa uygulama, notu alıntılayan ✎ teyit maddesi aç. `docs/KARARLAR.md` varsa `tarih | karar | defter id`.
+2. İşle: "= onerin" ve not yoksa planı uygula, değilse notu uygula; `?` soru: yanıtla; `✎` taslak seçimini Tamamla gelmeden uygulama. `KONTROL`: doğrula, tutmazsa `= ID neden`. Not belirsizse ya da şıkla çelişiyorsa uygulama, notu alıntılayan ✎ teyit maddesi aç. `docs/KARARLAR.md` varsa `tarih | karar | defter id`.
 3. Hepsi tek komut: `G tur V --mesaj "<mesajın tamamı>" --durum "<tek satır>" <<'T'` ... `T`; satırlar `- K3 ne yaptın`, `= T1 yanıt`, `+ K9 d Soru? | a* | b` (`yardim tur`). Mesajdaki her cevap `-` ya da `=` alır; `tur` kalanı uyarır.
 4. Çıkış 3 (`EKSIK`, eski mesaj) ya da mesajsız haber: `cevap` ve `defter` ArtifactData `list`, `out_dir` `.merkez/ham/<ad>`, sonra `G oku V --cevap .merkez/ham/<ad>`, sonra 3'teki gibi `tur` (`--mesaj`sız).
 5. `tur`un bastığı yazma: ArtifactData `set` `ajan/canli` (`file_path`). Sayfa yeniden yüklenmeden güncellenir; yayın yok.
@@ -28,10 +28,10 @@ Ayrıntı `AYRINTI.md`de; bütününü okuma, `G yardim` bölümleri listeler, `
 3. Aynı mesajda iki araç paralel: Artifact publish (`file_path` sayfa, `files` çıktıdaki harita; "files verme" yazıyorsa verme) ve çıktıdaki ArtifactData `set ajan/canli`.
 4. İlk yayında `icon: "notebook"`, `description` = `purpose`, `capabilities: {"db": {}, "assets": {}, "downloads": true, "comments": {}, "sample": {}, "user": {"scopes": ["profile"]}}`. Bağlantıyı `V`ye `url` yaz, bir kez daha 2 ve 3; sonra `icon` ve `capabilities` verme.
 
-Proje commit istiyorsa kaynak JSON, sayfa ve ekleri commit et. Tam yayın yalnız ilk yayında, yeni ek dosyada, `tur` "tam yayin gerekli" dediğinde ve yükseltmede (`yardim yükselt`).
+Proje commit istiyorsa kaynak JSON, sayfa ve ekleri commit et. Tam yayın yalnız ilk yayında, `tur` "tam yayin gerekli" dediğinde ve yükseltmede (`yardim yükselt`). Yeni görsel: `yardim dosya`.
 
 ## Madde yazmak
-- `d` ✎ kullanıcı seçer (tasarım, marka, isim, para, hukuk, görünen metin) · `t` ⚙ "Karar (ajan): ..." · `i` ⓘ · `r` ▤ rapor, soru yok · `g` ☐ görev, adım ve teslim şart · `f` ▦ form. `!` acil, `!!` bu hafta.
+- `d` ✎ kullanıcı seçer (tasarım, marka, isim, para, hukuk, görünen metin) · `t` ⚙ "Karar (ajan): ..." · `i` ⓘ · `r` ▤ rapor, soru yok · `g` ☐ görev, adım ve teslim şart (doğrulanabilirse `  kontrol:`) · `f` ▦ form. `!` acil, `!!` bu hafta.
 - En çok 3 şık, "Yapma" şıkkı olsun; `why` tek cümle, şık açıklaması yalnız gerekince. Kalıplar `@evethayir @metin @ad @renk`.
 - Var olan maddede yalnız değişen alanı yaz (`~ ID alan=değer`), maddeyi yeniden yazma.
 - İki ya da daha çok konu varsa grupla (`@ kod Kod [kod]`, `yardim tur`). Rapora dayanan karara `önce: R1`. Emoji yok.

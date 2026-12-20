@@ -32,7 +32,7 @@ Senaryo: python3 defter-yap.py sahne VERI.json S4 Alan "metin"      (Alan: ad, b
          python3 defter-yap.py surum VERI.json 0.3 "ne degisti"      (senaryo surumu ve degisiklik gunlugu)
          python3 defter-yap.py sahne-sira VERI.json "S1,S2|S4,S3"   (bolum bolum yeni sira; | bolum ayirir)
          python3 defter-yap.py uretim VERI.json S4 "arac" "prompt" DENEME "secim gerekcesi"   (uretim gunlugu kaydi)
-Ice al:  python3 defter-yap.py ice-al SAYFA.html VERI.json            (yayindaki sayfanin icindeki maddeleri kaynak JSON'a cikarir)
+Ice al:  python3 defter-yap.py ice-al SAYFA.html VERI.json [CANLI.json]   (yayindaki sayfanin maddelerini kaynaga cikarir; canli belgeyle islendi kaydi ve son degisiklikler de gelir)
 Sablon:  bu dosyanin yanindaki karar-defteri.html (degismez; kaynak: karar-defteri reposu)
 """
 import datetime, html, io, json, re, shutil, sys, pathlib
@@ -1034,8 +1034,10 @@ def surum(veri_yolu, no, ne):
     print("senaryo surumu %s (%s)" % (no, bugun))
 
 
-def ice_al(sayfa_yolu, veri_yolu):
-    """Yayindaki sayfadan maddeleri kaynak JSON'a cikarir (sohbet ortaminda kaynak yoksa ya da eski defter yukseltilirken)."""
+def ice_al(sayfa_yolu, veri_yolu, canli_yolu=None):
+    """Yayindaki sayfadan maddeleri kaynak JSON'a cikarir (sohbet ortaminda kaynak yoksa ya da eski defter yukseltilirken).
+    72: canli belge (ArtifactData get ajan/canli) verilirse sonraki degisiklikler, islendi haritasi ve konular da gelir;
+    taban onbellegi kurulur, sonraki tur tam yayin istemez. Kaynak kaybolunca cevaplarin yeniden 'islenmedi' gorunmesini onler."""
     t = io.open(sayfa_yolu, encoding="utf-8").read()
     m = re.search(r'<script type="application/json" id="defter">\s*(.*?)\s*</script>', t, re.S)
     if not m:
@@ -1043,19 +1045,64 @@ def ice_al(sayfa_yolu, veri_yolu):
     v = json.loads(m.group(1).replace("<\\/", "</"))
     if v.get("veri") and not v.get("items"):
         sys.exit("ice-al: bu sayfa maddeleri ayri dosyada tutuyor (%s); o dosyayi Artifact read ile al, kaynak olarak kullan" % v["veri"])
+    if pathlib.Path(veri_yolu).exists():
+        sys.exit("ice-al: %s zaten var; ustune yazmam" % veri_yolu)
+    sayfa_taban = v.get("taban")
+    sayfa_items = json.loads(json.dumps(v.get("items") or []))
     for k in ("veri", "uretildi", "merkez", "repo", "dal", "taban"):
         v.pop(k, None)
-    if isinstance(v.get("senaryo"), dict):   # sablon 55: sayfadaki senaryo uretilmis alanlar tasir; kaynaga yalniz yapi doner
-        for k in ("surumler", "dosya"):
-            v["senaryo"].pop(k, None)
+    if isinstance(v.get("senaryo"), dict):   # senaryo sayfalari ureteçten gelir; kaynaga donmez
         v["sayfalar"] = [x for x in v.get("sayfalar") or [] if x.get("id") not in ("senaryo", "degisiklikler", "uretim")]
         if not v["sayfalar"]:
             v.pop("sayfalar")
-    if pathlib.Path(veri_yolu).exists():
-        sys.exit("ice-al: %s zaten var; ustune yazmam" % veri_yolu)
+    c, notlar = None, []
+    if canli_yolu:
+        c = json.loads(io.open(canli_yolu, encoding="utf-8").read())
+        if isinstance(c.get("data"), dict) and "items" not in c:
+            c = c["data"]
+        if c.get("islendi"):   # islendi cevap ozetine bagli, tabana degil: her durumda gelir
+            v["islendi"] = c["islendi"]
+        if c.get("konular"):
+            v["konular"] = c["konular"]
+        if c.get("taban") and sayfa_taban and c["taban"] != sayfa_taban:
+            notlar.append("canli belge baska bir yayina ait (taban farkli); maddeleri uygulanmadi, islendi kaydi geldi")
+            c = None
+        else:
+            if isinstance(c.get("senaryo"), dict):   # plan kipi: yayinlanmamis plan degisiklikleri yalniz canlida
+                sn = {k: x for k, x in c["senaryo"].items() if k != "surumler"}
+                v["senaryo"] = dict(v.get("senaryo") or {}, **sn)
+            by = {str(x.get("id")): x for x in v.get("items") or []}
+            sira = [str(x.get("id")) for x in v.get("items") or []]
+            for x in c.get("items") or []:
+                i = str(x.get("id"))
+                if i not in by:
+                    sira.append(i)
+                by[i] = x
+            for i in c.get("sil") or []:
+                by.pop(str(i), None)
+            v["items"] = [by[i] for i in sira if i in by]
+            notlar.append("canli uygulandi: %d degisen madde, %d islendi kaydi" % (len(c.get("items") or []), len(c.get("islendi") or {})))
+    if isinstance(v.get("senaryo"), dict):   # sablon 55: sayfadaki senaryo uretilmis alanlar tasir; kaynaga yalniz yapi doner
+        for k in ("surumler", "dosya"):
+            v["senaryo"].pop(k, None)
+        if isinstance(v["senaryo"].get("bolumler"), list):   # plan tarihleri uretecten gelir (slot etiketinden)
+            v["senaryo"]["bolumler"] = [{k: x for k, x in b.items() if k != "tarihler"} if isinstance(b, dict) else b for b in v["senaryo"]["bolumler"]]
     pathlib.Path(veri_yolu).parent.mkdir(parents=True, exist_ok=True)
     yaz(veri_yolu, v)
-    print("ice alindi: %s (%d madde)" % (veri_yolu, len(v.get("items") or [])))
+    if sayfa_taban:   # taban ve canli onbellegi: tur yayindaki sayfaya gore fark yazar, tam yayin gerekmez
+        cik = _merkez_klasoru(veri_yolu, v.get("id"))
+        cik.mkdir(parents=True, exist_ok=True)
+        _gitignore()
+        tb = {"taban": sayfa_taban, "maddeler": {str(x.get("id")): _json_ozet(x) for x in sayfa_items},
+              "dosyalar": sorted(set().union(*[_madde_dosyalari(x) for x in sayfa_items]) if sayfa_items else [])}
+        io.open(cik / "taban.json", "w", encoding="utf-8").write(json.dumps(tb, ensure_ascii=False))
+        if c is not None:
+            io.open(cik / "canli.json", "w", encoding="utf-8").write(json.dumps(c, ensure_ascii=False))
+    else:
+        notlar.append("sayfada taban yok: ilk tur tam yayin ister")
+    if not canli_yolu:
+        notlar.append("islendi kaydi sayfada yok: ArtifactData get ajan/canli (out_dir) ile kaydet, ice-al'i ucuncu arguman olarak o dosyayla calistir; yoksa islenmis cevaplar yeniden gelir")
+    print("ice alindi: %s (%d madde)%s" % (veri_yolu, len(v.get("items") or []), "".join("\n  " + n for n in notlar)))
 
 
 def liste(veri_yolu):
@@ -1499,12 +1546,14 @@ def _senaryo_oku(veri, veri_yolu, sahne_d, sira_d, kk_once, kuru=False):
             p.append("onay: metin onaylandi -> sahne %s durum hazir" % sid)
         elif d.get("onay") is False and sh.get("durum") in ("hazir",):
             p.append("onay: geri alindi -> sahne %s durum onay" % sid)
+        if d.get("yayinladim") and sh.get("durum") != "yayinda":   # 72: kisi elle paylasti
+            p.append("yayinladim: elle paylasildi -> sahne %s durum yayinda" % sid)
         kk = kk_once.get(k) or {}
         isl = (veri.get("islendi") or {}).get(k)
         temiz = isl and d.get("temizlendi") == isl and not str(d.get("not") or "").strip()   # plan kipi: sayfa islenen notu sildi; kalan zaten islendi
         if not p or temiz or (isl and isl == belge_ozeti(d)) or (not isl and kk.get("y") and str(kk.get("at", "")) >= str(d.get("updatedAt", ""))):
             continue
-        if any(x.startswith(("not:", "kare ", "sure:", "kimler:", "onay:")) for x in p):
+        if any(x.startswith(("not:", "kare ", "sure:", "kimler:", "onay:", "yayinladim:")) for x in p):
             bekleyen.append(k)
         print("  SAHNE   %s %s -> %s" % (sid, _kisa(sh.get("ad"), 40), " | ".join(p)))
     if isinstance(sira_d, dict) and isinstance(sira_d.get("bolumler"), list):
@@ -1629,6 +1678,9 @@ def oku_komutu(veri_yolu, url=None, cevap_k=None, durum=None, proje=None, butce=
     for k in sorted(islenmemis, key=lambda x: str(cevap[x].get("doneAt", ""))):
         etiket = "BEKLIYOR" if (onceki.get(k) or {}).get("ozet") == oz[k] else "YENI   "
         print("  %s %s %s -> %s%s" % (etiket, k, baslik(k), _cevap_metni(cevap[k], maddeler.get(k)), ""))
+        km = maddeler.get(k) or {}
+        if km.get("type") == "task" and km.get("kontrol") and cevap[k].get("done"):   # 72 (D194): bitti diyen gorevi ajan dogrular
+            print("  KONTROL %s %s -> tutuyorsa '- %s ...'; tutmuyorsa kapatma, '= %s neden' yaz (sayfada gorev yeniden acilir)" % (k, _kisa(km["kontrol"], 160), k, k))
     if oto:
         print("  OKUNDU  %s (notsuz rapor ve bilgi; kendiliginden kapandi)" % ", ".join(oto))
     for k in sorulu:
@@ -1788,6 +1840,8 @@ def tur_coz(metin):
                 m.setdefault("steps", []).append(adim)
             elif t == ">" or t.startswith("> "):
                 m["body"] = (m["body"] + "\n" if m.get("body") is not None else "") + t[2:]
+            elif re.match(r"^kontrol\s*:", t, re.I):   # 72 (D194): gorev bitti denince ajanin bakacagi sey
+                m["kontrol"] = t.split(":", 1)[1].strip()
             elif re.match(r"^(önce|once)\s*:", t, re.I):   # okuma sirasi: bu madde su maddelerden sonra okunur (D152)
                 m["once"] = [x.strip() for x in re.split(r"[,\s]+", t.split(":", 1)[1]) if x.strip()]
             elif re.match(r"^(ölçüt|olcut)\s*:", t, re.I):
@@ -2034,10 +2088,12 @@ def tur(veri_yolu, metin, durum=None, mesaj=None):
             kl = veri.setdefault("konular", [])
             k = next((x for x in kl if x.get("id") == op[1]["id"]), None)
             if k is None:
-                k = {"id": op[1]["id"], "ad": op[1]["ad"] or op[1]["id"]}
+                k = {"id": op[1]["id"], "ad": op[1]["ad"].lstrip("=").strip() or op[1]["id"]}
                 kl.append(k)
-            elif op[1]["ad"]:
-                k["ad"] = op[1]["ad"]
+            elif op[1]["ad"].startswith("="):   # ad degistirmek bilincli olur: '@ kod =Yeni ad'
+                k["ad"] = op[1]["ad"][1:].strip() or k["ad"]
+            elif op[1]["ad"] and op[1]["ad"] != k.get("ad"):
+                hata.append("@ %s: bu kod zaten '%s' grubunun; yeni grup icin baska kod sec (adini degistirmek icin '@ %s =%s')" % (op[1]["id"], k.get("ad"), op[1]["id"], op[1]["ad"]))
             if op[1]["ikon"]:
                 k["ikon"] = op[1]["ikon"]
         elif op[0] == "-":
@@ -2263,7 +2319,7 @@ def isci(is_, veri_yolu=None):
     else:   # yukselt
         adim = ["ArtifactData list url %s collection cevap out_dir %s; ayni list collection defter (cevap kaybolmasin)" % (url, ham)]
         adim += ["Bash: %s oku %s --cevap %s" % (b, veri_yolu, ham),
-                 "Kaynak yoksa: Artifact read url %s, sonra Bash: %s ice-al <kaydedilen sayfa> %s" % (url, b, veri_yolu),
+                 "Kaynak yoksa: Artifact read url %s ve ArtifactData get collection ajan doc_id canli out_dir %s, sonra Bash: %s ice-al <kaydedilen sayfa> %s <canli dosyasi>" % (url, ham, b, veri_yolu),
                  "Bash: %s %s %s --yayin" % (b, veri_yolu, sayfa),
                  "Ayni mesajda iki arac paralel: Artifact publish file_path %s url %s files = ciktidaki 'files' (yoksa files verme); ArtifactData set ciktidaki ajan/canli yazmasi. "
                  "Sablon 54'ten eski defterse publish'e bir kez capabilities tam: %s. "
@@ -2336,8 +2392,8 @@ if __name__ == "__main__":
         sahne_sira(a[1], a[2])
     elif a[:1] == ["uretim"] and len(a) == 7:
         uretim(a[1], a[2], a[3], a[4], a[5], a[6])
-    elif a[:1] == ["ice-al"] and len(a) == 3:
-        ice_al(a[1], a[2])
+    elif a[:1] == ["ice-al"] and len(a) in (3, 4):
+        ice_al(a[1], a[2], a[3] if len(a) == 4 else None)
     elif a[:1] == ["goster"] and len(a) >= 3:
         goster(a[1], a[2:])
     elif a[:1] == ["yanitla"] and len(a) == 5:

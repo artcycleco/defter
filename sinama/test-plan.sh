@@ -109,7 +109,7 @@ open('docs/defterler/ekler/s/kare.png','wb').write(b'\x89PNG\r\n\x1a\n'+par(b'IH
   ok 'py "assert r[\"sonraZaman\"].count(\"gecti\")==2,r[\"sonraZaman\"]"' "gecen paylasimlar soluk"
   ok 'py "assert r[\"izgara\"]==r[\"izgaraBek\"] and r[\"izgaraListeYok\"] and r[\"hucreActi\"]"' "izgara: en yeni sol ustte, kareye dokununca listede acilir"
   ok 'py "assert r[\"onayDb\"] and r[\"onayHap\"]==\"Onayladın\" and r[\"onayBtn\"]==\"Onayı geri al\" and r[\"geriDb\"] is False"' "Onayla belgeye yazilir, hap degisir, geri alinir"
-  ok 'py "assert r[\"kesik\"]==\"… devamı\" and r[\"kesikYazi\"]==55",r' "Reels metninde akista gorunen ilk 55 karakter ayrilir"
+  ok 'py "assert r[\"kesik\"]==\"akışta burada kesilir|\" and 33<=r[\"kesikYazi\"]<=55 and r[\"kesikSon\"]",r' "Reels metninde akista gorunen ilk 55 karakter kelime arasinda ayrilir; yazi yerine ince cizgi"
   ok 'py "assert r[\"kanallar\"]==\"Instagram,Threads\" and r[\"thBlok\"]==\"Kısa threads\n\n#atolye #el\" and \"/ 500 (Threads)\" in r[\"thSayac\"] and \"Kısa threads\" in r[\"thKopya\"]",r' "kanal sekmesi: metin, sinir ve kopya kanala gore"
   ok 'py "assert r[\"oran\"]==\"1 görsel 3:4 ya da 4:5 değil (1:1); paylaşırken kırpılır\",r[\"oran\"]"' "orani uymayan gorsel satirda yazilir"
   ok 'py "assert r[\"fikirDb\"]==[\"Fikir: Yılbaşı çekilişi\",\"Hafta 1\"] and \"Yılbaşı çekilişi\" in r[\"fikirListe\"]",r' "fikir kutusu: bolume bagli fikir ajana gider, listede bekler"

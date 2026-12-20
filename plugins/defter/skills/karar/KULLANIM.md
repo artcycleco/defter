@@ -388,3 +388,24 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | Göç (71.1) | `goc` eski kopya, `guncelle.py` kancası, ayardaki `merkez` izini bulur, `--uygula` temizler; eski şablonla yayınlanmış defterleri `YUKSELT` diye listeler, tam yayın kaynağa `sablon` yazar | Eksi |
 | Plan kipi ve sosyal (71.2) | `senaryo.tur: "plan"` sıralanabilir paylaşım listesi; slot tarihleri, okla açılan not ve görsel, işlenen not kendiliğinden temizlenir; `defter:sosyal` becerisi | Yayınsız güncellemede plan canlı belgeye girer |
 | Telefonda haber düğmesi (71.2.1) | Altta ortada; aşağı kaydırırken çekilir, durunca döner; sayfa sonu altında kalmaz | Yok |
+
+## 33. Sürüm 72 ile gelenler: sade kart, sayfa sıralar
+
+| Ne | Nasıl | Ajana maliyeti |
+| --- | --- | --- |
+| Sade karar kartı | Öneri şıkkın adıyla aynıysa ayrı "Önerim" şeridi yok; şıklı kararda "Hayır" düğmesi yok (Yapma şıkkı var); hazır not çipleri "Hızlı not" altında | Yok |
+| Rapor kümesi | `önce:` ile rapora bağlı kararlar raporun hemen ardında, ince sol çizgiyle; tekrar eden "Önce oku" kutusu yok | Yok |
+| Sayfa sıralar | Öncelik, termin, başlanmış adım, görevde bağımlı sona, kısa önce, eski önce; görevler konuya göre kümelenir, konu alt başlığıyla | Yok |
+| Kapalı görev grubu | Başlıkta "3 görev"; altında ilk üç görev küçük puntoyla, tıklanır | Yok |
+| Öncelik etiketi | Yalnız "Acil" ve "Bu hafta" yazar; "Sonra" yazmaz | Yok |
+| Önerilerle bitir | İki ve üstü önerili karar varsa listenin üstünde ince şerit; açınca her kararın seçilecek şıkkı, tek dokunuşla tamamlanır, Ctrl+Z geri alır | Yok |
+| Görsel ekranı | Tek sıra ikon: indir, kopyasına çiz, ayrı aç, kapat; çizimde renk, kalınlık, silgi (dokunulan çizgi silinir), geri al, temizle, iğne. "Şimdi kaydet" yok (kendiliğinden kaydeder) | Yok |
+| İndirme | Uzantısız görsel türünden uzantı alır; telefonda paylaşım menüsü ("Fotoğraflara kaydet"); kartta iki ve üstü görselde "hepsini indir" zip | Yok |
+| Yeni görsel işareti | Ajanın gönderdiği, açılmamış görsel ve videoda "yeni" | Yok |
+| Plan kipi | "Yayınladım" düğmesi (`oku` `yayinladim:` basar, ajan durumu `yayinda` yapar); akışta kesim kelime arasında, ince çizgiyle | Satır başına birkaç token |
+| Haber mesajı | Not 400 harfe kadar tam gider; kesik not ajanı veritabanına yollar | Eksi |
+| Görev kontrolü | `  kontrol: ...` satırı; bitti denince `oku` `KONTROL` basar, ajan doğrular, tutmazsa `=` ile yeniden açar | Satır başına birkaç token |
+| Kaynak geri kurma | `ice-al SAYFA V CANLI`: canlı belgeyle son değişiklikler, işlendi kaydı ve taban gelir | Eksi |
+| Grup kodu koruması | Aynı kod başka adla yazılırsa `tur` durur; ad değiştirmek `@ kod =Yeni ad` | Yok |
+| Ek dosya deposu | Yeni görsel ve video `asset: true` ile yüklenir, `ekler`e adres ve `tur` yazılır; tam yayın gerekmez | Eksi |
+

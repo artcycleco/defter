@@ -1,5 +1,5 @@
 <title>Karar Defteri Şablonu</title>
-<!-- karar-defteri şablon sürümü: 71 (2026-12-11): konu grupları ve okuma sırası; Merkez ve Drive köprüsü kalktı. Önceki sürümlerin notları KULLANIM.md'de. -->
+<!-- karar-defteri şablon sürümü: 72 (2026-12-20): sade kart, sayfa sıralar, görsel ekranında ikonlar ve silgi, öneri şeridi. Önceki sürümlerin notları KULLANIM.md'de. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Manrope:wght@400;500;600;700&display=swap">
 <style>
@@ -191,18 +191,18 @@
     <span class="medya-bilgi"><span class="medya-sayac" id="medyaSayac"></span><span class="medya-ad" id="medyaAd"></span><input id="medyaAdGir" aria-label="Bu dosyanın adı" title="Adını değiştir" hidden></span>
     <span class="zoom-arac"><button type="button" data-ciz="zoom-" title="Uzaklaş (Ctrl -)" aria-label="Uzaklaş">−</button><button type="button" data-ciz="zoom0" id="zoomDeger" title="Sığdır (Ctrl 0)">100%</button><button type="button" data-ciz="zoom+" title="Yakınlaş (Ctrl +)" aria-label="Yakınlaş">+</button><button type="button" data-ciz="el" id="elBtn" hidden>✋ Kaydır</button></span>
     <span class="ciz-arac">
-    <button class="btn" data-ciz="kaydet">Şimdi kaydet</button>
-    <button class="btn ghost" data-ciz="geri">Son çizgiyi sil</button>
-    <button class="btn ghost" data-ciz="temizle">Temizle</button>
     <button class="renk" data-renk="#E23E2C" aria-pressed="true" style="background:#E23E2C" aria-label="Kırmızı"></button>
     <button class="renk" data-renk="#F2C230" aria-pressed="false" style="background:#F2C230" aria-label="Sarı"></button>
     <button class="renk" data-renk="#39B36A" aria-pressed="false" style="background:#39B36A" aria-label="Yeşil"></button>
-    <button class="chip" data-ciz="kalinlik" style="color:#fff;border-color:rgba(255,255,255,.35);background:transparent">Kalınlık: orta</button>
-    <button class="chip" data-ciz="igne" id="igneBtn" aria-pressed="false" title="Görselin bir noktasına numaralı iğne koy, yanına not yaz" style="color:#fff;border-color:rgba(255,255,255,.35);background:transparent">📍 İğne</button>
+    <button type="button" class="ikon" data-ciz="kalinlik" id="kalinBtn" data-kalin="1" title="Kalınlık: orta" aria-label="Kalınlık: orta"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="kalin-cizgi" d="M5 12h14"/></svg></button>
+    <button type="button" class="ikon" data-ciz="silgi" id="silgiBtn" aria-pressed="false" title="Silgi: dokunduğun çizgiyi siler" aria-label="Silgi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l8-8 6 6-5 5H8z"/><path d="M13 19h7"/></svg></button>
+    <button type="button" class="ikon" data-ciz="geri" title="Son çizgiyi geri al (Ctrl+Z)" aria-label="Geri al"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 5 5v1"/></svg></button>
+    <button type="button" class="ikon" data-ciz="temizle" title="Hepsini temizle (Ctrl+Z geri alır)" aria-label="Temizle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
+    <button type="button" class="ikon" data-ciz="igne" id="igneBtn" aria-pressed="false" title="İğne: görselin bir noktasına numaralı iğne koy, yanına not yaz" aria-label="İğne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg></button>
     </span>
-    <button class="btn ghost" data-ciz="kare" id="kareBtn" hidden>Bu kareyi çiz</button>
-    <a class="btn ghost" id="medyaAyri" target="_blank" rel="noopener" hidden>Ayrı sekmede aç</a>
-    <button class="btn ghost" data-ciz="kapat">Kapat</button>
+    <button type="button" class="ikon" data-ciz="kare" id="kareBtn" hidden title="Kopyasına çiz" aria-label="Kopyasına çiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
+    <button type="button" class="ikon" data-ciz="indir" id="indirBtn" title="İndir" aria-label="İndir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></button>
+    <a class="ikon" id="medyaAyri" target="_blank" rel="noopener" hidden title="Ayrı sekmede aç" aria-label="Ayrı sekmede aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/></svg></a>
     <span class="sag-uc"><span class="ipucu" id="tuvalIpucu"></span><button type="button" class="tuval-kapat-x" data-ciz="kapat" title="Kapat (Esc)" aria-label="Kapat">✕</button></span>
   </div>
   <div class="sahne"><button class="medya-ok sol" data-ciz="onceki" title="Önceki (←)" aria-label="Önceki" hidden>‹</button><button class="medya-ok sag" data-ciz="sonraki" title="Sonraki (→)" aria-label="Sonraki" hidden>›</button><div class="alan"><div class="medya" id="medyaKutu"></div><div class="tuval-sar"><canvas id="tuvalKanvas"></canvas></div></div></div>

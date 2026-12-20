@@ -77,8 +77,8 @@ for(const w of [1100,390]){const c=await b.newContext({viewport:{width:w,height:
 if(process.argv[5]){const c=await b.newContext({viewport:{width:1100,height:900}});
   for(const f of ['sahte-taban.js','sahte70.js'])await c.addInitScript({path:path.join(__dirname,f)});
   const p=await c.newPage();await p.goto('file://'+process.argv[5]);await p.waitForTimeout(1200);await p.click('[data-sekme="s-senaryo"]');await p.waitForTimeout(300);
-  await p.click('[data-plan-ac="P2"]');await p.waitForTimeout(200);r.kesik=await p.$eval('#plan-g-P2 .plan-kesik',e=>e.textContent).catch(()=>'');
-  r.kesikYazi=await p.$eval('#plan-g-P2 .plan-paylasim',e=>[...e.firstChild.textContent].length).catch(()=>0);
+  await p.click('[data-plan-ac="P2"]');await p.waitForTimeout(200);r.kesik=await p.$eval('#plan-g-P2 .plan-kesik',e=>e.getAttribute('aria-label')+'|'+e.textContent).catch(()=>'');
+  r.kesikYazi=await p.$eval('#plan-g-P2 .plan-paylasim',e=>[...e.firstChild.textContent].length).catch(()=>0);r.kesikSon=await p.$eval('#plan-g-P2 .plan-paylasim',e=>/\s$/.test(e.firstChild.textContent)).catch(()=>false);
   await p.click('[data-plan-ac="P1"]');await p.waitForTimeout(800);r.oran=await p.$eval('.plan-satir[data-sahne="P1"] .plan-oran',e=>e.hidden?'':e.textContent).catch(()=>'?');
   await p.fill('[data-plan-fikir="Hafta 1"] input','Yılbaşı çekilişi');await p.click('[data-plan-fikir="Hafta 1"] button');await p.waitForTimeout(1200);
   r.fikirDb=await p.evaluate(()=>{const e=[...window.__veri].find(([k,v])=>k.startsWith('defter/UG-'));return e?[e[1].title,e[1].fikir]:null});

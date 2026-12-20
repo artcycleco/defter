@@ -49,6 +49,8 @@ Sayfa ince: maddeler sayfanın içinde; stil ve kod `defter-<özet>.css` ve `def
 - `ekler`: `[{"url": "ekler/<ad>/rapor.pdf", "ad": "Rapor"}]`; tür uzantıdan (pdf, html, md, txt, mp4, webm, görsel). `https://` adresi bağlantı ekidir. Dosyalar `docs/defterler/ekler/<ad>/`, `url` göreli. 15 MB'tan büyük dosya ayrı artifact olur, bağlantısı `ekler`e. Birden çok dosya tek zip: `{"url": "ekler/<ad>/paket", "tur": "paket", "dosyalar": [...], "zipAdi": "x.zip"}`.
 - Okuma sayfaları: `"sayfalar": [{"id": "strateji", "ad": "Strateji", "body": "md"}]` sekme olur. Yalnız gerekeni aç: `"durum": "kapali"`, `"kosul": "ne zaman açılır"`, gerekirse `"m": "yüksek"`; kapalı sayfa "Diğer" altında listelenir, onu güncelleme. Koşul gelince `durum`u sil; `m` yüksekse önce tek ✎ maddeyle sor; başta onaylanan sayfa sormadan açılır.
 - Kaynakça: `"kaynakca": [{baslik, yazar, yil, dergi, doi, url, grup, neden}]`.
+- Yeni görsel ya da video için tam yayın gerekmez: Artifact publish `url` defter, `asset: true`, `file_path` dosya. Dönen adresi `ekler`e `{"url": "<adres>", "ad": "...", "tur": "resim"}` (video `"video"`) olarak yaz, `tur` ile gönder. `tur` alanı şart: yoksa https adresi bağlantı sayılır.
+- Bir maddede iki ve üstü görsel varsa sayfa "hepsini indir" (zip) gösterir; telefonda tek görsel paylaşım menüsüyle kaydedilir.
 
 ## Kalıplar
 - Metin onayı: şimdiki ve önerilen metin tablo ya da `> ` alıntı; şıklar "Böyle kalsın" ve "Değiştir (nota yaz)".
@@ -119,9 +121,11 @@ Durum `✓` tamam, `?` soru, `✎` taslak not, `✗` ret. Notlar kırpılır; s�
 | `~ K4 alan=değer` | Alan değiştir (JSON ya da düz metin; `-` siler) |
 | `~ url=https://...` | Defterin kendi alanı (`url`, `title`, `subtitle`) |
 | `@ kod Kod ve yayın [kod]` | Konu grubu: alttaki `+` maddeleri bu gruba girer; `@ -` gruplamayı bitirir. İkon: genel, donanim, kod, yayin, test, tasarim, belge, para, arastirma, takvim, film, hukuk. Yalnız iki ya da daha çok konu varsa grupla |
-| `  önce: R1, R2` | Okuma sırası: bu madde onlardan sonra gelir, kartta "Önce oku" bağlantısı çıkar |
+| `  önce: R1, R2` | Okuma sırası: bu madde onlardan sonra gelir; rapora bağlı kararlar raporun hemen ardında tek küme olur |
+| `  kontrol: ne bakılır` | Görevde: kullanıcı bitti deyince ajanın doğrulayacağı şey (depo arşivli mi, sürüm kaç); `oku` `KONTROL` satırı basar |
+| `@ kod =Yeni ad` | Var olan grubun adını değiştirir; `=` olmadan başka adla yazılan aynı kod hata verir |
 
-Sayfada görevler en üstte kendi grubunda, kapalı başlar ("7G"); grup içinde önce okunacaklar, sonra kararlar, sonra bilgi. Tür harfleri: `d` ✎, `t` ⚙, `i` ⓘ, `r` ▤, `g` ☐, `f` ▦ (sembol de olur). Kalıplarda "Yapma" şıkkı (`yapma: true`) hep vardır ve üç şık sınırına sayılmaz. Kapanan maddenin koşulunu tutmayan çocukları `gereksiz` kapanır; notsuz tamamlanan rapor ve bilgi `okundu` kapanır. Açık karar 20'yi geçerse uyarı: dolgu soruyu sil, ⚙ ile kendin ver. Kapanmış id yeniden kullanılamaz.
+Sayfada görevler en üstte kendi grubunda, kapalı başlar ("7 görev" ve altında ilk üç görev küçük puntoyla); grup içinde önce okunacaklar, sonra kararlar, sonra bilgi. Sırayı sayfa kurar (öncelik, termin, başlanmış, görevde bağımlı sona, kısa önce); ajan sıra yazmaz. Tür harfleri: `d` ✎, `t` ⚙, `i` ⓘ, `r` ▤, `g` ☐, `f` ▦ (sembol de olur). Kalıplarda "Yapma" şıkkı (`yapma: true`) hep vardır ve üç şık sınırına sayılmaz. Kapanan maddenin koşulunu tutmayan çocukları `gereksiz` kapanır; notsuz tamamlanan rapor ve bilgi `okundu` kapanır. Açık karar 20'yi geçerse uyarı: dolgu soruyu sil, ⚙ ile kendin ver. Kapanmış id yeniden kullanılamaz.
 
 ## Canlı belge
 `tur` her çağrıda `.merkez/<ad>/canli.json`'ı hazırlar; ajan onu ArtifactData `set`, collection `ajan`, doc_id `canli` ile yazar (yalnız ajan yazar).
@@ -151,7 +155,7 @@ Hepsi `oku` çıktısında yazılı; belgeyi ayrıca açma.
 - Yükselt: kaynak JSON aynı; önce tam okuma (`list`, cevap kaybolmasın), sonra `uret --yayin`, aynı bağlantıya publish; publish geçince `ajan/canli` yazması (yükseltmede paralel gönderme). Publish "canlı sürümü görmedin" diye reddedilirse canlı sayfa kaynağından yenidir: dur, canlıyı kaynağa al ya da defteri sahibi ajana bırak. Mekanik iş: `isci yukselt VERI.json` (haiku). İlk ince yayında platform eski kalın sayfayı bir kez geri verir; bu bir kezlik bedeldir.
 - Sürüm 70'e ilk yükseltmede taban yoktur; `tur` tam yayın ister. Şablon 54'ten eskiyse ilk yayında `capabilities` tam verilir (`yardim yayın`).
 - Başka oturumun defterini yükseltirken kaynak canlı sayfadan eski olabilir: `oku` UYARI verirse önce canlıyı al.
-- Kaynak JSON yoksa (sohbet ortamı, başka oturumun defteri): canlı sayfayı Artifact read ile kaydet, `defter-yap.py ice-al SAYFA.html docs/defterler/veri/<ad>.json` maddeleri kaynağa çıkarır. Sayfa maddeleri ayrı `veri.json`'da tutuyorsa (şablon 50 ve öncesi) o dosyayı oku; kaynak odur.
+- Kaynak JSON yoksa (sohbet ortamı, başka oturumun defteri): canlı sayfayı Artifact read ile kaydet, ArtifactData get `ajan/canli` (`out_dir`), sonra `defter-yap.py ice-al SAYFA.html docs/defterler/veri/<ad>.json <canli dosyası>`: maddeler, sonraki değişiklikler ve işlendi kaydı kaynağa gelir, taban kurulur; işlenmiş cevaplar yeniden gelmez, ilk tur tam yayın istemez. Sayfa maddeleri ayrı `veri.json`'da tutuyorsa (şablon 50 ve öncesi) o dosyayı oku; kaynak odur.
 - Kapanmış defter: kaynağa `"kapandi": "YYYY-AA-GG"`; kanca onu bildirmez, yükseltilmez.
 - Güncelle: yeni sürümü kullanıcı eklenti olarak yükler; sen dışarıdan dosya indirmezsin. Sonra SKILL.md'yi yeniden oku.
 
