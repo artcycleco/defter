@@ -832,3 +832,15 @@ body{overflow-wrap:break-word}.steps li{grid-template-columns:auto auto minmax(0
 .rp-fosfor{margin-left:auto;height:34px;white-space:nowrap;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font:inherit;font-size:12.5px;cursor:pointer}
 .rp-fosfor[aria-pressed="true"]{color:#111}
 @media (pointer:coarse){.rp-kalin button,.rp-fosfor{height:44px;min-width:44px}}
+/* 73: amaç tek satır (D206), ilk açılış ipuçları (D207), öneri şeridi Bugün senden kutusunda (D204), ayarlar menüde (D205) */
+#purpose.kisa{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+#purpose.kisa:hover{color:var(--ink)}
+.ipucu-kutu{display:flex;gap:8px;align-items:center;margin:10px 0 0;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px;line-height:1.4;color:var(--ink-2)}
+.ipucu-kutu span{flex:1}
+.ipucu-kapat{flex:none;width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--ink-3);cursor:pointer}
+.ipucu-kapat:hover,.ipucu-kapat:focus-visible{background:var(--bg-2);color:var(--ink)}
+@media (pointer:coarse){.ipucu-kapat{width:44px;height:44px}}
+.quick .oneri-serit{margin:10px 0 0;border:0;border-top:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:0;background:transparent;font-size:inherit}
+.quick .oneri-serit .os-ac{padding:0;min-height:36px}
+.quick .oneri-serit ul,.quick .oneri-serit .os-alt{padding-left:0;padding-right:0}
+#ayarBtn{display:none}

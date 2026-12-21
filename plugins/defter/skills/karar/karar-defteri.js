@@ -593,7 +593,7 @@
     $('strip').innerHTML=minis.map((it,i)=>`<div class="row" data-id="${it.id}"><button class="min-btn" data-min="${it.id}" title="Aç" aria-expanded="false">▸</button><span class="n">${i+1}</span><span class="id">${it.id}</span><span class="t">${esc(it.title)}</span><span class="pill going">devam ediyor</span></div>`).join('');
     const gr=grupla(shown.filter(vis),rank),gorunen=gr?gr.sira:(manual.length?shown.filter(vis):kumele(shown.filter(vis)));
     const sinirN=+D.sinir||20;
-    kutuyaYaz($('open'),oneriSeritHtml(open)+(open.length>sinirN&&!state._boyUyari?`<div class="boy-uyari"><span>Defter <b>${open.length}</b> açık maddeyle şişti; her okuma pahalılaşır.</span><button class="btn ghost" type="button" data-boy>Ajana eskileri arşivlemesini söyle</button></div>`:'')+(gr?gr.html:gorunen.map(it=>card(it,false)).join(''))||'<div class="empty">Cevaplanacak madde kalmadı. Ajan bir sonraki turda buradan okur. <button class="btn ghost" data-sekme="done" style="margin-left:10px">Bitti sekmesine geç</button></div>',koru);
+    kutuyaYaz($('open'),(open.length>sinirN&&!state._boyUyari?`<div class="boy-uyari"><span>Defter <b>${open.length}</b> açık maddeyle şişti; her okuma pahalılaşır.</span><button class="btn ghost" type="button" data-boy>Ajana eskileri arşivlemesini söyle</button></div>`:'')+(gr?gr.html:gorunen.map(it=>card(it,false)).join(''))||'<div class="empty">Cevaplanacak madde kalmadı. Ajan bir sonraki turda buradan okur. <button class="btn ghost" data-sekme="done" style="margin-left:10px">Bitti sekmesine geç</button></div>',koru);
     const nowIds=gorunen.map(it=>it.id);
     if(prevOpen.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches){nowIds.forEach((id,i)=>{const pi=prevIdx.get(id);if(pi===undefined||pi>i){const el=document.querySelector(`#open .card[data-id="${id}"]`);if(el){el.classList.add('enter');if(i===0)el.classList.add('first')}}})}
     prevOpen=nowIds;
@@ -609,7 +609,7 @@
     const gor=shown.filter(vis).length+minis.length;$('openCount').textContent=(gor!==open.length?gor+' / ':'')+open.length+' madde'; $('doneCount').textContent=done.length+' madde';
     const n=done.length,tot=items.length; $('count').textContent=n+' / '+tot;
     $('mOpen').textContent=open.length;$('mDone').textContent=done.length;{const na=open.filter(x=>x.priority===1).length,sz=sessizMi();$('mAcil').textContent=na;document.title=(na&&!sz?'('+na+') ':'')+D.title;$('mAcilNokta').hidden=!na||sz;$('menuBtn').dataset.nokta=na&&!sz?'1':''} $('barfill').style.width=Math.round(100*n/Math.max(1,tot))+'%';
-    $('quick').innerHTML=bugunHtml(open);
+    $('quick').innerHTML=bugunHtml(open)+oneriSeritHtml(open);   // D204: "ne yapayım" girişleri tek kutuda
     geriSeritCiz();
   }
   // telefonda haber düğmesi aşağı kaydırırken çekilir; yukarı kaydırınca ya da durunca geri gelir
@@ -1477,6 +1477,15 @@
   document.documentElement.lang='tr';
   {const m=/\u015fablon s\u00fcr\u00fcm\u00fc: (\d+)/.exec(document.documentElement.innerHTML.slice(0,6000));const el=$('surumNo');if(el)el.textContent=m?m[1]:'?';$('menuSurum').textContent=m?m[1]:'?'}
   if(D.purpose)$('purpose').innerHTML=mdSatir(D.purpose);
+  // D206: ikinci açılıştan sonra amaç tek satır, dokununca açılır
+  {let n=0;try{n=(+localStorage.getItem('kd-ziyaret-'+D.id)||0)+1;localStorage.setItem('kd-ziyaret-'+D.id,String(n))}catch(_){}
+    const pu=$('purpose');if(n>=2&&D.purpose){pu.classList.add('kisa');pu.title='Tamamını göster';pu.tabIndex=0;
+      const ac=()=>{const k=pu.classList.toggle('kisa');pu.title=k?'Tamamını göster':''};pu.addEventListener('click',e=>{if(!e.target.closest('a'))ac()});pu.addEventListener('keydown',e=>{if(e.key==='Enter')ac()})}
+    // D207: ilk açılışta tek seferlik üç ipucu
+    let gordu=false;try{gordu=!!localStorage.getItem('kd-ipucu-'+D.id)}catch(_){}
+    if(n<=1&&!gordu){const k=document.createElement('div');k.className='ipucu-kutu';k.setAttribute('role','note');
+      k.innerHTML='<span><b>İpucu:</b> şıkkını seç ya da not yaz, Tamamla\'ya bas; işin bitince "Ajana haber ver".</span><button type="button" class="ipucu-kapat" data-ipucu-kapat aria-label="İpucunu kapat" title="Anladım">✕</button>';
+      $('quick').insertAdjacentElement('beforebegin',k);k.querySelector('[data-ipucu-kapat]').addEventListener('click',()=>{k.remove();try{localStorage.setItem('kd-ipucu-'+D.id,'1')}catch(_){}})}}
   // ── okuma sayfaları ve kaynakça: kaynak JSON'daki sayfalar ve kaynakca alanlarından
   function sayfalariKur(){const ss=(Array.isArray(D.sayfalar)?D.sayfalar:[]).filter(x=>x&&x.id&&x.ad).slice();
     if(Array.isArray(D.kaynakca)&&D.kaynakca.length)ss.push({id:'kaynakca',ad:D.kaynakcaAd||'Kaynakça',kaynakca:true});
@@ -1547,7 +1556,7 @@
     if(ac){ayarAc(false);const a=document.querySelector('#menuOrtu nav [data-git]');a&&a.focus({preventScroll:true})}}
   let carkAci=0;
   function ayarAc(ac){const p=$('ayarPanel');if(ac===undefined)ac=p.hidden;p.hidden=!ac;
-    if(ac&&!mobilMi()){const g=$('ayarBtn').getBoundingClientRect();p.style.right=Math.max(16,Math.round(document.documentElement.clientWidth-g.right-4))+'px'}else p.style.right='';$('ayarBtn').setAttribute('aria-expanded',ac);carkAci+=ac?120:-120;$('ayarBtn').querySelector('svg').style.transform='rotate('+carkAci+'deg)';
+    if(ac&&!mobilMi()&&$('ayarBtn').offsetParent){const g=$('ayarBtn').getBoundingClientRect();p.style.right=Math.max(16,Math.round(document.documentElement.clientWidth-g.right-4))+'px'}else p.style.right='';$('ayarBtn').setAttribute('aria-expanded',ac);carkAci+=ac?120:-120;$('ayarBtn').querySelector('svg').style.transform='rotate('+carkAci+'deg)';
     if(ac){ayarPanelGuncelle();const f=p.querySelector('input,button.chip');f&&f.focus({preventScroll:true})}}
   $('menuBtn').addEventListener('click',()=>menuAc(!document.documentElement.classList.contains('menu-acik')));
   $('ayarBtn').addEventListener('click',e=>{e.stopPropagation();if(document.documentElement.classList.contains('menu-acik'))menuAc(false);ayarAc()});
