@@ -437,3 +437,14 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | Sahne canlı (D217) | `sahne`, `sahne-ekle`, `sahne-sira` komutları canlı belge yazmasını basar; sahne metni ve sırası için tam yayın gerekmez | Tam yayın sayısı düşer |
 | Kalıp yardımı (D218) | `G yardim Kalıplar`: tur kalıpları, `@renk` ve `once` örnekleri; beceri "yardımda yoksa kodu okuma, sor" der | Kod okuma azalır |
 | Ölçüm bekçisi (D214) | `sinama/test-olcum.sh` sabit defterde düğüm, düğme, yükseklik ve süre eşiklerini denetler | Yok |
+
+## 36. Sürüm 75 ile gelenler: bak, cevapla, gönder
+
+| Ne | Nasıl | Ajana maliyeti |
+| --- | --- | --- |
+| Özet şeridi | "Bugün senden" kaç karar, rapor, görev ve kaç dakika olduğunu tek satırda yazar; yanında "Sırayla cevapla" | Yok |
+| Sırayla cevapla | Ekranda tek madde; önce okunacak ve karar verilecekler, görevler sonda. Telefonda ana düğme altta. "Atla" cevapsız geçer | Yok |
+| Gönder ekranı | Sonda bütün cevaplar tek listede; "Değiştir" ile dönülür, "Ajana haber ver" ile gider | Yok |
+| Satır listesi | Kısa kartta tür simgesi, iki satır başlık ve altında önerin ya da kullanıcının seçtiği | Yok |
+| İki sütun | 1100 pikselden geniş masaüstünde liste solda, seçili kart sağda; j ve k gezdirir. Ayarlar, Kartlar'dan kapanır; kaynakta `"ayarlar": {"ikiSutun": false}` | Yok |
+| Haber düğmesi | Gönderilecek cevap yokken susar, varken sayısını yazar | Yok |

@@ -7,7 +7,7 @@ gec=0; kal=0; ok(){ if eval "$1"; then gec=$((gec+1)); echo "GEÇTİ $2"; else k
 python3 - <<'P'
 import json
 i=[{"id":"K%d"%n,"type":"design","priority":1 if n==1 else 3,"title":"Karar %d"%n,"why":"Neden %d."%n,"options":[{"v":"a","t":"Birinci yol"},{"v":"b","t":"İkinci yol"}],"recv":"a"} for n in range(1,17)]
-i+=[{"id":"R1","type":"report","priority":3,"title":"Rapor","body":"Metin. "*40},{"id":"T1","type":"task","priority":2,"title":"Görev","why":"g","steps":["Bir","İki"],"deliver":"d"}]
+i+=[{"id":"R1","type":"report","priority":3,"title":"Rapor","body":"\n\n".join(["Uzun rapor metni burada durur. "*8]*20)},{"id":"T1","type":"task","priority":2,"title":"Görev","why":"g","steps":["Bir","İki"],"deliver":"d"}]
 json.dump({"id":"s75","title":"Deneme 75","agent":"a","date":"2026-12-24","purpose":"p","items":i},open('docs/defterler/veri/s.json','w'),ensure_ascii=False)
 P
 $G docs/defterler/veri/s.json docs/defterler/s.html --tek >/dev/null 2>&1
@@ -47,5 +47,17 @@ ok 'py "assert r[\"yenile\"]==[True,True]"' "sayfa yenilenince akis surer"
 ok 'py "assert r[\"haber\"].startswith(\"Defteri doldurdum (s75, 1 cevap): K1\") and r[\"gitti\"]==\"Ajana gönderildi\",r"' "gonder ekranindan ajana haber gider"
 ok 'py "assert r[\"cik\"]"' "Listeye don akisi kapatir"
 ok 'py "assert r[\"yatay\"] and r[\"telYatay\"]"' "yatay tasma yok"
+ok 'py "a=r[\"akisSabit\"];assert a[0]==a[1]==a[2] and \",\" not in a[1] and a[3]==1,a"' "akista ajan acil madde eklerse ekrandaki kart degismez, tek kart kalir"
+ok 'py "assert r[\"basta\"]==[0,True],r[\"basta\"]"' "uzun kart tamamlaninca siradaki basligiyla acilir"
+ok 'py "a=r[\"geriAl\"];assert a[0]!=a[1] and a[1]==r[\"akisSabit\"][0],a"' "akista geri al o maddeye doner"
+ok 'py "assert r[\"bittiyeGec\"]==[True,True,True],r[\"bittiyeGec\"]"' "akistan Bitti sekmesine gecince sekmeler ve haber dugmesi gorunur"
+ok 'py "assert r[\"kucultulen\"]"' "kucultulmus madde akista kaybolmaz"
+ok 'py "assert r[\"taslak\"]==[\"yarım soru\",True] and r[\"taslakSil\"]==\"\",r"' "yarim soru baska satira gecince kaybolmaz, gonderince silinir"
+ok 'py "assert r[\"okumaYeri\"]==[\"R1\",300],r[\"okumaYeri\"]"' "rapor okurken gelen guncelleme okuma yerini bozmaz"
+ok 'py "assert r[\"ortmez\"]"' "uzun kart Ajana madde ekle kutusunu ortmez"
+ok 'py "assert r[\"jEkranda\"] and r[\"odakSatir\"],r"' "j ile secilen satir ekranda, klavye odagi satirda"
+ok 'py "assert r[\"rakam\"]==[\"K12\",True],r[\"rakam\"]"' "tiklanan maddede rakam sikki secer"
+ok 'py "assert r[\"geriSec\"]==\"K12\",r[\"geriSec\"]"' "Ctrl+Z geri aldigi maddeyi secer"
+ok 'py "assert r[\"kapanan\"]==[1,\"note-K3\"],r[\"kapanan\"]"' "yazarken ajan maddeyi kapatirsa yazi ortulmez"
 ok 'py "assert not r[\"hata\"],r[\"hata\"]"' "sayfa hatasi yok"
 echo "75: $gec geçti, $kal kaldı"

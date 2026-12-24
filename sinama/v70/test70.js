@@ -23,7 +23,7 @@ const db=(p,y)=>p.evaluate(y=>{const v=window.__veri.get(y);return v?JSON.parse(
 const dis=(p,y,v)=>p.evaluate(([y,v])=>window.__dis(y,v),[y,v]);
 const bl=p=>p.evaluate(()=>document.activeElement&&document.activeElement.blur());
 const gon=p=>p.evaluate(()=>window.__gonderim.slice());
-for(const w of [1280,390]){
+for(const w of (process.env.GENISLIK?[+process.env.GENISLIK]:[1280,390])){   // hepsi.sh iki genişliği aynı anda koşar
   let [c,p]=await yeni(w);
   // ── 2) her yazışta islenmedi ve ozet; sayfadaki özet örnekle aynı
   await p.click('.card[data-id="K1"] .opts label:nth-child(1)');await p.fill('#note-K1','  koyu olsun ');
@@ -142,6 +142,7 @@ for(const w of [1280,390]){
   ok((await gon(p)).length===0,w+' kopyalamada sohbete bir şey gitmez');
   ok(!p.h.length,w+' hata yok (yorumsuz) '+p.h.join(';'));await c.close();
 }
+if(process.env.GENISLIK==='390'){await b.close();console.log('test70-390: '+gec+' geçti, '+kal+' kaldı');process.exit(0)}
 // ── 16) mesaj sınırı: çok cevapta kırpılır, #h tam kalır
 {const [c,p]=await yeni(1280);
   for(let i=0;i<45;i++){await p.fill('#addTitle','Uzun bir soru başlığı '+i+' '+'ayrıntı '.repeat(14));await p.click('#addBtn');await p.waitForTimeout(4)}

@@ -151,6 +151,7 @@ Hepsi `oku` çıktısında yazılı; belgeyi ayrıca açma.
 - `gereksiz: true`: kararı kendin ver, ⚙ bildir, bu türü bir daha sorma. `gerekce`: karar kaydına aynen.
 - `notlar`: dosyalara ve görseldeki iğnelere yazılmış notlar (`[{ad, tur, not}]`), her biri o yere dair. `bekledi`: kaç saat bekledi.
 - `cikti [komut]`: Kullanıcının komut kutusunun altına yapıştırdığı çıktı (son satırlar); ekran görüntüsü isteme, buradan oku.
+- Kullanıcının yükledikleri: png, jpg, webp, avif (sayfa JPEG'e çevirir; heic yalnız tarayıcı açabiliyorsa), gif, video, ses, PDF, csv, tsv, xlsx, docx, txt, md, json, srt, vtt, fountain, glb. Kayıtta `tur` ve uzantı `uz` durur; kodda arama.
 - `ortak sahip | arkadas`: deftere birden çok kişi yazdı; sahibin sözü geçer, arkadaşın notu bilgi (çelişirse ✎ teyit sor).
 - Rapora gelen not geri bildirimdir; kararı değiştirecekse ayrı ✎ madde açılır.
 

@@ -917,10 +917,10 @@ body{overflow-wrap:break-word}.steps li{grid-template-columns:auto auto minmax(0
   body.iki-sutun header.lead{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,430px);column-gap:40px;align-items:start;grid-auto-rows:min-content}
   body.iki-sutun header.lead>*{grid-column:1}
   body.iki-sutun header.lead>.quick{grid-column:2;grid-row:1/span 8;margin:6px 0 0}
-  body.iki-sutun #open{display:grid;grid-template-columns:minmax(300px,372px) minmax(0,1fr);column-gap:22px;align-content:start;min-height:calc(100vh - 80px)}
+  body.iki-sutun #open{display:grid;grid-template-columns:minmax(300px,372px) minmax(0,1fr);column-gap:22px;align-content:start}
   body.iki-sutun #open>*{grid-column:1}
   body.iki-sutun #open>.boy-uyari,body.iki-sutun #open>.gonder{grid-column:1/-1}
-  body.iki-sutun #open>.sag-pano{grid-column:2;grid-row:1/span 400;position:sticky;top:74px;height:0;align-self:start;min-width:0}
+  body.iki-sutun #open>.sag-pano{grid-column:2;grid-row:1/span 400;position:sticky;top:74px;align-self:start;min-width:0}
   body.iki-sutun #open:has(>.boy-uyari)>.sag-pano{grid-row:2/span 400}
   body.iki-sutun .sag-pano>.card{margin:0;max-height:calc(100vh - 94px);overflow-y:auto;overscroll-behavior:contain;padding:22px 26px 18px;border-left-width:1px}
   body.iki-sutun .sag-pano .ctl{display:none}
@@ -971,7 +971,7 @@ body.odak-kip #open .card.odak-bu .notewrap{position:static;background:none;box-
 .g-degistir{grid-row:1/span 2;grid-column:2;align-self:center;border:0;background:none;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;padding:10px 0;font-size:13.5px}
 .g-alt{display:flex;flex-wrap:wrap;gap:10px}
 @media (max-width:1024px),(pointer:coarse) and (max-width:1366px){
-  .haber-btn.bos,html.menu-acik .haber-btn,body:has(#open .gonder) .haber-btn{display:none}
+  .haber-btn.bos,html.menu-acik .haber-btn,body:has(#panelOpen:not([hidden]) [data-haber-ver]) .haber-btn{display:none}
   .g-alt .btn,.bugun-basla{min-height:44px}
   body.odak-kip #open .card.odak-bu{--card:var(--bg);border:0;border-radius:0;background:none;box-shadow:none;padding:0 0 84px}
   body.odak-kip #open .card.odak-bu .head h3.title{font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.25;margin-top:8px}
