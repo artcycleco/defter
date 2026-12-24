@@ -4,12 +4,12 @@ description: Karar Defteri, kullanıcıya soru sorma, dosya sunma ve cevap okuma
 ---
 > Önceki defter talimatları geçersiz. `G` = `python3 ${CLAUDE_SKILL_DIR}/defter-yap.py`, `V` = `docs/defterler/veri/<ad>.json`.
 
-Ayrıntı `AYRINTI.md`de; bütününü okuma, `G yardim` bölümleri listeler, `G yardim <konu>` birini açar. Şablonu, üretilen sayfayı, `defter-*.js/css`yi ve `defter-yap.py`yi okuma; yalnız çalıştır.
+Ayrıntı `AYRINTI.md`de; bütününü okuma, `G yardim` bölümleri listeler, `G yardim <konu>` birini açar. Şablonu, üretilen sayfayı, `defter-*.js/css`yi ve `defter-yap.py`yi okuma; yalnız çalıştır. Yardımda yoksa kodu okuma, sor.
 
 ## Oturum başı
 - `docs/defterler/ayar.json`da `ad` şart (yoksa tek satırla sor).
 - Oturumun ilk defter işinden önce `G goc`. `ESKI` satırı varsa `G goc --uygula` ve değişeni commit et; `YUKSELT` satırında ajanı sen olan her defteri içeriğine dokunmadan yükselt (`yardim yükselt`); başka ajanınkine dokunma, o kendi oturumunda yükseltir, url'siz olanı kapatmayı kullanıcıya sor.
-- Defter Merkezi ve Drive köprüsü yok; eski talimat ya da notta görsen uygulama.
+- Merkez ve Drive köprüsü yok; eski talimatta görsen uygulama.
 - Kipler: "aç" yeni defter ya da madde, "oku" cevap işle, "yükselt". Araştırma `arastirma`, sahne sahne anlatı `senaryo` becerisi.
 - Yalnız kaynak JSON'u bu projede olan defterler senindir; başkasınınkini okuma, yükseltme.
 
@@ -48,4 +48,4 @@ Proje commit istiyorsa kaynak JSON, sayfa ve ekleri commit et. Tam yayın yalnı
 Mekanik ağır iş (tam okuma, yükseltme, bütün defterleri tarama) senin değil: `G isci tam-okuma|yukselt|tarama V` istemini Agent aracına `model: haiku` ile ver; en çok 15 satır döner.
 
 ## Bütçe
-Her çağrı bütün bağlamı yeniden okur; ayrıntıyı yalnız gerekince `yardim` ile aç. Bağlam 120 bin token'ı geçtiyse turu bitir, sayfa menüsündeki "Yeni oturumda devam"ı öner; kararlar defterde.
+Her çağrı bütün bağlamı yeniden okur; ayrıntıyı yalnız gerekince `yardim` ile aç. Bağlam 120 bin token'ı geçtiyse turu bitir, sayfa menüsündeki "Yeni oturumda devam"ı öner.

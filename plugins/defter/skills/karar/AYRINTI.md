@@ -58,6 +58,9 @@ Sayfa ince: maddeler sayfanın içinde; stil ve kod `defter-<özet>.css` ve `def
 - Görev: `steps` `[{"go": "nereye", "do": "ne yap", "see": "ne görürsün", "keep": "takılırsa"}]`, `deliver` ne getireceği. Satın alma görevi kendiliğinden onay gerektirmez; ama kart, adres, kimlik isteme.
 - Çoklu seçim: `"coklu": true`, `recv` liste olabilir, en çok 10 şık; why'a "İşaretlediğin kabul, işaretlemediğin ret".
 - Kullanıcının bilmeyebileceği terim ya sade sözle yazılır ya da `"terimler": {"terim": "tek cümle"}`e girer.
+- `tur` kalıpları: `+ K7 d @evethayir Soru?` (Evet, Hayır, Yapma); `+ K7 d @metin Başlık "şimdiki" -> "önerilen"`; `+ K7 d @ad Başlık? | Aday1 | Aday2 | Aday3`; `+ K7 d @renk Başlık? | Lacivert #1F3A5F* | Bordo #6B1F2A` (şıktaki `#kod` açıklamaya "Renk kodu" olarak girer, "Şimdiki renk kalsın" şıkkı eklenir).
+- Okuma sırası JSON'da `"once": ["R1", "R2"]`; `tur`da `  önce: R1, R2`. Rapora bağlı kararlar raporun ardında tek küme olur.
+- Senaryo dışa aktarımı: tam yayında üreteç `senaryo-<sürüm>.md`, `.fountain`, `-yazdir.html` ve `.json`'u ekler klasörüne yazar; PDF, yazdırma sayfasından tarayıcıyla alınır. Sahne metni ve sırası canlı belgeyle gider; dışa aktarım dosyaları yalnız tam yayında yenilenir.
 
 ## İsteğe bağlı alanlar
 - `risk`: yalnız para, yayın, silme, sözleşme gibi dışa dönük ya da geri alınamayan işte (`dis | icerik | geri | donulmez`). Riskli ve acil madde sayfada şık seçmeden tamamlanmaz.

@@ -15,7 +15,7 @@ for(const [ad,o] of cihaz){const r={},ilk=[],sec=[];
      "ilk ekranda kart":[...document.querySelectorAll('#open .card')].filter(e=>e.getBoundingClientRect().top<innerHeight).length,
      "JS belleği MB":performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):-1}},!!o.hasTouch))}
   if(k===0){await p.reload();await p.waitForTimeout(1200);Object.assign(r,await p.evaluate(()=>{const ilkK=document.querySelector('#open .card');return {"ikinci açılış: ilk kartın yeri px":ilkK?Math.round(ilkK.getBoundingClientRect().top+scrollY):-1,"ikinci açılış: ilk ekranda kart":[...document.querySelectorAll('#open .card')].filter(e=>e.getBoundingClientRect().top<innerHeight).length}}))}
-  const t=await p.evaluate(async()=>{const l=document.querySelector('#open .card .opts label:nth-child(2)');if(!l)return -1;const t0=performance.now();l.click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return performance.now()-t0});
+  const t=await p.evaluate(async()=>{const kb=document.querySelector('#open .card.kisa [data-kisa-ac]');if(kb){kb.click();await new Promise(r=>setTimeout(r,150))}const l=document.querySelector('#open .card .opts label:nth-child(2)');if(!l)return -1;const t0=performance.now();l.click();return performance.now()-t0});
   sec.push(t);await c.close()}
- r["ilk kart ms"]=Math.round(med(ilk));r["seçim tepkisi ms"]=+med(sec).toFixed(1);out[ad]=r}
+ r["ilk kart ms"]=Math.round(med(ilk));r["seçim JS ms"]=+med(sec).toFixed(1);out[ad]=r}
 console.log(JSON.stringify(out));await b.close()})();

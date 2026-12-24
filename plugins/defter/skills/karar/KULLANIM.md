@@ -427,3 +427,13 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | Kütüphaneler | Word, Excel ve 3D kütüphanesi yalnız o dosya açılınca iner | Yok |
 | İlk açılış (D204-D207) | Tek satırlık ipucu; ikinci açılıştan sonra amaç tek satır; öneri şeridi Bugün senden kutusunda; ayarlar menüde | Yok |
 
+## 35. Sürüm 74 ile gelenler: uzun listede sade kart, ucuz sahne
+
+| Ne | Nasıl | Ajana maliyeti |
+| --- | --- | --- |
+| Kısa kart (D209) | 15'ten fazla açık madde varsa kartlar başlık satırı olarak gelir; dokununca yalnız o kart açılır. Odak kipinde ve bağlantıyla gelince kart tam açılır | Yok |
+| Tek ayak düğmesi (D210) | Kartın altında yalnız Tamamla; Soru sor, Hayır, Açıklama iste ve Takıldım ⋯ menüsünde | Yok |
+| Tek satır gerekçe (D211) | Gerekçe bir satır görünür; dokununca ya da Enter ile tamamı açılır | Yok |
+| Sahne canlı (D217) | `sahne`, `sahne-ekle`, `sahne-sira` komutları canlı belge yazmasını basar; sahne metni ve sırası için tam yayın gerekmez | Tam yayın sayısı düşer |
+| Kalıp yardımı (D218) | `G yardim Kalıplar`: tur kalıpları, `@renk` ve `once` örnekleri; beceri "yardımda yoksa kodu okuma, sor" der | Kod okuma azalır |
+| Ölçüm bekçisi (D214) | `sinama/test-olcum.sh` sabit defterde düğüm, düğme, yükseklik ve süre eşiklerini denetler | Yok |

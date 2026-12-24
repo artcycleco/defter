@@ -1,4 +1,5 @@
 // sürüm 70 sayfa sınaması. Çalıştır: bash sinama/hepsi.sh <playwright-core klasörü> (ya da node v70/test70.js <çalışma klasörü> <playwright klasörü>; önce v70/kur.sh)
+const menu=async(p,id)=>{await p.evaluate(id=>{const d=document.querySelector('.card[data-id="'+id+'"] details.daha');if(d)d.open=true},id);await p.waitForTimeout(100)};   // 74 (D210): Soru sor, Açıklama iste, Takıldım menüde
 const S=process.argv[2];const {chromium}=require((process.argv[3]||process.env.PW_KLASOR)+'/node_modules/playwright-core');const path=require('path');const fs=require('fs');
 const KD=path.resolve(__dirname,'../..');
 let gec=0,kal=0;const ok=(c,t)=>{c?gec++:kal++;console.log((c?'GEÇTİ':'KALDI')+' '+t)};
@@ -73,12 +74,12 @@ for(const w of [1280,390]){
   await p.click('[data-done="F1"]');await p.waitForTimeout(1000);fa=await db(p,'cevap/F1a');const fb=await db(p,'cevap/F1b');
   ok(fa&&fa.doneAt&&fa.choice==='b'&&fb&&fb.doneAt&&fb.choice==='b'&&fb.ozet===oz.cevapOzeti({choice:'b',done:true}),w+' tek Tamamla iki alanı ayrı belge olarak tamamlar (boş alan önerilenle)');
   // ── 9) Açıklama iste, Soru, Takıldım: sendToClaude doğru metinle, karta çapalı
-  await p.click('.card[data-id="K2"] [data-sohbet="aciklama"]');await p.fill('.card[data-id="K2"] [data-sohbet-gir]','yavaş ne demek');await bl(p);await p.click('.card[data-id="K2"] [data-sohbet-gonder]');await p.waitForTimeout(500);
+  await menu(p,'K2');await p.click('.card[data-id="K2"] [data-sohbet="aciklama"]');await p.fill('.card[data-id="K2"] [data-sohbet-gir]','yavaş ne demek');await bl(p);await p.click('.card[data-id="K2"] [data-sohbet-gonder]');await p.waitForTimeout(500);
   g=await gon(p);ok(g.at(-1).text==='Açıklama iste: K2 Hız. yavaş ne demek'&&g.at(-1).anchor.path==='K2',w+' Açıklama iste: '+g.at(-1).text);
-  await p.click('.card[data-id="K2"] [data-hz="soru"]');await p.fill('[data-soru-gir="K2"]','Hızlı pahalı mı?');await bl(p);await p.click('[data-soru-kaydet="K2"]');await p.waitForTimeout(900);
+  await menu(p,'K2');await p.click('.card[data-id="K2"] [data-hz="soru"]');await p.fill('[data-soru-gir="K2"]','Hızlı pahalı mı?');await bl(p);await p.click('[data-soru-kaydet="K2"]');await p.waitForTimeout(900);
   g=await gon(p);ok(g.at(-1).text==='Soru: K2 Hız: Hızlı pahalı mı?',w+' Soru: '+g.at(-1).text);
   k2=await db(p,'cevap/K2');ok(k2&&(k2.sorular||[]).some(x=>x.q==='Hızlı pahalı mı?')&&k2.islenmedi===true,w+' soru cevap belgesine sorular olarak yazıldı');
-  await p.click('.card[data-id="T1"] [data-sohbet="takildim"]');await p.selectOption('.card[data-id="T1"] [data-sohbet-adim]','3');await p.fill('.card[data-id="T1"] [data-sohbet-gir]','kredi bitti');await bl(p);await p.click('.card[data-id="T1"] [data-sohbet-gonder]');await p.waitForTimeout(900);
+  await menu(p,'T1');await p.click('.card[data-id="T1"] [data-sohbet="takildim"]');await p.selectOption('.card[data-id="T1"] [data-sohbet-adim]','3');await p.fill('.card[data-id="T1"] [data-sohbet-gir]','kredi bitti');await bl(p);await p.click('.card[data-id="T1"] [data-sohbet-gonder]');await p.waitForTimeout(900);
   g=await gon(p);ok(g.at(-1).text==='Takıldım: T1 Kurulum, adım 3: kredi bitti',w+' Takıldım: '+g.at(-1).text);
   const t1=await db(p,'cevap/T1');ok(t1&&(t1.sorular||[]).some(x=>x.q==='adım 3: kredi bitti')&&t1.ozet===oz.cevapOzeti({sorular:['adım 3: kredi bitti']}),w+' Takıldım sorular olarak yazıldı, özet örnekle aynı biçimde');
   ok(!(await p.$('.card[data-id="K2"] [data-sohbet="takildim"]')),w+' Takıldım yalnız görevde');

@@ -948,13 +948,23 @@ def _sahne_uygula(veri, sid, alan, metin):
     return None
 
 
+def _sahne_canli(veri, veri_yolu):
+    """74 (D217): sahne degisikligi canli belgeyle gider; tam yayin yalniz yeni dosya ya da disa aktarim icin."""
+    if not veri.get("url"):
+        return ""
+    yol, uyari = canli_hazirla(veri, veri_yolu)
+    if not yol:
+        return "; " + "; ".join(uyari)
+    return "; yaz: " + _canli_yazma(veri, yol) + ("".join("; uyari: " + u for u in uyari) if uyari else "")
+
+
 def sahne(veri_yolu, sid, alan, metin):
     veri = oku(veri_yolu)
     h = _sahne_uygula(veri, sid, alan, metin)
     if h:
         sys.exit("sahne: " + h)
     yaz(veri_yolu, veri)
-    print("sahne %s: %s guncellendi" % (sid, alan))
+    print("sahne %s: %s guncellendi%s" % (sid, alan, _sahne_canli(veri, veri_yolu)))
 
 
 def sahne_toplu(veri_yolu, metin):
@@ -981,7 +991,7 @@ def sahne_toplu(veri_yolu, metin):
     if hata:
         sys.exit("sahne --toplu: hicbir sey yazilmadi\n  " + "\n  ".join(hata))
     yaz(veri_yolu, veri)
-    print("toplu sahne: %d degisiklik (%s)" % (len(yapilan), ", ".join(yapilan)))
+    print("toplu sahne: %d degisiklik (%s)%s" % (len(yapilan), ", ".join(yapilan), _sahne_canli(veri, veri_yolu)))
 
 
 def sahne_ekle(veri_yolu, bolum, sid, ad, sonra=None):
@@ -998,7 +1008,7 @@ def sahne_ekle(veri_yolu, bolum, sid, ad, sonra=None):
     k = next((j + 1 for j, x in enumerate(sh) if str(x.get("id")) == sonra), len(sh)) if sonra else len(sh)
     sh.insert(k, yeni)
     yaz(veri_yolu, veri)
-    print("sahne eklendi: %s (bolum %s, %d. sira)" % (sid, bolum, k + 1))
+    print("sahne eklendi: %s (bolum %s, %d. sira)%s" % (sid, bolum, k + 1, _sahne_canli(veri, veri_yolu)))
 
 
 def sahne_sira(veri_yolu, dizi):
@@ -1018,7 +1028,7 @@ def sahne_sira(veri_yolu, dizi):
     for b, p in zip(bl, yeni):
         b["sahneler"] = [hepsi[x] for x in p]
     yaz(veri_yolu, veri)
-    print("sahne sirasi: " + " | ".join(",".join(p) for p in yeni))
+    print("sahne sirasi: " + " | ".join(",".join(p) for p in yeni) + _sahne_canli(veri, veri_yolu))
 
 
 def uretim(veri_yolu, sid, arac, prompt, deneme, secim):
@@ -2020,7 +2030,7 @@ def canli_hazirla(veri, veri_yolu, durum=None, taban=None):
              "islendi": veri.get("islendi") or {}, "konular": veri.get("konular") or [],
              "rozet": {"durum": _kisa(durum or aj.get("durum") or "cevaplari isledi", 60), "bekleyen": _bekleyenler(veri, cev), "at": _simdi()}}
     s = veri.get("senaryo")
-    if isinstance(s, dict) and s.get("tur") == "plan":   # plan kipi: sira, ozet ve yanitlar tam yayin beklemeden gider
+    if isinstance(s, dict) and (s.get("bolumler") or s.get("tur") == "plan"):   # 74 (D217): her senaryo kipinde sahne, sira ve yanitlar tam yayin beklemeden gider
         sd = _senaryo_sd(s)
         sd["surumler"] = [str(g.get("surum")) for g in s.get("gunluk") or [] if g.get("surum")]
         belge["senaryo"] = sd

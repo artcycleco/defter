@@ -51,7 +51,7 @@ G goster VERI.json S4
 | `... uretim: N kayit kaynaga islendi` | Hiçbir şey |
 | `SIRA önerilen sahne sırası` | Uygunsa satırdaki `sahne-sira`; değilse ✎ madde |
 
-4. **Görsel:** kare ve storyboard `sahne S4 kare` ya da maddenin `ekler`i; görünüş kararı `G yardim görünüş` kuralıyla. Yeni kare dosyası tam yayın ister.
+4. **Görsel:** kare ve storyboard `sahne S4 kare` ya da maddenin `ekler`i; görünüş kararı `G yardim görünüş` kuralıyla. Sahne komutları canlı belge yazmasını basar; sahne metni ve sırası için tam yayın yok. Yeni kare dosyası: dosya deposu (`G yardim dosya`) ya da tam yayın.
 
 ## Kurallar
 - Tam metni maddeye, rapora ya da sohbete kopyalama; Senaryo sekmesi ve md dosyası taşır.
