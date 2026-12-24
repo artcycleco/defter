@@ -55,7 +55,10 @@ def sablon_metni(yol=None):
     for m in re.findall(r"/\*@([\w.-]+\.css)\*/|//@([\w.-]+\.js)", s):
         ad = m[0] or m[1]
         isaret = ("/*@%s*/" % ad) if m[0] else ("//@%s" % ad)
-        s = s.replace(isaret, io.open(yol.parent / ad, encoding="utf-8").read().rstrip("\n"), 1)
+        icerik = io.open(yol.parent / ad, encoding="utf-8").read().rstrip("\n")
+        if m[0]:
+            icerik = re.sub(r"/\*.*?\*/\n?", "", icerik, flags=re.S)   # aciklamalar yalniz kaynakta kalir
+        s = s.replace(isaret, icerik, 1)
     return s
 
 

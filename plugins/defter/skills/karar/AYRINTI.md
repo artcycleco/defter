@@ -133,6 +133,7 @@ Sayfada görevler en üstte kendi grubunda, kapalı başlar ("7 görev" ve altı
 ## Canlı belge
 `tur` her çağrıda `.merkez/<ad>/canli.json`'ı hazırlar; ajan onu ArtifactData `set`, collection `ajan`, doc_id `canli` ile yazar (yalnız ajan yazar).
 - İçerik: `taban` (son tam yayındaki maddelerin özeti; sayfada `D.taban`), `surum`, `at`, `items` (tabana göre yeni ya da değişen maddelerin tamamı, birikimli), `sil` (tabandan sonra kapananlar), `islendi` haritası, `rozet` (`durum`, `bekleyen`, `at`).
+- `kararlar`: Bitti'deki karar günlüğüne son dosyadan sonra eklenenler. Eski kararlar `ekler/<ad>/kararlar-<özet>.json` dosyasında gider (haritada görürsen aynen ver; sen yazma, açma). Kullanıcı geçmiş görünmesin derse kaynağa `"ayarlar": {"kararGunlugu": false}`.
 - Sayfa belgeyi dinler, yeniden yüklenmeden uygular, yazılan metne dokunmaz; taban tutmazsa yok sayar.
 - Tam yayın (`uret`) tabanı ve birikimi sıfırlar. Birikim 150 KB'ı geçerse, yeni ek dosya varsa ya da taban yoksa (defter 70 ile yayınlanmadıysa) `tur` "tam yayin gerekli" der.
 

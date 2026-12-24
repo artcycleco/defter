@@ -448,3 +448,14 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | Satır listesi | Kısa kartta tür simgesi, iki satır başlık ve altında önerin ya da kullanıcının seçtiği | Yok |
 | İki sütun | 1100 pikselden geniş masaüstünde liste solda, seçili kart sağda; j ve k gezdirir. Ayarlar, Kartlar'dan kapanır; kaynakta `"ayarlar": {"ikiSutun": false}` | Yok |
 | Haber düğmesi | Gönderilecek cevap yokken susar, varken sayısını yazar | Yok |
+
+## 37. Sürüm 76 ile gelenler: sade menü, karar günlüğü
+
+| Ne | Nasıl | Ajana maliyeti |
+| --- | --- | --- |
+| Sade menü | Beş ana satır: Açık, Sırayla cevapla, Bitti, Ajana madde ekle, Ayarlar. Kalanı "Diğer" altında üç başlıkta | Yok |
+| Bitti, karar günlüğü | Üstte ajanın henüz işlemediği cevaplar, altında ay ay eski kararlar: soru, cevap, ajanın yaptığı. Arama ve konu süzgeci var | Yok: ayrı `kararlar-<özet>.json` dosyasında, sayfanın içinde değil |
+| Yeniden konuşalım | Eski kararın altındaki düğme, "Ajana madde ekle" kutusunu o kararla doldurur | Yok |
+| Senaryo ve plan iki sütun | Masaüstünde sahne ya da paylaşım listesi solda, seçileni sağda | Yok |
+
+Geçmiş kararlar defteri açabilen herkese görünür. İstemeyen kaynakta `"ayarlar": {"kararGunlugu": false}` yazar.
