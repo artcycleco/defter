@@ -1,4 +1,4 @@
-{"id": "d70", "title": "Deneme 70; güvenilir okuma", "agent": "Sınama", "date": "2026-10-15", "purpose": "Sürüm 70 sayfa sınaması", "url": "https://claude.ai/artifact/deneme70", "items": [
+{"id": "d70", "title": "Deneme 70; güvenilir okuma", "agent": "Sınama", "date": "2026-10-15", "purpose": "Sürüm 70 sayfa sınaması", "ayarlar": {"ikiSutun": false}, "url": "https://claude.ai/artifact/deneme70", "items": [
 {"id": "K1", "priority": 1, "type": "design", "title": "✎ Film türü", "why": "Tür seç.", "options": [{"v": "a", "t": "Belgesel"}, {"v": "b", "t": "Kurgu"}], "rec": "Belgesel", "recv": "a"},
 {"id": "K2", "priority": 2, "type": "tech", "title": "⚙ Hız", "why": "Hız.", "options": [{"v": "h", "t": "Hızlı"}, {"v": "y", "t": "Yavaş"}], "rec": "Hızlı", "recv": "h"},
 {"id": "K3", "priority": 2, "type": "design", "title": "✎ Müzik olsun mu?", "why": "Müzik.", "options": [{"v": "a", "t": "Evet"}, {"v": "b", "t": "Hayır"}], "rec": "Evet", "recv": "a"},

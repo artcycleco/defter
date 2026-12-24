@@ -7,7 +7,7 @@ gec=0; kal=0; ok(){ if eval "$1"; then gec=$((gec+1)); echo "GEÇTİ $2"; else k
 madde(){ python3 - $1 $2 <<'P'
 import sys,json
 n=int(sys.argv[2]);uzun="Bu gerekçe kasıtlı olarak uzun yazıldı; tek satıra sığmaz ve kartta kırpılmış görünmesi gerekir. "*4
-v={"id":sys.argv[1].split('/')[-1][:-5],"title":"T","agent":"a","date":"2026-12-24","purpose":"p",
+v={"id":sys.argv[1].split('/')[-1][:-5],"title":"T","agent":"a","date":"2026-12-24","purpose":"p","ayarlar":{"ikiSutun":False},
    "items":[{"id":"K%d"%i,"type":"design","priority":3,"title":"Karar %d"%i,"why":uzun,"options":["Bir","İki"],"rec":"Bir"} for i in range(1,n+1)]}
 json.dump(v,open(sys.argv[1],'w'),ensure_ascii=False)
 P

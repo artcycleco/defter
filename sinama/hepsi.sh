@@ -14,3 +14,4 @@ bash $B/test-72.sh $PW 2>&1 | tail -1
 bash $B/test-73.sh $PW 2>&1 | tail -1
 bash $B/test-olcum.sh $PW 2>&1 | tail -1
 bash $B/test-74.sh $PW 2>&1 | tail -1
+bash $B/test-75.sh $PW 2>&1 | tail -1

@@ -135,7 +135,7 @@
     <button type="button" data-git="acil" style="--i:2"><small>03</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M12 7.5v5.5 M12 16.3v.4" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg><b class="nokta" id="mAcilNokta" hidden></b></i><span>Acil</span><em id="mAcil"></em></button>
     <button type="button" data-git="ekle" style="--i:3"><small>04</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M12 7.5v9 M7.5 12h9" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span>Ajana madde ekle</span></button>
     <button type="button" data-git="ayar" style="--i:4"><small>05</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M12 7v1.4 M12 15.6V17 M7 12h1.4 M15.6 12H17 M8.5 8.5l1 1 M14.5 14.5l1 1 M8.5 15.5l1-1 M14.5 9.5l1-1 M14.2 12a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span>Ayarlar</span></button>
-    <button type="button" data-git="odak" style="--i:5"><small>06</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M12 7.2a4.8 4.8 0 1 1 0 9.6a4.8 4.8 0 1 1 0-9.6 M12 11a1 1 0 1 1 0 2a1 1 0 1 1 0-2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span>Odak modu</span></button>
+    <button type="button" data-git="odak" style="--i:5"><small>06</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M12 7.2a4.8 4.8 0 1 1 0 9.6a4.8 4.8 0 1 1 0-9.6 M12 11a1 1 0 1 1 0 2a1 1 0 1 1 0-2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span>Sırayla cevapla</span></button>
     <button type="button" data-git="toplu" style="--i:6"><small>07</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M7.5 8.5h2v2h-2z M7.5 13.5h2v2h-2z M12 9.5h4.5 M12 14.5h4.5" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span>Toplu cevap</span></button>
     <button type="button" data-git="kilavuz" style="--i:7"><small>08</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M7 8c2-1 3.5-1 5 .5 1.5-1.5 3-1.5 5-.5v8.5c-2-1-3.5-1-5 .5-1.5-1.5-3-1.5-5-.5z M12 8.5V17" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span>Nasıl çalışır</span></button>
   </nav>
@@ -159,6 +159,7 @@
     <label class="anahtar"><input type="checkbox" data-ayar="onerimAcik"><span>Önerimi baştan göster</span></label>
     <label class="anahtar"><input type="checkbox" data-ayar="raporKatla"><span>Uzun raporları katla</span></label>
     <label class="anahtar"><input type="checkbox" data-ayar="tamamlaGit" data-acik="siradaki" data-kapali="yerinde"><span>Tamamlayınca sıradakine geç</span></label>
+    <label class="anahtar iki-sutun-ayar"><input type="checkbox" data-ayar="ikiSutun"><span>Masaüstünde liste solda, seçili kart sağda</span></label>
     <label class="anahtar"><input type="checkbox" data-ayar="kaydir"><span>Kaydırarak cevap (telefonda sağa Tamamla, sola Sonra)</span></label>
     <label class="anahtar"><input type="checkbox" data-ayar="sessiz"><span>Sessiz saatler (22.00 ile 08.00 arası bildirim ve sayı yok)</span></label>
   </div>
@@ -175,12 +176,12 @@
     <label class="yol-ayar"><span>Başka tür (virgülle)</span><span class="yol-kok"><input type="text" id="kendinGir" spellcheck="false" autocomplete="off"></span></label>
   </div>
   <div class="ayar-bolum"><h4>Düğmeler</h4>
-    <label class="anahtar"><input type="checkbox" data-ayar="dikte"><span>Sesle yaz (🎙)</span></label>
-    <label class="anahtar"><input type="checkbox" data-ayar="takvim"><span>Takvime ekle (📅)</span></label>
+    <label class="anahtar"><input type="checkbox" data-ayar="dikte"><span>Sesle yaz</span></label>
+    <label class="anahtar"><input type="checkbox" data-ayar="takvim"><span>Takvime ekle</span></label>
   </div>
 </div>
 
-<div class="odak-bar" id="odakBar" hidden><button type="button" data-odak="-1" aria-label="Önceki madde">‹ <span class="etk">Önceki</span></button><span class="sayac" id="odakSayac"></span><button type="button" data-odak="1" aria-label="Sonraki madde"><span class="etk">Sonraki</span> ›</button><button type="button" data-odak="cik" aria-label="Odaktan çık">✕</button></div>
+<div class="odak-bar" id="odakBar" hidden><button type="button" data-odak="-1" aria-label="Önceki madde">‹ <span class="etk">Önceki</span></button><span class="akis-yer" aria-hidden="true"></span><button type="button" data-odak="1" aria-label="Atla, sıradaki madde"><span class="etk">Atla</span> ›</button></div>
 <div class="toplu-bar" id="topluBar" hidden><b id="topluSayi">0 seçili</b><button type="button" class="btn" data-toplu-is="oneri">Öneriyle tamamla</button><button type="button" class="btn ghost" data-toplu-is="tamam">Tamam</button><button type="button" class="btn ghost" data-toplu-is="sonra">Sonraya at</button><button type="button" class="btn ghost" data-toplu-is="hepsi">Hepsini seç</button><button type="button" class="btn ghost" data-toplu-is="cik">Bitir</button></div>
 <div class="palet-ortu" id="paletOrtu" hidden><div class="palet" role="dialog" aria-modal="true" aria-label="Ara ve git"><input id="paletGir" type="search" placeholder="Madde, sayfa ya da komut ara" aria-label="Ara" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="paletListe"><ul id="paletListe" role="listbox"></ul><div class="palet-alt">↑ ↓ seç · Enter git · Esc kapat</div></div></div>
 <div class="ozet-ortu" id="ozetOrtu" hidden><div class="ozet-kutu" role="dialog" aria-modal="true" aria-label="Haftalık karar özeti"><h4>Haftalık karar özeti</h4><pre id="ozetMetin"></pre><div class="row"><button type="button" class="btn ghost" data-ozet="kopyala">Kopyala</button><button type="button" class="btn ghost" data-ozet="indir">İndir (.md)</button><button type="button" class="btn" data-ozet="kapat">Kapat</button></div></div></div>
@@ -189,7 +190,7 @@
 <div class="tuval" id="tuval" role="dialog" aria-modal="true" aria-label="Görsel ve çizim" tabindex="-1" hidden>
   <div class="arac">
     <span class="medya-bilgi"><span class="medya-sayac" id="medyaSayac"></span><span class="medya-ad" id="medyaAd"></span><input id="medyaAdGir" aria-label="Bu dosyanın adı" title="Adını değiştir" hidden></span>
-    <span class="zoom-arac"><button type="button" data-ciz="zoom-" title="Uzaklaş (Ctrl -)" aria-label="Uzaklaş">−</button><button type="button" data-ciz="zoom0" id="zoomDeger" title="Sığdır (Ctrl 0)">100%</button><button type="button" data-ciz="zoom+" title="Yakınlaş (Ctrl +)" aria-label="Yakınlaş">+</button><button type="button" data-ciz="el" id="elBtn" hidden>✋ Kaydır</button></span>
+    <span class="zoom-arac"><button type="button" data-ciz="zoom-" title="Uzaklaş (Ctrl -)" aria-label="Uzaklaş">−</button><button type="button" data-ciz="zoom0" id="zoomDeger" title="Sığdır (Ctrl 0)">100%</button><button type="button" data-ciz="zoom+" title="Yakınlaş (Ctrl +)" aria-label="Yakınlaş">+</button><button type="button" data-ciz="el" id="elBtn" hidden>Kaydır</button></span>
     <span class="ciz-arac">
     <span class="renk-hizli" id="renkHizli"></span>
     <button type="button" class="ikon" data-ciz="palet" id="paletBtn" aria-expanded="false" aria-controls="renkPaneli" title="Renkler, kalınlık, fosforlu kalem" aria-label="Renkler ve kalınlık"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -207,7 +208,7 @@
   <div class="sahne"><button class="medya-ok sol" data-ciz="onceki" title="Önceki (←)" aria-label="Önceki" hidden>‹</button><button class="medya-ok sag" data-ciz="sonraki" title="Sonraki (→)" aria-label="Sonraki" hidden>›</button><div class="alan"><div class="medya" id="medyaKutu"></div><div class="tuval-sar"><canvas id="tuvalKanvas"></canvas></div></div></div>
   <div class="tuval-alt">
     <label class="tuval-soru" for="tuvalNot" id="tuvalSoru"></label>
-    <div class="not-sar"><textarea id="tuvalNot" data-tuvalnot="1" rows="2" placeholder="Bu dosyaya notun; maddenin notu kartta ayrı durur"></textarea><button type="button" class="dikte" data-dikte="tuvalNot" title="Sesle yaz" aria-label="Sesle yaz">🎙</button></div>
+    <div class="not-sar"><textarea id="tuvalNot" data-tuvalnot="1" rows="2" placeholder="Bu dosyaya notun; maddenin notu kartta ayrı durur"></textarea><button type="button" class="dikte" data-dikte="tuvalNot" title="Sesle yaz" aria-label="Sesle yaz"><svg class="mik" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button></div>
     <div class="igne-liste" id="igneListe"></div>
     <span class="tuval-kayit" id="tuvalKayit"></span>
   </div>
@@ -229,6 +230,7 @@
     <button class="tab" id="tabDone" role="tab" aria-selected="false" data-sekme="done">Bitti <small id="doneCount"></small></button>
   </div>
   <div id="panelOpen" role="tabpanel" aria-labelledby="tabOpen"><h2 class="gizli">Cevaplanacak maddeler</h2>
+  <div class="akis-ust" id="akisUst" hidden><button type="button" data-odak="cik">‹ Liste</button><span class="akis-ray" aria-hidden="true"><i id="akisCizgi"></i></span><span class="sayac" id="odakSayac" aria-live="polite"></span></div>
   <div class="geri-serit" id="geriSerit" hidden></div>
   <div class="strip" id="strip" hidden></div>
   <div id="open"></div>

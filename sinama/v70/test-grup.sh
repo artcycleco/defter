@@ -3,7 +3,7 @@ KOK=$(cd "$(dirname "$0")/../.." && pwd); S=${S:-$(mktemp -d)}; mkdir -p $S/v70
 # Konu gruplari ve okuma sirasi (Atolye D149-D152). Calistir: bash test-grup.sh <playwright-core node_modules klasorunun ustu> [beceri klasoru]
 T=${1:?playwright-core kurulu klasor}; B=${2:-$(cd "$(dirname "$0")/../../plugins/defter/skills/karar" && pwd)}; G="python3 $B/defter-yap.py"
 H0=$(cd "$(dirname "$0")" && pwd); D=$(mktemp -d); mkdir -p $D/docs/defterler/veri; cd $D; echo '{"ad":"U"}' > docs/defterler/ayar.json
-echo '{"id":"g","title":"Grup","agent":"a","date":"2026-12-08","purpose":"p","items":[]}' > docs/defterler/veri/g.json
+echo '{"id":"g","title":"Grup","ayarlar":{"ikiSutun":false},"agent":"a","date":"2026-12-08","purpose":"p","items":[]}' > docs/defterler/veri/g.json
 gec=0; kal=0; ok(){ if eval "$1"; then gec=$((gec+1)); echo "GEÇTİ $2"; else kal=$((kal+1)); echo "KALDI $2"; fi; }
 o=$($G tur docs/defterler/veri/g.json <<'S' 2>&1
 @ donanim Donanım [donanim]
