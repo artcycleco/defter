@@ -77,7 +77,7 @@ ok 'py "assert r[\"sira\"]==\"U2 U3 U1 R1 K1 K2 K3 K4\",r[\"sira\"]"' "siralama:
 ok 'py "assert r[\"gorevSira\"]==\"U2 U3 U1\",r[\"gorevSira\"]"' "gorevler: acil, sonra terminli, sonra digerleri"
 ok 'py "assert r[\"say\"]==\"3\" and not r[\"dugme\"],r"' "uc goreve kadar grup kapanmaz, hepsi gorunur"
 ok 'py "assert r[\"kume\"]==[True,True] and not r[\"onceOku\"]"' "kumedeki kararda 'Önce oku' tekrari yok"
-ok 'py "assert not r[\"recSerit\"] and not r[\"hayir\"] and r[\"hizliNot\"]==[\"none\",\"flex\"],r"' "karar kartinda Önerim seridi ve Hayır yok; hazir notlar yalniz yazarken"
+ok 'py "assert not r[\"recSerit\"] and not r[\"hayir\"] and r[\"hizliNot\"]==0,r"' "karar kartinda Önerim seridi ve Hayır yok; hazir not kendiliginden cikmaz"
 ok 'py "assert r[\"pill\"]==[\"Acil\",\"22 Ara · geçti\"] or (len(r[\"pill\"])==2 and r[\"pill\"][0]==\"Acil\"),r[\"pill\"]"' "kart basliginda etiket yalniz gerekince"
 ok 'py "assert r[\"serit\"]==4 and r[\"seritBitti\"]==4"' "Önerilerle bitir seridi 4 karari onerisiyle tamamlar"
 ok 'py "assert r[\"hepsi\"]==\"2\""' "iki gorselli kartta hepsini indir"
@@ -115,7 +115,7 @@ R2=$(cd $T && node "$H0/v72/test72-tek.cjs" $T $C $D/docs/defterler/u.html 2>&1 
 py2(){ python3 -c "import json;r=json.load(open('$D/r2.json'));$1"; }
 ok 'py2 "assert r[\"ilk\"].startswith(\"R2 K5 K7\"),r[\"ilk\"]"' "gruplamasiz: acil karar raporuyla en ustte kume olur"
 ok 'py2 "assert r[\"sonra\"].endswith(\"K7\") and r[\"kumeK7\"]==False,r"' "sona atilan karar kumeden cikar, sona gider"
-ok 'py2 "assert \"K8\" not in r[\"serit\"] and \"K5\" not in r[\"serit\"],r[\"serit\"]"' "riskli ve acil karar Önerilerle bitir seridine girmez"
+ok 'py2 "assert \"Sonra?\" in r[\"serit\"] and \"Riskli\" not in r[\"serit\"] and \"Acil\" not in r[\"serit\"],r[\"serit\"]"' "riskli ve acil karar Önerilerle bitir seridine girmez"
 # ice-al: taban farkli canli da islendi kaydini getirir
 python3 - <<'P'
 import json;c=json.load(open('canli.json'));c['taban']='baska';json.dump(c,open('canli2.json','w'))

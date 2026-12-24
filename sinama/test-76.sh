@@ -69,7 +69,7 @@ ok 'py "assert r[\"ara\"]==[\"K7\"],r[\"ara\"]"' "arama Turkce buyuk harfle de b
 ok 'py "assert r[\"konular\"]==[\"Bütün konular\",\"Metin\",\"Renk\"] and r[\"konuSuz\"]==30,r"' "konuya gore suzulur"
 ok 'py "assert r[\"canli\"]==[\"Z9\",1,\"61\"],r[\"canli\"]"' "ajan kapatinca kayit yenilemeden gelir, acik kayit acik kalir"
 ok 'py "k=r[\"konus\"];assert \"kararını yeniden konuşalım: Eski karar\" in k[0] and k[1:]==[True,\"addTitle\"],k"' "Yeniden konusalim ajana madde kutusunu doldurur"
-ok 'py "assert r[\"yeni\"]==[True,\"Evet\"] and r[\"geriAc\"]==1 and r[\"acildi\"],r"' "islenmemis cevap ustte satir; acilinca Geri ac calisir"
+ok 'py "assert r[\"yeni\"]==[True,\"Evet\"] and r[\"geriAc\"]==[1,True,1] and r[\"acildi\"],r"' "islenmemis cevap ustte satir; acilinca ayni ekranda duzenlenir, Geri ac menude"
 ok 'py "assert r[\"hataYazisi\"]==1 and r[\"yenidenIndi\"]==40,r"' "dosya inmezse yazar, yeniden denenir"
 ok 'py "l=r[\"surukle\"];assert l.index(\"A3\")<l.index(\"A1\"),l"' "secili satir da suruklenir"
 ok 'py "assert r[\"menu\"]==[\"Ara\",\"Toplu cevap\",\"Yalnız acil\",\"Dışa aktar\",\"Yeni oturumda devam\",\"Ayarlar\",\"Yardım\"] and r[\"disa\"]==5,r"' "menu yedi satir; kopyala ve indir isleri Dışa aktar altinda"

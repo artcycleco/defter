@@ -10,7 +10,7 @@ r.kume=await p.$$eval('.card[data-id="K1"], .card[data-id="K2"]',a=>a.map(e=>e.c
 r.onceOku=await p.$$eval('.card[data-id="K1"] .once-oku, .card[data-id="K2"] .once-oku',a=>a.length);
 r.recSerit=await p.$$eval('.card[data-id="K1"] .rec.acik',a=>a.length);
 r.hayir=await p.$$eval('.card[data-id="K1"] [data-hz="hayir"]',a=>a.length);r.raporHayir=await p.$$eval('.card[data-id="R1"] [data-hz="hayir"]',a=>a.length);
-r.hizliNot=await p.$$eval('.card[data-id="K1"] textarea[data-note]',async a=>{const k=a[0].closest('.not-sar').querySelector('.hazir'),g=()=>getComputedStyle(k).display;const o=g();a[0].focus();const s=g();a[0].blur();return [o,s]});
+r.hizliNot=await p.$$eval('.hazir',a=>a.length);
 r.pill=await p.$$eval('#open .card .head .pill',a=>a.map(e=>e.textContent));
 r.hepsi=await p.$eval('.card[data-id="K2"] [data-hepsi-indir] span',e=>e.textContent).catch(()=>'');
 r.gorevSira=await p.$$eval('#open > .card',a=>a.map(e=>e.dataset.id).filter(x=>/^U/.test(x)).join(' '));
@@ -34,7 +34,7 @@ r.silgi=sil;
 await p.click('#paletBtn');await p.waitForTimeout(150);r.paletAcik=await p.evaluate(()=>!document.getElementById('renkPaneli').hidden);
 await p.click('#rpRenkler [data-renk="#2F7BFF"]');await p.waitForTimeout(150);r.palet=[await p.$eval('#renkHizli .renk',e=>e.dataset.renk),await p.evaluate(()=>document.getElementById('renkPaneli').hidden)];await p.keyboard.press('Escape');await p.waitForTimeout(300);
 // öneri şeridi
-await p.click('[data-oneri-serit]');await p.waitForTimeout(200);r.serit=await p.$$eval('.oneri-serit li',a=>a.length);
+await p.click('[data-oneri-serit]');await p.waitForTimeout(200);r.serit=await p.$$eval('#oneriListe li',a=>a.length);
 await p.click('[data-oneri-onay]');await p.waitForTimeout(300);r.seritBitti=await p.$$eval('#done .card',a=>a.filter(e=>['K1','K2','K3','K4'].includes(e.dataset.id)).length);
 {const c2=await b.newContext({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});await c2.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{const m=document.createElement('meta');m.name='viewport';m.content='width=device-width, initial-scale=1';document.head.appendChild(m)}));
   const p2=await c2.newPage();await p2.goto('file://'+H);await p2.waitForTimeout(800);r.ipad=await p2.evaluate(()=>[getComputedStyle(document.getElementById('dok')).position,Math.round(document.getElementById('open').getBoundingClientRect().width)]);await c2.close()}

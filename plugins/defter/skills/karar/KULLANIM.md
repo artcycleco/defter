@@ -455,16 +455,22 @@ Ekranda tek dolu düğme, üç yazı boyu, kutu yerine ince çizgi. Açıklama y
 | --- | --- | --- |
 | Alt çubuk | Artı (ajana yaz), Cevapla, Gönder. Gönder yalnız gidecek cevap varken görünür. Masaüstünde üst çubukta durur | Yok |
 | Liste | Telefonda ve iPad'de her madde bir satırdır; dokununca tam ekranda açılır. Kırmızı nokta acil, turuncu nokta yeni ya da değişmiş. Dörtten çok görev varsa ilk üçü görünür | Yok |
-| Tek madde | Üstte kapat, ileri, geri ve üç nokta; altta not çubuğu ve tek düğme: Atla, Tamam, Okudum ya da Yaptım | Yok |
-| Üç nokta | Simge ve tek kelime: Soru sor, Açıkla, Sonra, Gerekçe, Bağlantı, Gereksiz. Madde numarası da burada | Yok |
+| Tek madde | Üstte kapat, ileri, geri ve üç nokta; altta not çubuğu ve tek düğme. Düğmenin yazısı ne yapacağını söyler: Öneriyle (önerin seçilir), Tamam, Okudum, Yaptım ya da Atla | Yok |
+| Üç nokta | Simge ve tek kelime: Soru sor, Sonra, Gerekçe, Bağlantı, Bunu sorma; görevde Takıldım. Madde numarası da burada. Ayrı "Açıkla" yok; Claude'a sorulabiliyorsa Soru sor sayfada cevap verir, yetmezse ajana gönderir | Yok |
 | Menü | Ara, Toplu cevap, Yalnız acil, Dışa aktar, Yeni oturumda devam, Ayarlar, Yardım. Açık madde sınırı aşılınca "Eskileri arşivlet" eklenir | Yok |
 | Bitti, karar günlüğü | Üstte ajanın henüz işlemediği cevaplar, altında ay ay eski kararlar: soru, cevap, ajanın yaptığı | Yok: ayrı `kararlar-<özet>.json` dosyasında, sayfanın içinde değil |
+| Cevabını değiştir | Bitti'de satıra dokununca madde aynı ekranda, seçili cevabıyla açılır; Geri aç üç noktada | Yok |
+| Önerilerle bitir | Alttan açılan liste: soru ve önerin; tek düğme hepsini kabul eder. Acil ve riskli maddeler girmez | Yok |
+| Geri al | Her toplu ya da tek işlemden sonra altta aynı şerit | Yok |
+| Yarım form | Bir alan boşsa tamamlanmaz, sayfa boş alanı gösterir. Bütün alanlar boşsa düğme Öneriyle'dir | Yok |
+| Arama | Önce maddeler, sonra sayfalar ve eski kararlar; şıklarda ve metinde de arar | Yok |
+| Ajana yazdıkların | Kullanıcının açtığı istekler Açık sayısına girmez, listenin altında ayrı durur | Yok |
 | Yeniden konuşalım | Eski kararın altındaki düğme, "Ajana yaz" kutusunu o kararla doldurur | Yok |
-| Senaryo ve plan iki sütun | Masaüstünde sahne ya da paylaşım listesi solda, seçileni sağda | Yok |
+| Senaryo ve plan | Masaüstünde liste solda, seçilen sağda; telefonda satıra dokununca tam ekran. Altta ataş, not ve (planda) Onayla; sırayı değiştirmek ve Yayınladım üç noktada | Yok |
 
 "Ajana haber ver" düğmesinin adı artık **Gönder**. "Önerilenleri kabul et" kalktı; aynı işi "Önerilerle bitir" ve Toplu cevap yapar.
 
-Eski kararlar kapalı gelir, çünkü defteri açabilen herkes onları okur. Bitti'deki "Aç" ajana istek bırakır; ajan `~ kararGunlugu=true` ile açar.
+Eski kararlar kapalı gelir, çünkü defteri açabilen herkes onları okur. Bitti'deki "Ajandan iste" istek bırakır; ajan `~ kararGunlugu=true` ile açar.
 
 "Nota yaz" diyen bir şık notsuz tamamlanırsa sayfa bir kez hatırlatır; ikinci basış geçer. Kaynakta şıkka `"not": true` yazmak da aynı işi görür.
 

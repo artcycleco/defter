@@ -153,10 +153,13 @@
   <textarea id="addTitle" rows="4" placeholder="Soru, istek ya da fikir" aria-label="Ajana yaz"></textarea>
   <button class="btn" id="addBtn" type="button">Ekle</button>
 </div></div>
+<div class="ortu" id="oneriOrtu" hidden><div class="yaprak oneri-yaprak" role="dialog" aria-modal="true" aria-label="Önerilerle bitir">
+  <div class="yaprak-bas"><b>Önerilerle bitir</b><button type="button" class="ikon-btn" data-yaprak-kapat data-ik="hayir" aria-label="Kapat"></button></div>
+  <ul id="oneriListe"></ul><div class="yaprak-alt"><button type="button" class="btn" id="oneriOnay" data-oneri-onay></button></div>
+</div></div>
 <div class="ortu" id="ayarOrtu" hidden><div class="yaprak ayar-panel" id="ayarPanel" role="dialog" aria-modal="true" aria-label="Ayarlar">
   <div class="yaprak-bas"><b>Ayarlar</b><button type="button" class="ikon-btn" data-yaprak-kapat data-ik="hayir" aria-label="Kapat"></button></div>
   <div class="ayar-bolum"><h4>Yazı boyu</h4><div class="ayar-cipler" id="fsSec"></div><button class="chip" id="fsBtn" hidden>Aa</button></div>
-  <div class="ayar-bolum"><h4>Göster</h4><div class="ayar-cipler"><span id="filters"></span><button class="chip" id="onlyUrgent" aria-pressed="false">Acil</button></div></div>
   <div class="ayar-bolum">
     <label class="anahtar iki-sutun-ayar"><input type="checkbox" data-ayar="ikiSutun"><span>İki sütun</span></label>
     <label class="anahtar"><input type="checkbox" data-ayar="onerimAcik"><span>Önerimi göster</span></label>
@@ -167,6 +170,7 @@
     <label class="anahtar"><input type="checkbox" data-ayar="sessiz"><span>Gece sessiz (22.00 ile 08.00)</span></label>
   </div>
   <details class="gelismis"><summary>Gelişmiş</summary>
+    <div class="ayar-bolum"><h4>Listede göster</h4><div class="ayar-cipler"><span id="filters"></span></div><button class="chip" id="onlyUrgent" aria-pressed="false" hidden>Acil</button></div>
     <div class="ayar-bolum"><h4>Hazır notlar</h4><input type="text" id="hazirGir" aria-label="Hazır notlar, virgülle ayır" spellcheck="false" autocomplete="off"></div>
     <div class="ayar-bolum"><h4>Ajan bunları sormasın</h4><div id="kendinSec"></div><input type="text" id="kendinGir" placeholder="Başka tür, virgülle" aria-label="Ajanın sormayacağı başka tür, virgülle" spellcheck="false" autocomplete="off"></div>
     <div class="ayar-bolum"><h4>Projenin bilgisayardaki klasörü</h4><input type="text" id="yerelKok" placeholder="C:\Users\adın\projeler\proje" aria-label="Projenin bilgisayardaki klasörü" spellcheck="false" autocomplete="off"></div>
@@ -189,7 +193,7 @@
   <p class="dip"><span id="agent"></span> · <span id="date"></span> · <span id="butceBilgi"></span>Şablon <span id="surumNo"></span><br><span id="storeInfo"></span></p>
 </div></div>
 
-<div class="toplu-bar" id="topluBar" hidden><button type="button" class="ikon-btn" data-toplu-is="cik" data-ik="hayir" aria-label="Bitir"></button><button type="button" class="duz" data-toplu-is="hepsi"><b id="topluSayi" aria-label="seçili sayısı">0</b> Hepsi</button><button type="button" class="btn ghost" data-toplu-is="sonra">Sonra</button><button type="button" class="btn ghost" data-toplu-is="tamam">Tamam</button><button type="button" class="btn" data-toplu-is="oneri">Öneriyle</button></div>
+<div class="toplu-bar" id="topluBar" hidden><button type="button" class="ikon-btn" data-toplu-is="cik" data-ik="hayir" aria-label="Bitir"></button><button type="button" class="duz" data-toplu-is="hepsi"><b id="topluSayi" aria-label="seçili sayısı">0</b> Hepsi</button><button type="button" class="btn ghost" data-toplu-is="sonra">Sonra</button><button type="button" class="btn" data-toplu-is="oneri">Öneriyle</button></div>
 <div class="palet-ortu" id="paletOrtu" hidden><div class="palet" role="dialog" aria-modal="true" aria-label="Ara ve git"><input id="paletGir" type="search" placeholder="Ara" aria-label="Ara" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="paletListe"><ul id="paletListe" role="listbox"></ul></div></div>
 <div class="ozet-ortu" id="ozetOrtu" hidden><div class="ozet-kutu" role="dialog" aria-modal="true" aria-label="Haftalık karar özeti"><h4>Haftalık karar özeti</h4><pre id="ozetMetin"></pre><div class="row"><button type="button" class="btn ghost" data-ozet="kopyala">Kopyala</button><button type="button" class="btn ghost" data-ozet="indir">İndir (.md)</button><button type="button" class="btn" data-ozet="kapat">Kapat</button></div></div></div>
 <button class="tepe-btn" id="tepeBtn" title="En üste çık" aria-label="En üste çık" data-ik="yukari" hidden></button>

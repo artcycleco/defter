@@ -71,11 +71,11 @@ for(const w of (process.env.GENISLIK?[+process.env.GENISLIK]:[1280,390])){   // 
   // ── 8) form: her alan ayrı belge, tek Tamamla
   await p.click('.card[data-id="F1"] fieldset[data-alan="F1a"] label:nth-child(2)');await p.waitForTimeout(900);
   let fa=await db(p,'cevap/F1a');ok(fa&&fa.choice==='b'&&fa.taslak&&fa.islenmedi===true,w+' form alanı seçilince kendi belgesine taslak yazar');
-  await p.click('[data-done="F1"]');await p.waitForTimeout(1000);fa=await db(p,'cevap/F1a');const fb=await db(p,'cevap/F1b');
-  ok(fa&&fa.doneAt&&fa.choice==='b'&&fb&&fb.doneAt&&fb.choice==='b'&&fb.ozet===oz.cevapOzeti({choice:'b',done:true}),w+' tek Tamamla iki alanı ayrı belge olarak tamamlar (boş alan önerilenle)');
+  await p.click('[data-done="F1"]');await p.waitForTimeout(500);ok(!((await db(p,'cevap/F1a'))||{}).doneAt&&/boş kaldı/.test(await p.$eval('#status',e=>e.textContent)),w+' yarım form tamamlanmaz, boş alan söylenir');
+  await p.click('.card[data-id="F1"] fieldset[data-alan="F1b"] label:nth-child(2)');await p.waitForTimeout(500);await p.click('[data-done="F1"]');await p.waitForTimeout(1000);fa=await db(p,'cevap/F1a');const fb=await db(p,'cevap/F1b');
+  ok(fa&&fa.doneAt&&fa.choice==='b'&&fb&&fb.doneAt&&fb.choice==='b'&&fb.ozet===oz.cevapOzeti({choice:'b',done:true}),w+' tek Tamam iki alanı ayrı belge olarak tamamlar');
   // ── 9) Açıklama iste, Soru, Takıldım: sendToClaude doğru metinle, karta çapalı
-  await menu(p,'K2');await p.click('.card[data-id="K2"] [data-sohbet="aciklama"]');await p.fill('.card[data-id="K2"] [data-sohbet-gir]','yavaş ne demek');await bl(p);await p.click('.card[data-id="K2"] [data-sohbet-gonder]');await p.waitForTimeout(500);
-  g=await gon(p);ok(g.at(-1).text==='Açıklama iste: K2 Hız. yavaş ne demek'&&g.at(-1).anchor.path==='K2',w+' Açıklama iste: '+g.at(-1).text);
+  ok(!(await p.$('.card[data-id="K2"] [data-sohbet="aciklama"]')),w+' tek soru yolu: ayrı Açıkla düğmesi yok');
   await menu(p,'K2');await p.click('.card[data-id="K2"] [data-hz="soru"]');await p.fill('[data-soru-gir="K2"]','Hızlı pahalı mı?');await bl(p);await p.click('[data-soru-kaydet="K2"]');await p.waitForTimeout(900);
   g=await gon(p);ok(g.at(-1).text==='Soru: K2 Hız: Hızlı pahalı mı?',w+' Soru: '+g.at(-1).text);
   k2=await db(p,'cevap/K2');ok(k2&&(k2.sorular||[]).some(x=>x.q==='Hızlı pahalı mı?')&&k2.islenmedi===true,w+' soru cevap belgesine sorular olarak yazıldı');
