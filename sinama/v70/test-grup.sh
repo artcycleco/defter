@@ -44,9 +44,9 @@ S
 $G $J docs/defterler/g.html --tek >/dev/null 2>&1
 C=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | head -1)
 R=$(cd $T && node "$H0/test-grup-sayfa.cjs" $T $C $D/docs/defterler/g.html 2>&1 | tail -1); echo "$R" > $D/r.json
-ok 'python3 -c "import json;r=json.load(open(\"$D/r.json\"));assert r[\"ilk\"]==\"#_gorev #donanim R1 K1 #kod K2 #_diger K3\",r[\"ilk\"]"' "gorevler ustte ve kapali; grup icinde once okunacak (R1 K1'den once)"
-ok 'python3 -c "import json;r=json.load(open(\"$D/r.json\"));assert r[\"say\"]==\"1 görev\" and r[\"svg\"]==4 and r[\"ozet\"]"' "gorev sayisi '1 görev'; kapaliyken kisa liste; her ayiricida ikon (emoji degil)"
-ok 'python3 -c "import json;r=json.load(open(\"$D/r.json\"));assert r[\"gorevAcik\"].startswith(\"#_gorev U1 #donanim\")"' "gorevler grubu acilir"
+ok 'python3 -c "import json;r=json.load(open(\"$D/r.json\"));assert r[\"ilk\"]==\"#gorevler U1 #donanim R1 K1 #kod K2 #_diger K3\",r[\"ilk\"]"' "gorevler ustte ve gorunur; grup icinde once okunacak (R1 K1'den once)"
+ok 'python3 -c "import json;r=json.load(open(\"$D/r.json\"));assert r[\"say\"]==\"1\" and r[\"svg\"]==6"' "gorev sayisi; her ayiricida cizgi simge (emoji degil)"
+ok 'python3 -c "import json;r=json.load(open(\"$D/r.json\"));assert r[\"gorevAcik\"].startswith(\"#gorevler U1 #donanim\")"' "az gorevde grup kapanmaz"
 ok 'python3 -c "import json;r=json.load(open(\"$D/r.json\"));assert \"#donanim #kod\" in r[\"yenile\"]"' "kapatilan grup sayfa yenilenince kapali kalir"
 ok 'python3 -c "import json;r=json.load(open(\"$D/r.json\"));assert r[\"kume\"] and not r[\"once\"] and not r[\"emoji\"] and not r[\"hata\"]"' "rapora bagli karar raporun ardinda kume; tekrar eden 'Önce oku' yok; emoji yok; sayfa hatasi yok"
 echo "grup: $gec geçti, $kal kaldı"

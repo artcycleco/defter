@@ -14,7 +14,7 @@ r.ayakDugme=await p.$$eval(kart+' .foot button',a=>a.filter(e=>e.checkVisibility
 r.menudeSoru=await p.$$eval(kart+' .daha-menu [data-hz="soru"]',a=>a.length===1);
 r.detailsWhyYok=await p.$$eval('details.why',a=>a.length===0);
 r.whyKapali=await p.$eval(kart+' .why-satir',e=>!e.classList.contains('acik')&&e.scrollHeight>e.clientHeight+2);
-r.whyTek=await p.$eval(kart+' .why-satir',e=>e.clientHeight>=24&&e.clientHeight<=26);
+r.whyTek=await p.$eval(kart+' .why-satir',e=>e.clientHeight>=44&&e.clientHeight<=48);
 await p.click(kart+' .why-satir');r.whyAcik=await p.$eval(kart+' .why-satir',e=>e.classList.contains('acik')&&e.scrollHeight<=e.clientHeight+2);
 await p.focus(kart+' .why-satir');await p.keyboard.press('Enter');r.whyEnter=await p.$eval(kart+' .why-satir',e=>!e.classList.contains('acik'));
 r.kartDurdu=await p.$$eval(kart,a=>a.length===1);

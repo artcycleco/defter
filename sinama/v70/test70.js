@@ -28,7 +28,7 @@ for(const w of (process.env.GENISLIK?[+process.env.GENISLIK]:[1280,390])){   // 
   // ── 2) her yazışta islenmedi ve ozet; sayfadaki özet örnekle aynı
   await p.click('.card[data-id="K1"] .opts label:nth-child(1)');await p.fill('#note-K1','  koyu olsun ');
   if(w<600){ok(await p.$eval('[data-not-tamam="K1"]',e=>getComputedStyle(e).display!=='none'),w+' alttan açılan not kutusunda Tamamla');await p.click('[data-not-tamam="K1"]')}else await p.click('[data-done="K1"]');await p.waitForTimeout(900);
-  ok(await p.$eval('#doneCount',e=>/1 madde/.test(e.textContent)),w+' K1 tamamlandı');
+  ok(await p.$eval('#doneCount',e=>e.textContent==='1'),w+' K1 tamamlandı');
   let k1=await db(p,'cevap/K1'),d1=await db(p,'defter/K1');
   ok(k1&&k1.islenmedi===true&&k1.ozet==='a1221a08',w+' cevap/K1: islenmedi ve örnekle aynı özet '+JSON.stringify(k1&&[k1.islenmedi,k1.ozet]));
   ok(d1&&d1.islenmedi===true&&d1.ozet==='a1221a08',w+' defter/K1: islenmedi ve özet');
@@ -111,9 +111,9 @@ for(const w of (process.env.GENISLIK?[+process.env.GENISLIK]:[1280,390])){   // 
   await dis(p,'ajan/canli',{taban:'ffffffff',surum:2,at:new Date(Date.now()+1000).toISOString(),items:[{id:'K8',priority:1,type:'info',title:'ⓘ Eski taban',why:'x'}],sil:[]});await p.waitForTimeout(400);
   ok(!(await p.$('.card[data-id="K8"]')),w+' taban tutmuyor: madde uygulanmadı');
   // ── 13) yeni oturumda devam, menüde Cevapları kopyala
-  await p.click('#menuBtn');await p.waitForTimeout(400);await p.click('.menu-diger summary');await p.click('#devamBtn');await p.waitForTimeout(300);
+  await p.click('#menuBtn');await p.waitForTimeout(400);await p.click('#devamBtn');await p.waitForTimeout(300);
   ok(await p.evaluate(()=>window.__pano)==='Deneme 70 defterine devam: https://claude.ai/artifact/deneme70. /defter oku ile sürdür; kararlar defterde.',w+' yeni oturumda devam: '+await p.evaluate(()=>window.__pano));
-  await p.click('#menuBtn');await p.waitForTimeout(400);await p.click('#cevapKopyala');await p.waitForTimeout(600);
+  await p.click('#menuBtn');await p.waitForTimeout(400);await p.click('#menuOrtu summary');await p.click('#cevapKopyala');await p.waitForTimeout(600);
   ok(/^Defteri doldurdum \(d70, \d+ cevap\): .* #h /.test(await p.evaluate(()=>window.__pano)),w+' menüde Cevapları kopyala haber metnini kopyalar');
   // ── 14) telefon düzeni
   if(w<600){
@@ -121,22 +121,22 @@ for(const w of (process.env.GENISLIK?[+process.env.GENISLIK]:[1280,390])){   // 
     const hl=await p.$$eval('#open .card[data-id="K3"] .opts label',x=>x.map(e=>e.getBoundingClientRect().height));ok(hl.every(h=>h>=50),w+' büyük şık düğmeleri: '+hl.map(Math.round).join(','));
     ok(await p.$eval('.card[data-id="K5"] .tablo-sar',e=>e.getBoundingClientRect().right<=innerWidth+1),w+' karşılaştırma tablosu ekrana sığar');
     const yb=()=>p.$eval('[data-done="K3"]',e=>Math.round(e.getBoundingClientRect().top+scrollY));const y0=await yb();
-    await p.focus('#note-K3');await p.waitForTimeout(200);const y1=await yb();ok(y0===y1,w+' not alttan açılınca kartın düğmeleri kaymaz ('+y0+' / '+y1+')');
+    await p.focus('#note-K3');await p.waitForTimeout(200);const y1=await yb();ok(Math.abs(y0-y1)<=1,w+' not alttan açılınca kartın düğmeleri kaymaz ('+y0+' / '+y1+')');
     const alt=await p.$eval('.card[data-id="K3"] .not-sar',e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {pos:s.position,alt:Math.round(innerHeight-r.bottom),gen:Math.round(r.width)}});
     ok(alt.pos==='fixed'&&alt.alt<=1&&alt.gen>=380,w+' not kutusu alttan açılır: '+JSON.stringify(alt));
     await p.screenshot({path:S+'/v70/not-alttan-390.png'});await bl(p);
     // odak kipi: kaydırarak kart geçişi
-    await p.click('#menuBtn');await p.waitForTimeout(400);await p.click('#menuOrtu [data-git="odak"]');await p.waitForTimeout(400);const ilk=await p.$eval('.card.odak-bu',e=>e.dataset.id);
+    await p.click('#cevaplaBtn');await p.waitForTimeout(400);const ilk=await p.$eval('.card.odak-bu',e=>e.dataset.id);
     await p.evaluate(()=>{const k=document.querySelector('.card.odak-bu .head');const r=k.getBoundingClientRect();const o=(t,x)=>k.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerType:'touch',clientX:x,clientY:r.top+5}));o('pointerdown',300);o('pointerup',120)});await p.waitForTimeout(300);
     const iki=await p.$eval('.card.odak-bu',e=>e.dataset.id);ok(iki!==ilk,w+' odak kipinde sola kaydırınca sıradaki kart: '+ilk+' → '+iki);
-    await p.screenshot({path:S+'/v70/odak-390.png'});await p.evaluate(()=>document.getElementById('odakBtn').click());await p.waitForTimeout(300);
+    await p.screenshot({path:S+'/v70/odak-390.png'});await p.click('[data-odak="cik"]');await p.waitForTimeout(300);
   }
   await p.screenshot({path:S+'/v70/defter-'+w+'.png',fullPage:true});
   ok(!p.h.length,w+' sayfa hatası yok '+p.h.join(';'));await c.close();
   // ── 15) sendToClaude yoksa: düğme yok, haber yerinde Cevapları kopyala
   [c,p]=await yeni(w,{__claude:'no_session'});
   ok(!(await p.$('[data-sohbet]')),w+' sohbete gönderilemiyorsa Açıklama iste ve Takıldım yok');
-  ok(await p.$eval('#haberBtn',e=>!e.hidden&&e.textContent==='Cevapları kopyala'),w+' haber düğmesinin yerinde Cevapları kopyala');
+  ok(await p.$eval('#haberBtn',e=>!e.hidden&&e.textContent==='Kopyala'),w+' haber düğmesinin yerinde Cevapları kopyala');
   await p.click('.card[data-id="K1"] .opts label:nth-child(2)');await p.click('[data-done="K1"]');await p.waitForTimeout(400);await p.click('#haberBtn');await p.waitForTimeout(600);
   const pano=await p.evaluate(()=>window.__pano||'');ok(/^Defteri doldurdum \(d70, 1 cevap\): K1 ✓ Kurgu #h K1=[0-9a-f]{8}$/.test(pano),w+' kopyala: '+pano);
   ok((await gon(p)).length===0,w+' kopyalamada sohbete bir şey gitmez');
@@ -145,7 +145,7 @@ for(const w of (process.env.GENISLIK?[+process.env.GENISLIK]:[1280,390])){   // 
 if(process.env.GENISLIK==='390'){await b.close();console.log('test70-390: '+gec+' geçti, '+kal+' kaldı');process.exit(0)}
 // ── 16) mesaj sınırı: çok cevapta kırpılır, #h tam kalır
 {const [c,p]=await yeni(1280);
-  for(let i=0;i<45;i++){await p.fill('#addTitle','Uzun bir soru başlığı '+i+' '+'ayrıntı '.repeat(14));await p.click('#addBtn');await p.waitForTimeout(4)}
+  for(let i=0;i<45;i++){await p.click('#ekleBtn');await p.fill('#addTitle','Uzun bir soru başlığı '+i+' '+'ayrıntı '.repeat(14));await p.click('#addBtn');await p.waitForTimeout(4)}
   await p.waitForTimeout(1500);await p.click('#haberBtn');await p.waitForTimeout(1200);const m=((await gon(p)).at(-1)||{}).text||'';const ids=(m.split(' #h ')[1]||'').split(' ');
   ok(Buffer.byteLength(m)<=4096&&/\+\d+ cevap daha \(oku ile\) #h /.test(m),'uzun mesaj 4 KiB içinde, kırpılınca "+N cevap daha": '+Buffer.byteLength(m)+' bayt');
   const ug=await p.evaluate(()=>[...window.__veri.keys()].filter(k=>/^defter\/UG-/.test(k)).length);

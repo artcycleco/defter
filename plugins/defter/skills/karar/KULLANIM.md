@@ -105,12 +105,10 @@ Biçim kuralı `YAZIM-KURALI.md`'de: bir paragraf bir fikir, liste paragrafa gö
 
 Ajanın bilmesi yeter, kod yazması gerekmez:
 
-- **Açık** ve **Bitti** sekmeleri; cevaplanan madde Bitti'ye geçer, sayfa en üstteki açık maddeye döner, listenin başında altı saniyelik **geri al** şeridi çıkar. Sona atılan maddede "sonraya atıldı" rozeti durur.
+- **Açık** ve **Bitti** sekmeleri; cevaplanan madde Bitti'ye geçer, sayfa en üstteki açık maddeye döner, altta altı saniyelik **Geri al** çıkar.
 - Sayfa içerik boyunda bir çerçevede açılıyorsa (yayın ortamı) görsel **kartın içinde yerinde** açılır, en üste çık oku ve kısayol düğmesi gizlenir.
-- Enter tamamlar; seçeneği işaretledikten sonra da, not kutusundayken de çalışır. Shift+Enter notta alt satır, Alt+↓ sıradaki notun içine, j ve k madde gezer, 1 2 3 seçeneği işaretler, n nota geçer, c küçültür, ? kısayol kutusu.
+- Enter tamamlar; seçeneği işaretledikten sonra da, not kutusundayken de çalışır. Shift+Enter notta alt satır, Alt+↓ sıradaki notun içine, j ve k madde gezer, 1 2 3 seçeneği işaretler, n nota geçer, c küçültür, ? yardımı açar.
 - **Ctrl+Z** son işlemi geri alır: tamamlama, sonraya atma, küçültme, geri açma, sıra değişikliği, görsel ekleme ve silme, çizim. Yazı kutusunun içindeyken tarayıcının kendi geri alması çalışır.
-- **Önerilenleri kabul et**: acil olmayan, önerisi olan bütün maddeleri tek seferde tamamlar. İki adımlı; ilk basış sayıyı gösterir, ikinci basış uygular, altı saniye beklenirse vazgeçer. Ctrl+Z hepsini geri alır.
-- Sağ altta **en üste çık** oku; sayfa aşağı kayınca beliren, soluk duran küçük bir düğme.
 - Her maddeye **görsel, video ya da PDF eklenebilir** (20 MB'a kadar): "Dosya ekle" ile, ekran görüntüsünü not kutusuna yapıştırarak ya da dosyayı kartın üstüne sürükleyip bırakarak. Tam ekranda ← → ya da yandaki oklarla maddenin bütün ekleri gezilir; PDF'te "Bu sayfaya çiz", videoda "Bu kareyi çiz" o anın kopyasını görsellere ekler. Küçük resme tıklayınca görsel tam ekran açılır; üç renk, üç kalınlık. Çizim **kendiliğinden kaydedilir**; çizgiler veri olarak saklandığı için ham görsel bozulmaz ve Ctrl+Z ile çizgi tek tek geri alınır. Kapatmak için sağ üstteki çarpı, gölgeye tıklama ya da Esc. Maddenin **not kutusu tam ekranın altında** da durur; görselden çıkmadan not yazılır, iki taraf aynı nottur.
 - Tam ekranda **yakınlaştırır**: Ctrl+tekerlek, Ctrl + − 0 ya da üstteki − 100% + düğmeleri. Yakınken imleç el olur, tutup sürükler; görselde "✎ Çiz", sayfada "Sayfayı kullan" ile ele geçer. Tekerlek tam ekran açıkken arkadaki defteri kaydırmaz. HTML ekinin içindeyken de, video tam ekranından çıkınca da ← → ve Esc çalışır; yalnız yazı yazarken oklar metinde kalır. Dosya notunda Enter notu kaydedip sonraki dosyaya geçer. Sağ üstteki ✕ ve soldaki Kapat aynı işi yapar; oklar ve ✕ uzun görsel kayarken yerinde durur.
 - Tam ekrandaki not kutusu **açık olan dosyanın notudur**; maddenin notu kartta ayrı kalır. Sayaçtan sonra dosyanın adı yazar; kendi eklediği dosyaların adını oradan değiştirir. Notlu kutucukta yeşil "not" rozeti olur.
@@ -279,7 +277,7 @@ Cevap işlenince madde `defter-yap.py kapat VERI.json D12 "ne yaptın"` ile kapa
 
 Notlu, sorulu ya da retli bir cevabın maddesi `kapat` olmadan çıkarılırsa üreteç durur. Böylece kullanıcının her notu ya bir iş, ya bir yanıt olarak izde kalır.
 
-#### Ajana haber ver
+#### Gönder (eski adı Ajana haber ver)
 
 Mesaj tamamlanmamış notları da sayar: "tamamlanmamış notlar: D12, D14".
 
@@ -449,15 +447,25 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | İki sütun | 1100 pikselden geniş masaüstünde liste solda, seçili kart sağda; j ve k gezdirir. Ayarlar, Kartlar'dan kapanır; kaynakta `"ayarlar": {"ikiSutun": false}` | Yok |
 | Haber düğmesi | Gönderilecek cevap yokken susar, varken sayısını yazar | Yok |
 
-## 37. Sürüm 76 ile gelenler: sade menü, karar günlüğü
+## 37. Sürüm 76 ile gelenler: sade arayüz, karar günlüğü
+
+Ekranda tek dolu düğme, üç yazı boyu, kutu yerine ince çizgi. Açıklama yazıları kalktı; gereken ⓘ simgesinin ya da Yardım'ın arkasında.
 
 | Ne | Nasıl | Ajana maliyeti |
 | --- | --- | --- |
-| Sade menü | Beş ana satır: Açık, Sırayla cevapla, Bitti, Ajana madde ekle, Ayarlar. Kalanı "Diğer" altında üç başlıkta | Yok |
-| Bitti, karar günlüğü | Üstte ajanın henüz işlemediği cevaplar, altında ay ay eski kararlar: soru, cevap, ajanın yaptığı. Arama ve konu süzgeci var | Yok: ayrı `kararlar-<özet>.json` dosyasında, sayfanın içinde değil |
-| Yeniden konuşalım | Eski kararın altındaki düğme, "Ajana madde ekle" kutusunu o kararla doldurur | Yok |
+| Alt çubuk | Artı (ajana yaz), Cevapla, Gönder. Gönder yalnız gidecek cevap varken görünür. Masaüstünde üst çubukta durur | Yok |
+| Liste | Telefonda ve iPad'de her madde bir satırdır; dokununca tam ekranda açılır. Kırmızı nokta acil, turuncu nokta yeni ya da değişmiş. Dörtten çok görev varsa ilk üçü görünür | Yok |
+| Tek madde | Üstte kapat, ileri, geri ve üç nokta; altta not çubuğu ve tek düğme: Atla, Tamam, Okudum ya da Yaptım | Yok |
+| Üç nokta | Simge ve tek kelime: Soru sor, Açıkla, Sonra, Gerekçe, Bağlantı, Gereksiz. Madde numarası da burada | Yok |
+| Menü | Ara, Toplu cevap, Yalnız acil, Dışa aktar, Yeni oturumda devam, Ayarlar, Yardım. Açık madde sınırı aşılınca "Eskileri arşivlet" eklenir | Yok |
+| Bitti, karar günlüğü | Üstte ajanın henüz işlemediği cevaplar, altında ay ay eski kararlar: soru, cevap, ajanın yaptığı | Yok: ayrı `kararlar-<özet>.json` dosyasında, sayfanın içinde değil |
+| Yeniden konuşalım | Eski kararın altındaki düğme, "Ajana yaz" kutusunu o kararla doldurur | Yok |
 | Senaryo ve plan iki sütun | Masaüstünde sahne ya da paylaşım listesi solda, seçileni sağda | Yok |
 
-Eski kararlar kapalı gelir, çünkü defteri açabilen herkes onları okur. Bitti'deki "Eski kararları aç" ajana istek bırakır; ajan `~ kararGunlugu=true` ile açar.
+"Ajana haber ver" düğmesinin adı artık **Gönder**. "Önerilenleri kabul et" kalktı; aynı işi "Önerilerle bitir" ve Toplu cevap yapar.
+
+Eski kararlar kapalı gelir, çünkü defteri açabilen herkes onları okur. Bitti'deki "Aç" ajana istek bırakır; ajan `~ kararGunlugu=true` ile açar.
 
 "Nota yaz" diyen bir şık notsuz tamamlanırsa sayfa bir kez hatırlatır; ikinci basış geçer. Kaynakta şıkka `"not": true` yazmak da aynı işi görür.
+
+Satır listesi istenmeyen defterde kaynağa `"kisaEsik": 15` yazılır: o sayıya kadar kartlar listede açık gelir.

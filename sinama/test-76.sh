@@ -16,7 +16,7 @@ json.dump({"id":"film","title":"Film","agent":"a","date":"2026-12-24","purpose":
 p=lambda n,d:{"id":"P%d"%n,"ad":"Paylaşım %d"%n,"etiket":"Carousel","durum":d,"alanlar":{"Metin":"m%d"%n}}
 json.dump({"id":"plan","title":"Plan","agent":"a","date":"2026-12-24","purpose":"p","items":[],"senaryo":{"ad":"P","tur":"plan","surum":"1","bilgi":{"Platform":"Instagram"},"bolumler":[{"ad":"H1","slotlar":["Pzt","Sal","Çar"],"sahneler":[p(1,"yayinda"),p(2,"onay"),p(3,"taslak")]}]}},open(D+'plan.json','w'),ensure_ascii=False)
 k=lambda i:{"id":i,"type":"design","priority":3,"title":"Soru "+i,"why":"w","options":[{"v":"a","t":"Çıksın"},{"v":"b","t":"Değişiklikle","d":"Neyin değişeceğini nota yaz; düzeltirim"}]}
-json.dump({"id":"kapali","title":"Kapalı","agent":"a","date":"2026-12-24","purpose":"p","url":"https://claude.ai/artifact/abd","items":[k("N%d"%n) for n in (1,2,3,4)],"kararlar":kar},open(D+'kapali.json','w'),ensure_ascii=False)
+json.dump({"id":"kapali","title":"Kapalı","agent":"a","date":"2026-12-24","purpose":"p","kisaEsik":15,"url":"https://claude.ai/artifact/abd","items":[k("N%d"%n) for n in (1,2,3,4)],"kararlar":kar},open(D+'kapali.json','w'),ensure_ascii=False)
 P
 ko=$($G $V/kapali.json docs/defterler/kapali.html --yayin 2>&1)
 o=$($G $V/g.json docs/defterler/g.html --yayin 2>&1); for n in film plan; do $G $V/$n.json docs/defterler/$n.html --tek >/dev/null 2>&1; done
@@ -61,19 +61,20 @@ o=$($G tur $V/kapali.json 2>&1 <<'X'
 ~ kararGunlugu=true
 X
 ); o2=$($G $V/kapali.json docs/defterler/kapali.html --yayin 2>&1); ok '[[ "$o" == *"tam yayin"* && "$o2" == *"ekler/kapali/kararlar-"* ]] && grep -q kararDosya docs/defterler/kapali.html' "istenince tek satirla acilir"
-py(){ python3 -c "import json;r=json.load(open('$D/r.json'));$1" 2>&1 | tail -1 | cut -c1-400 | grep -v "^$" >&2; [ ${PIPESTATUS[0]} -eq 0 ]; }
-ok 'py "assert r[\"sayac\"]==\"60 madde\" and r[\"onceIstek\"]==0 and r[\"istek\"]==1,r"' "Bitti sayisi bastan dogru; dosya yalniz sekme acilinca iner"
+py(){ python3 -c "import json;r=json.load(open('$D/r.json'));$1" 2>&1 | tail -1 | cut -c1-${KES:-400} | grep -v "^$" >&2; [ ${PIPESTATUS[0]} -eq 0 ]; }
+ok 'py "assert r[\"sayac\"]==\"60\" and r[\"onceIstek\"]==0 and r[\"istek\"]==1,r"' "Bitti sayisi bastan dogru; dosya yalniz sekme acilinca iner"
 ok 'py "assert r[\"satir\"]==40 and r[\"hepsi\"]==60 and r[\"aylar\"]==[\"Aralık 2026\",\"Kasım 2026\"],r"' "ay ay, once 40 kayit, istenince hepsi"
 ok 'py "assert r[\"ilk\"][1:]==[\"Eski karar 59\",\"Seçilen 59\"],r[\"ilk\"]"' "satirda soru ve cevap; en yeni ustte"
 ok 'py "assert r[\"ara\"]==[\"K7\"],r[\"ara\"]"' "arama Turkce buyuk harfle de bulur"
 ok 'py "assert r[\"konular\"]==[\"Bütün konular\",\"Metin\",\"Renk\"] and r[\"konuSuz\"]==30,r"' "konuya gore suzulur"
-ok 'py "assert r[\"canli\"]==[\"Z9\",1,\"61 madde\"],r[\"canli\"]"' "ajan kapatinca kayit yenilemeden gelir, acik kayit acik kalir"
-ok 'py "k=r[\"konus\"];assert \"kararını yeniden konuşalım: Eski karar\" in k[0] and k[1:]==[True,\"addNote\"],k"' "Yeniden konusalim ajana madde kutusunu doldurur"
+ok 'py "assert r[\"canli\"]==[\"Z9\",1,\"61\"],r[\"canli\"]"' "ajan kapatinca kayit yenilemeden gelir, acik kayit acik kalir"
+ok 'py "k=r[\"konus\"];assert \"kararını yeniden konuşalım: Eski karar\" in k[0] and k[1:]==[True,\"addTitle\"],k"' "Yeniden konusalim ajana madde kutusunu doldurur"
 ok 'py "assert r[\"yeni\"]==[True,\"Evet\"] and r[\"geriAc\"]==1 and r[\"acildi\"],r"' "islenmemis cevap ustte satir; acilinca Geri ac calisir"
 ok 'py "assert r[\"hataYazisi\"]==1 and r[\"yenidenIndi\"]==40,r"' "dosya inmezse yazar, yeniden denenir"
 ok 'py "l=r[\"surukle\"];assert l.index(\"A3\")<l.index(\"A1\"),l"' "secili satir da suruklenir"
-ok 'py "assert r[\"menu\"]==[\"Açık\",\"Sırayla cevapla\",\"Bitti\",\"Ajana madde ekle\",\"Ayarlar\"] and not r[\"gizli\"] and r[\"diger\"]==10,r"' "menude bes ana satir; kalan isler Diger altinda (dokunmatikte kisayol yok)"
-ok 'py "assert r[\"toplu\"]==[True,True] and r[\"kisayol\"]==[True,True],r"' "Diger altindaki isler calisir ve menuyu kapatir"
+ok 'py "assert r[\"menu\"]==[\"Ara\",\"Toplu cevap\",\"Yalnız acil\",\"Dışa aktar\",\"Yeni oturumda devam\",\"Ayarlar\",\"Yardım\"] and r[\"disa\"]==5,r"' "menu yedi satir; kopyala ve indir isleri Dışa aktar altinda"
+ok 'py "assert r[\"toplu\"]==[True,True,True] and r[\"kisayol\"]==[True,True],r"' "menudeki is calisir ve menuyu kapatir"
+ok 'py "assert r[\"yaprak\"]==[\"ayarOrtu\",\"\"],r[\"yaprak\"]"' "tek yaprak acik kalir; disina dokununca kapanir"
 ok 'py "assert r[\"film\"] and r[\"filmIlk\"]==\"S1\" and r[\"filmSec\"]==\"S2\",r"' "film: sahne listesi solda, secilen sagda"
 ok 'py "assert r[\"notDb\"]==\"ışık daha az\" and r[\"notNokta\"]==1 and r[\"geri\"]==[\"ışık daha az\",\"yarım prompt\"],r"' "sahne degisince not kaydolur, yarim uretim satiri kaybolmaz"
 ok 'py "assert r[\"tasi\"]==\"S1|S2,S3,S4\" and r[\"tasiSec\"]==\"S2\" and r[\"git\"]==\"S4\",r[\"filmDetay\"]"' "sira degisir, secim korunur; cizelgeden sahneye gidilir"
@@ -85,7 +86,7 @@ ok 'py "a=r[\"odakKal\"];assert a[0]==a[1],a"' "ajan yazinca klavye odagi satird
 ok 'py "assert r[\"acikYok\"]==0 and r[\"tarihsiz\"]==[1,\"Tarihsiz\"] and not r[\"xss\"],r"' "acik madde gunlukte gorunmez; tarihsizler sonda; metin kod calistirmaz"
 ok 'py "assert r[\"bag\"]==[\"\",True] and r[\"ezmez\"]==[\"yazdığım başlık\",True],r"' "kapanmis karara baglanti acilir; Yeniden konusalim yaziyi ezmez"
 ok 'py "assert r[\"filmYaz\"]==0 and r[\"urKal\"]==\"gerekçem\" and r[\"snOdak\"]==\"S3\",r"' "sahnede yazarken yazdirma tam; eksik uretim kaydi kalir; odak listede"
-ok 'py "assert r[\"kSay\"]==\"0 madde\" and r[\"kapali\"]==[0,True] and r[\"istek\"]==[1,0],r"' "kapaliyken sayisi yazar; Eski kararlari ac ajana istek birakir"
+ok 'py "assert r[\"kSay\"]==\"\" and r[\"kapali\"]==[0,True] and r[\"kIstek\"]==[1,0],r"' "kapaliyken sayisi yazar; Eski kararlari ac ajana istek birakir"
 ok 'py "a=r[\"notBek\"];assert a[0]==1 and a[1]==\"note-N1\" and \"nota yaz\" in a[2] and r[\"notGec\"]==0 and r[\"notsuz\"]==0,r"' "nota yaz diyen sik bir kez not bekler; ikinci basis gecer; otekiler beklemez"
 ok 'py "assert r[\"enter\"]==[1,0],r[\"enter\"]"' "nottaki Enter de ayni kapidan gecer"
 ok 'py "assert r[\"yatay\"] and not r[\"hata\"],r[\"hata\"]"' "yatay tasma ve sayfa hatasi yok"

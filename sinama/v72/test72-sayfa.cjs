@@ -3,17 +3,16 @@ const [T,C,H]=process.argv.slice(2);const path_png=require('path').join(require(
 (async()=>{const b=await chromium.launch({executablePath:C});const c=await b.newContext({viewport:{width:390,height:844}});for(const f of ['sahte-taban.js','sahte70.js'])await c.addInitScript({path:require('path').join(__dirname,'..','v70',f)});const p=await c.newPage();const h=[];p.on('pageerror',e=>h.push(e.message));
 await p.goto('file://'+H);await p.waitForTimeout(1200);
 const r={};
-r.sira=await p.$$eval('#open > .grup-ayirici, #open > .card',a=>a.map(e=>e.dataset.grup?'#'+e.dataset.grup:e.dataset.id).join(' '));
-r.say=await p.$eval('[data-grup="_gorev"] .grup-say',e=>e.textContent);
-r.ozet=await p.$$eval('#open > .grup-ozet li',a=>a.map(e=>e.textContent.trim()).join('|'));
+r.sira=await p.$$eval('#open > .grup-ayirici, #open > .card',a=>a.map(e=>e.dataset.grup?'#'+e.dataset.grup:e.dataset.id).filter(Boolean).join(' '));
+r.say=await p.$eval('.grup-ayirici .grup-say',e=>e.textContent);r.dugme=await p.$$eval('[data-grup="_gorev"]',a=>a.length);
+
 r.kume=await p.$$eval('.card[data-id="K1"], .card[data-id="K2"]',a=>a.map(e=>e.classList.contains('kume')));
 r.onceOku=await p.$$eval('.card[data-id="K1"] .once-oku, .card[data-id="K2"] .once-oku',a=>a.length);
 r.recSerit=await p.$$eval('.card[data-id="K1"] .rec.acik',a=>a.length);
 r.hayir=await p.$$eval('.card[data-id="K1"] [data-hz="hayir"]',a=>a.length);r.raporHayir=await p.$$eval('.card[data-id="R1"] [data-hz="hayir"]',a=>a.length);
-r.hizliNot=await p.$$eval('.card[data-id="K1"] details.hazir-d summary',a=>a.length);
-r.pill=await p.$$eval('#open .card .pill.p1, #open .card .pill.p2, #open .card .pill.p3',a=>a.map(e=>e.textContent));
+r.hizliNot=await p.$$eval('.card[data-id="K1"] textarea[data-note]',async a=>{const k=a[0].closest('.not-sar').querySelector('.hazir'),g=()=>getComputedStyle(k).display;const o=g();a[0].focus();const s=g();a[0].blur();return [o,s]});
+r.pill=await p.$$eval('#open .card .head .pill',a=>a.map(e=>e.textContent));
 r.hepsi=await p.$eval('.card[data-id="K2"] [data-hepsi-indir] span',e=>e.textContent).catch(()=>'');
-await p.click('[data-grup="_gorev"]');await p.waitForTimeout(300);
 r.gorevSira=await p.$$eval('#open > .card',a=>a.map(e=>e.dataset.id).filter(x=>/^U/.test(x)).join(' '));
 // görsel ekranı
 await p.click('.card[data-id="K2"] [data-ek-ac]');await p.waitForTimeout(500);
@@ -38,5 +37,5 @@ await p.click('#rpRenkler [data-renk="#2F7BFF"]');await p.waitForTimeout(150);r.
 await p.click('[data-oneri-serit]');await p.waitForTimeout(200);r.serit=await p.$$eval('.oneri-serit li',a=>a.length);
 await p.click('[data-oneri-onay]');await p.waitForTimeout(300);r.seritBitti=await p.$$eval('#done .card',a=>a.filter(e=>['K1','K2','K3','K4'].includes(e.dataset.id)).length);
 {const c2=await b.newContext({viewport:{width:820,height:1180},hasTouch:true,isMobile:true});await c2.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{const m=document.createElement('meta');m.name='viewport';m.content='width=device-width, initial-scale=1';document.head.appendChild(m)}));
-  const p2=await c2.newPage();await p2.goto('file://'+H);await p2.waitForTimeout(800);r.ipad=await p2.evaluate(()=>[getComputedStyle(document.getElementById('haberBtn')).position,Math.round(document.getElementById('open').getBoundingClientRect().width)]);await c2.close()}
+  const p2=await c2.newPage();await p2.goto('file://'+H);await p2.waitForTimeout(800);r.ipad=await p2.evaluate(()=>[getComputedStyle(document.getElementById('dok')).position,Math.round(document.getElementById('open').getBoundingClientRect().width)]);await c2.close()}
 r.hata=h;console.log(JSON.stringify(r));await b.close()})();

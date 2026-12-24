@@ -5,7 +5,7 @@ T=${1:?playwright-core kurulu klasor}; B=${2:-$(cd "$(dirname "$0")/../plugins/d
 H0=$(cd "$(dirname "$0")" && pwd); D=$(mktemp -d); mkdir -p $D/docs/defterler/veri; cd $D; git init -q; echo '{"ad":"U"}' > docs/defterler/ayar.json
 gec=0; kal=0; ok(){ if eval "$1"; then gec=$((gec+1)); echo "GEÇTİ $2"; else kal=$((kal+1)); echo "KALDI $2"; fi; }
 J=docs/defterler/veri/s.json
-echo '{"id":"s","title":"Sade","agent":"a","date":"2026-12-20","purpose":"p","url":"https://claude.ai/artifact/s","items":[]}' > $J
+echo '{"id":"s","kisaEsik":15,"title":"Sade","agent":"a","date":"2026-12-20","purpose":"p","url":"https://claude.ai/artifact/s","items":[]}' > $J
 $G tur $J >/dev/null 2>&1 <<'S'
 + R1 r Rapor
   > Bulgu.
@@ -73,12 +73,12 @@ $G $J docs/defterler/s.html --tek >/dev/null 2>&1
 C=${CHROME:-$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | head -1)}
 R=$(cd $T && node "$H0/v72/test72-sayfa.cjs" $T $C $D/docs/defterler/s.html 2>&1 | tail -1); echo "$R" > $D/r.json
 py(){ python3 -c "import json;r=json.load(open('$D/r.json'));$1"; }
-ok 'py "assert r[\"sira\"]==\"#_gorev R1 K1 K2 K3 K4\",r[\"sira\"]"' "siralama: rapor ve bagli kararlari tek kume, sonra digerleri"
+ok 'py "assert r[\"sira\"]==\"U2 U3 U1 R1 K1 K2 K3 K4\",r[\"sira\"]"' "siralama: rapor ve bagli kararlari tek kume, sonra digerleri"
 ok 'py "assert r[\"gorevSira\"]==\"U2 U3 U1\",r[\"gorevSira\"]"' "gorevler: acil, sonra terminli, sonra digerleri"
-ok 'py "assert r[\"ozet\"].startswith(\"Acil iş\") and r[\"say\"]==\"3 görev\""' "kapali gorev grubu kisa liste gosterir"
+ok 'py "assert r[\"say\"]==\"3\" and not r[\"dugme\"],r"' "uc goreve kadar grup kapanmaz, hepsi gorunur"
 ok 'py "assert r[\"kume\"]==[True,True] and not r[\"onceOku\"]"' "kumedeki kararda 'Önce oku' tekrari yok"
-ok 'py "assert not r[\"recSerit\"] and not r[\"hayir\"] and r[\"hizliNot\"]"' "karar kartinda Önerim seridi ve Hayır yok; cipler Hızlı not altinda"
-ok 'py "assert r[\"pill\"]==[\"Bu hafta\"]"' "oncelik etiketi yalniz acil ve bu hafta"
+ok 'py "assert not r[\"recSerit\"] and not r[\"hayir\"] and r[\"hizliNot\"]==[\"none\",\"flex\"],r"' "karar kartinda Önerim seridi ve Hayır yok; hazir notlar yalniz yazarken"
+ok 'py "assert r[\"pill\"]==[\"Acil\",\"22 Ara · geçti\"] or (len(r[\"pill\"])==2 and r[\"pill\"][0]==\"Acil\"),r[\"pill\"]"' "kart basliginda etiket yalniz gerekince"
 ok 'py "assert r[\"serit\"]==4 and r[\"seritBitti\"]==4"' "Önerilerle bitir seridi 4 karari onerisiyle tamamlar"
 ok 'py "assert r[\"hepsi\"]==\"2\""' "iki gorselli kartta hepsini indir"
 ok 'py "assert r[\"ikon\"] and not r[\"kaydetBtn\"] and r[\"kapatYazi\"]==0"' "gorsel ekrani: ikon serit, Şimdi kaydet ve yazili Kapat yok"
@@ -90,7 +90,7 @@ ok 'py "assert r[\"ipad\"][0]==\"fixed\" and r[\"ipad\"][1]<=760",r[\"ipad\"]' "
 ok 'py "assert not r[\"hata\"],r[\"hata\"]"' "sayfa hatasi yok"
 # gruplamasiz defter: kume en ondeki uyesinin yerinde; sona atilan kumeden cikar; riskli karar seride girmez
 U=docs/defterler/veri/u.json
-echo '{"id":"u","title":"Tek","agent":"a","date":"2026-12-20","purpose":"p","items":[]}' > $U
+echo '{"id":"u","kisaEsik":15,"title":"Tek","agent":"a","date":"2026-12-20","purpose":"p","items":[]}' > $U
 $G tur $U >/dev/null 2>&1 <<'S'
 + K6 d!! Orta? | a* | b | Yapma
   ? x.

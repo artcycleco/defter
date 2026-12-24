@@ -19,11 +19,11 @@ open(p,'w',encoding='utf-8').write(t[:m.start(2)]+json.dumps(v,ensure_ascii=Fals
 P
 C=${CHROME:-$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | head -1)}
 (cd $T && node "$H0/v75/test75-sayfa.cjs" $T $C $D/docs/defterler/s.html 2>&1 | tail -1) > $D/r.json
-py(){ python3 -c "import json;r=json.load(open('$D/r.json'));$1" 2>&1 | tail -1 | cut -c1-400 | grep -v "^$" >&2; [ ${PIPESTATUS[0]} -eq 0 ]; }
+py(){ python3 -c "import json;r=json.load(open('$D/r.json'));$1" 2>&1 | tail -1 | cut -c1-${KES:-400} | grep -v "^$" >&2; [ ${PIPESTATUS[0]} -eq 0 ]; }
 ok 'py "assert r[\"iki\"] and r[\"yanyana\"],r"' "masaustunde liste solda, secili kart sagda"
 ok 'py "assert r[\"satirAlt\"]==\"Önerim: Birinci yol\",r[\"satirAlt\"]"' "satirda onerim gorunur"
 ok 'py "assert r[\"tikla\"]==\"K3\" and r[\"tekSecili\"]==\"1/1\",r"' "satira dokununca kart sagda acilir, tek secili"
-ok 'py "assert r[\"satirSecim\"]==\"Seçtin: İkinci yol\",r[\"satirSecim\"]"' "secim satirda hemen gorunur"
+ok 'py "assert r[\"satirSecim\"]==\"İkinci yol\",r[\"satirSecim\"]"' "secim satirda hemen gorunur"
 ok 'py "assert r[\"yapisik\"]"' "liste kayarken kart ekranda kalir"
 ok 'py "assert r[\"sonraki\"]==\"K4\",r[\"sonraki\"]"' "tamamlayinca siradaki kart secilir"
 ok 'py "assert r[\"canli\"]==[True,\"note-K4\",\"yarım cümle\",2,5,1],r[\"canli\"]"' "yazarken ajan yazarsa not, imlec ve kart yerinde"
@@ -35,13 +35,13 @@ ok 'py "assert r[\"daral\"]==[False,0],r[\"daral\"]"' "pencere daralinca tek sut
 ok 'py "assert r[\"kapaliAyar\"] is False"' "ayardan iki sutun kapanir"
 ok 'py "assert r[\"baslikBir\"]==\"0\" and r[\"ustteAd\"]==\"1\",r"' "defter adi bir kez: ust cubukta ancak kaydirinca"
 ok 'py "assert r[\"haberBos\"] and r[\"haberSay\"]==\"1\" and r[\"telHaber\"]==\"none\",r"' "haber dugmesi cevap yokken susar, varken sayisini yazar"
-ok 'py "assert \"16 karar, 1 rapor, 1 görev\" in r[\"ozet\"],r[\"ozet\"]"' "ozet seridi sayi ve sure yazar"
+ok 'py "assert r[\"dok\"]==[\"Ajana yaz\",\"Cevapla\"] and r[\"etiket\"]==[\"Atla\",\"Tamam\"],r"' "alt cubukta iki dugme; akista tek dugme: bosken Atla, secince Tamam"
 ok 'py "assert r[\"telTek\"] and r[\"ipadTek\"]"' "telefon ve iPad tek sutun"
 ok 'py "assert r[\"basparmak\"] and r[\"ipadOrta\"],r"' "akista ana dugme altta, basparmak yerinde"
 ok 'py "assert r[\"acilDurur\"]"' "acil karar sik secmeden gecilmez"
 ok 'py "assert r[\"gecti\"] and r[\"gecti\"]!=\"K1\" and r[\"sayac\"]==\"2 / 18\",r"' "tamamlayinca siradaki; sayac ilerler"
 ok 'py "g=r[\"gez\"];assert len(g)==17 and g[-1]==\"T1\" and len(set(g))==17,g"' "akis her maddeyi bir kez gezer, gorev sonda"
-ok 'py "assert r[\"gonder\"]==\"1 cevap hazır|1|17 madde bekliyor; onlara sonra da dönebilirsin.\",r[\"gonder\"]"' "sonda gonder ekrani: cevaplar ve bekleyen sayisi"
+ok 'py "assert r[\"gonder\"]==\"1 cevap hazır|1|17 madde bekliyor.\",r[\"gonder\"]"' "sonda gonder ekrani: cevaplar ve bekleyen sayisi"
 ok 'py "assert r[\"degistir\"]==\"K1\" and r[\"degistirAcik\"]"' "Degistir maddeyi akista yeniden acar"
 ok 'py "assert r[\"yenile\"]==[True,True]"' "sayfa yenilenince akis surer"
 ok 'py "assert r[\"haber\"].startswith(\"Defteri doldurdum (s75, 1 cevap): K1\") and r[\"gitti\"]==\"Ajana gönderildi\",r"' "gonder ekranindan ajana haber gider"
@@ -54,7 +54,7 @@ ok 'py "assert r[\"bittiyeGec\"]==[True,True,True],r[\"bittiyeGec\"]"' "akistan 
 ok 'py "assert r[\"kucultulen\"]"' "kucultulmus madde akista kaybolmaz"
 ok 'py "assert r[\"taslak\"]==[\"yarım soru\",True] and r[\"taslakSil\"]==\"\",r"' "yarim soru baska satira gecince kaybolmaz, gonderince silinir"
 ok 'py "assert r[\"okumaYeri\"]==[\"R1\",300],r[\"okumaYeri\"]"' "rapor okurken gelen guncelleme okuma yerini bozmaz"
-ok 'py "assert r[\"ortmez\"]"' "uzun kart Ajana madde ekle kutusunu ortmez"
+ok 'py "assert r[\"ekle\"]==[[True,\"ekleBtn\",True],[\"Başlık satırı|ayrıntı\"],True],r[\"ekle\"]"' "ajana yaz: ilk satir baslik; Esc kapatir, yazi durur, odak dugmeye doner"
 ok 'py "assert r[\"jEkranda\"] and r[\"odakSatir\"],r"' "j ile secilen satir ekranda, klavye odagi satirda"
 ok 'py "assert r[\"rakam\"]==[\"K12\",True],r[\"rakam\"]"' "tiklanan maddede rakam sikki secer"
 ok 'py "assert r[\"geriSec\"]==\"K12\",r[\"geriSec\"]"' "Ctrl+Z geri aldigi maddeyi secer"

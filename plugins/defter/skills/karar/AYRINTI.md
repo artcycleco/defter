@@ -83,7 +83,7 @@ Komut ve yol için özel alan yok; sayfa kendisi tanır. Komutu kod bloğuna ya 
 Boş satır paragraf, `**kalın**`, `- ` ve `1. ` liste, `> ` alıntı, `#### ` ara başlık, `| a | b |` tablo, kod bloğu. Uzun tire yok. Birine gönderilecek mesaj ```` ```mesaj Site ajanına ```` bloğunda. Kural: `${CLAUDE_SKILL_DIR}/YAZIM-KURALI.md`.
 
 ## Haber mesajı ve okuma
-Sayfa "Ajana haber ver" ve "Cevapları kopyala" ile tek satır yollar:
+Sayfa "Gönder" ve "Cevapları kopyala" ile tek satır yollar:
 `Defteri doldurdum (<id>, N cevap): K1 ✓ Belgesel, not: kısa · K2 ✓ b · T1 ? adım 3: kredi bitti · R4 okundu #h K1=5465b825 ...`
 Durum `✓` tamam, `?` soru, `✎` taslak not, `✗` ret. Notlar kırpılır; sığmazsa `+N cevap daha (oku ile)`. `#h` bloğu her cevabın 8 haneli özetidir ve hep tamdır.
 

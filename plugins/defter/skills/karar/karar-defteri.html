@@ -1,5 +1,5 @@
 <title>Karar Defteri Şablonu</title>
-<!-- karar-defteri şablon sürümü: 76 (2026-12-24): sade menü, Bitti karar günlüğü oldu, senaryo ve plan iki sütun. Önceki sürümlerin notları KULLANIM.md'de. -->
+<!-- karar-defteri şablon sürümü: 76 (2026-12-24): sade arayüz (alt çubuk, tek madde akışı, yapraklar), sade menü, Bitti karar günlüğü oldu, senaryo ve plan iki sütun. Önceki sürümlerin notları KULLANIM.md'de. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Manrope:wght@400;500;600;700&display=swap">
 <style>
@@ -115,71 +115,84 @@
 <path d="M506.38,187.15c-50.64,11.32-115.25,33.23-162.97,84.94"/>
 <path d="M311.4,184c-23.17,46.43-28.37,102.64-28.37,147.05"/>
 </g>
-<circle class="diyafram-ic" cx="401.68" cy="400" r="136.73" fill="none" stroke="currentColor" stroke-width="23"/></svg></span><span id="brandAd">Karar Defteri</span> <small id="brand-sub"></small></div>
+<circle class="diyafram-ic" cx="401.68" cy="400" r="136.73" fill="none" stroke="currentColor" stroke-width="23"/></svg></span><span id="brandAd">Karar Defteri</span></div>
   <div class="ust-sag">
+    <div class="dok" id="dok">
+      <button class="dok-ekle" id="ekleBtn" type="button" data-ik="arti" aria-label="Ajana yaz" title="Ajana yaz"></button>
+      <button class="btn dok-bas" id="cevaplaBtn" type="button" data-akis-bas>Cevapla</button>
+      <button class="haber-btn" id="haberBtn" hidden title="Cevaplarını bitirdin mi? Ajanın oturumuna haber gider, defteri okuyup işler">Gönder</button>
+    </div>
     <span class="baglanti" id="baglanti" title="…" aria-hidden="true"></span>
-    <span class="progress" title="Tamamlanan / toplam"><span id="count">0 / 0</span></span>
-    <button class="haber-btn" id="haberBtn" hidden title="Cevaplarını bitirdin mi? Ajanın oturumuna haber gider, defteri okuyup işler">Ajana haber ver</button>
-    <button class="ikon-btn ara" id="araBtn" type="button" aria-label="Ara ve git (Ctrl+K)" title="Ara ve git (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <button class="ikon-btn odak" id="odakBtn" type="button" aria-label="Odak modu (f)" aria-pressed="false" title="Odak modu: tek kart (f)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg></button>
+    <button class="ikon-btn ara" id="araBtn" type="button" data-ik="ara" aria-label="Ara ve git (Ctrl+K)" title="Ara ve git (Ctrl+K)"></button>
     <button class="theme-toggle" id="swBtn" aria-label="Tema" aria-pressed="false"><svg class="sun-and-moon" aria-hidden="true" viewBox="0 0 24 24"><mask class="moon" id="moon-mask"><rect x="0" y="0" width="100%" height="100%" fill="white"></rect><circle cx="24" cy="10" r="6" fill="black"></circle></mask><circle class="sun" cx="12" cy="12" r="6" mask="url(#moon-mask)"></circle><g class="sun-beams"><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></g></svg></button>
-    <button class="ikon-btn cark" id="ayarBtn" aria-label="Ayarlar" aria-expanded="false" aria-controls="ayarPanel" title="Ayarlar"><svg class="cark-svg" viewBox="0 0 24 24" aria-hidden="true"><mask id="cark-mask"><rect width="24" height="24" fill="white"/><circle cx="12" cy="12" r="3.1" fill="black"/></mask><g mask="url(#cark-mask)" fill="currentColor"><circle cx="12" cy="12" r="7.2"/><rect x="10.3" y="1.4" width="3.4" height="5" rx="1.2" transform="rotate(0 12 12)"/><rect x="10.3" y="1.4" width="3.4" height="5" rx="1.2" transform="rotate(45 12 12)"/><rect x="10.3" y="1.4" width="3.4" height="5" rx="1.2" transform="rotate(90 12 12)"/><rect x="10.3" y="1.4" width="3.4" height="5" rx="1.2" transform="rotate(135 12 12)"/><rect x="10.3" y="1.4" width="3.4" height="5" rx="1.2" transform="rotate(180 12 12)"/><rect x="10.3" y="1.4" width="3.4" height="5" rx="1.2" transform="rotate(225 12 12)"/><rect x="10.3" y="1.4" width="3.4" height="5" rx="1.2" transform="rotate(270 12 12)"/><rect x="10.3" y="1.4" width="3.4" height="5" rx="1.2" transform="rotate(315 12 12)"/></g></svg></button>
-    <button class="menu-dugmesi" id="menuBtn" type="button" aria-label="Menü" aria-expanded="false" aria-controls="menuOrtu"><span></span><span></span><span></span></button>
+    <button class="ikon-btn" id="menuBtn" type="button" data-ik="menu" aria-label="Menü" aria-expanded="false" aria-controls="menuOrtu"></button>
   </div>
 </div><div class="ilerleme" aria-hidden="true"><i id="barfill"></i></div></div>
 <span class="status" id="status" role="status" aria-live="polite"></span>
-<div class="menu-ortu" id="menuOrtu" role="dialog" aria-modal="true" aria-label="Menü">
-  <nav aria-label="Defter">
-    <button type="button" data-git="open" style="--i:0"><small>01</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M7 13h3l1 2h2l1-2h3 M7 13l1.5-5h7l1.5 5v4H7z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg><b class="nokta" id="mAcilNokta" hidden></b></i><span>Açık</span><em id="mOpen"></em></button>
-    <button type="button" data-git="odak" style="--i:1"><small>02</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M12 7.2a4.8 4.8 0 1 1 0 9.6a4.8 4.8 0 1 1 0-9.6 M12 11a1 1 0 1 1 0 2a1 1 0 1 1 0-2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span>Sırayla cevapla</span></button>
-    <button type="button" data-git="done" style="--i:2"><small>03</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M8 12.5l2.5 2.5L16 9.5" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span>Bitti</span><em id="mDone"></em></button>
-    <button type="button" data-git="ekle" style="--i:3"><small>04</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M12 7.5v9 M7.5 12h9" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span>Ajana madde ekle</span></button>
-    <button type="button" data-git="ayar" style="--i:4"><small>05</small><i class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.45) translate(-12 -12)"><path d="M12 7v1.4 M12 15.6V17 M7 12h1.4 M15.6 12H17 M8.5 8.5l1 1 M14.5 14.5l1 1 M8.5 15.5l1-1 M14.5 9.5l1-1 M14.2 12a2.2 2.2 0 1 1-4.4 0a2.2 2.2 0 1 1 4.4 0" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g></svg></i><span>Ayarlar</span></button>
-  </nav>
-  <div class="alt-satir">
-    <details class="menu-diger"><summary>Diğer</summary><div class="md-ic">
-      <div class="md-grup"><h4>Cevap</h4><button type="button" class="alt-btn" data-git="acil">Yalnız acil olanlar <em id="mAcil"></em></button><button type="button" class="alt-btn" data-git="toplu">Toplu cevap</button><button type="button" class="alt-btn" id="acceptAll" title="Öneri olan Önemli ve Sonra maddelerini ajanın önerisiyle tamamla; acil maddeler tek tek">Önerilenleri kabul et</button></div>
-      <div class="md-grup"><h4>Kopyala ve sakla</h4><button type="button" class="alt-btn" id="cevapKopyala" title="Ajana gidecek cevapların tek satırlık özeti; sohbete yapıştır">Cevapları kopyala</button><button type="button" class="alt-btn" id="copy">Kararları kopyala</button><button type="button" class="alt-btn" id="ozetBtn">Haftalık karar özeti</button><button type="button" class="alt-btn" id="yazdirBtn">Yazdır / PDF</button><button type="button" class="alt-btn" id="yedekBtn" title="Bütün maddeler, cevapların, notların ve kaynakça; artifact silinse de elinde kalır">Yedeği indir</button></div>
-      <div class="md-grup"><h4>Yardım</h4><button type="button" class="alt-btn" data-git="kilavuz">Nasıl çalışır</button><button type="button" class="alt-btn" id="devamBtn" title="Yeni bir ajan oturumunda bu defterden sürdürmek için tek satır kopyalar">Yeni oturumda devam</button><button type="button" class="alt-btn" id="keysBtn">Kısayollar</button></div>
+<div class="ortu" id="menuOrtu" hidden><div class="yaprak dar" role="dialog" aria-modal="true" aria-label="Menü">
+  <nav class="liste" aria-label="Defter">
+    <button type="button" data-git="ara" data-ik="ara">Ara</button>
+    <button type="button" data-git="toplu" data-ik="toplu">Toplu cevap</button>
+    <button type="button" data-git="acil" data-ik="acil">Yalnız acil <em id="mAcil"></em></button>
+    <button type="button" data-boy id="boyBtn" data-ik="arsiv" hidden>Eskileri arşivlet</button>
+    <details><summary data-ik="disa">Dışa aktar</summary><div>
+      <button type="button" id="cevapKopyala">Cevapları kopyala</button>
+      <button type="button" id="copy">Kararları kopyala</button>
+      <button type="button" id="ozetBtn">Haftalık özet</button>
+      <button type="button" id="yazdirBtn">Yazdır / PDF</button>
+      <button type="button" id="yedekBtn">Yedeği indir</button>
     </div></details>
-    <span class="alt-bilgi"><span id="butceBilgi"></span><span id="storeInfo"></span> Şablon <span id="menuSurum"></span></span>
-  </div>
-</div>
-<div class="ayar-panel" id="ayarPanel" role="dialog" aria-label="Ayarlar" hidden>
-  <div class="ayar-bas"><b>Ayarlar</b><button type="button" class="ayar-kapat" data-ayar-kapat aria-label="Kapat">✕</button></div>
-  <div class="ayar-bolum"><h4>Göster</h4><div class="ayar-cipler"><span id="filters"></span><button class="chip" id="onlyUrgent" aria-pressed="false">Sadece acil</button></div></div>
+    <button type="button" id="devamBtn" data-ik="oturum">Yeni oturumda devam</button>
+    <button type="button" data-git="ayar" data-ik="ayar">Ayarlar</button>
+    <button type="button" data-git="kilavuz" data-ik="yardim">Yardım</button>
+  </nav>
+  <p class="dip" id="ajanRozet" hidden></p>
+</div></div>
+<div class="ortu" id="ekleOrtu" hidden><div class="yaprak addbox" role="dialog" aria-modal="true" aria-label="Ajana yaz">
+  <div class="yaprak-bas"><b>Ajana yaz</b><button type="button" class="ikon-btn" data-yaprak-kapat data-ik="hayir" aria-label="Kapat"></button></div>
+  <textarea id="addTitle" rows="4" placeholder="Soru, istek ya da fikir" aria-label="Ajana yaz"></textarea>
+  <button class="btn" id="addBtn" type="button">Ekle</button>
+</div></div>
+<div class="ortu" id="ayarOrtu" hidden><div class="yaprak ayar-panel" id="ayarPanel" role="dialog" aria-modal="true" aria-label="Ayarlar">
+  <div class="yaprak-bas"><b>Ayarlar</b><button type="button" class="ikon-btn" data-yaprak-kapat data-ik="hayir" aria-label="Kapat"></button></div>
   <div class="ayar-bolum"><h4>Yazı boyu</h4><div class="ayar-cipler" id="fsSec"></div><button class="chip" id="fsBtn" hidden>Aa</button></div>
-  <div class="ayar-bolum"><h4>Kartlar</h4>
-    <label class="anahtar"><input type="checkbox" data-ayar="onerimAcik"><span>Önerimi baştan göster</span></label>
-    <label class="anahtar"><input type="checkbox" data-ayar="raporKatla"><span>Uzun raporları katla</span></label>
-    <label class="anahtar"><input type="checkbox" data-ayar="tamamlaGit" data-acik="siradaki" data-kapali="yerinde"><span>Tamamlayınca sıradakine geç</span></label>
-    <label class="anahtar iki-sutun-ayar"><input type="checkbox" data-ayar="ikiSutun"><span>Masaüstünde liste solda, seçili kart sağda</span></label>
-    <label class="anahtar"><input type="checkbox" data-ayar="kaydir"><span>Kaydırarak cevap (telefonda sağa Tamamla, sola Sonra)</span></label>
-    <label class="anahtar"><input type="checkbox" data-ayar="sessiz"><span>Sessiz saatler (22.00 ile 08.00 arası bildirim ve sayı yok)</span></label>
-  </div>
-  <div class="ayar-bolum"><h4>Bilgisayar</h4>
-    <label class="yol-ayar"><span>Bu projenin bilgisayarındaki klasörü (yolları Gezgin'de açmak için)</span><span class="yol-kok"><input type="text" id="yerelKok" placeholder="C:\Users\adın\projeler\proje" spellcheck="false" autocomplete="off"></span></label>
-    <p class="small">Gezgin'de açmak için bilgisayarda bir kez köprü kurulur (Defter Atölyesi'ndeki görev). Kurulu değilse "Gezgin'de aç" yolu kopyalar.</p>
-  </div>
-  <div class="ayar-bolum"><h4>Hazır notlar</h4>
-    <label class="yol-ayar"><span>Kartın altındaki tek dokunuşluk notlar; virgülle ayır, boş bırakırsan varsayılan</span><span class="yol-kok"><input type="text" id="hazirGir" spellcheck="false" autocomplete="off"></span></label>
-  </div>
-  <div class="ayar-bolum"><h4>Ajan kendisi karar versin</h4>
-    <p class="small">İşaretlediğin türü ajan sormaz; kendisi karar verip ⚙ olarak bildirir. Daha az soru, daha az token.</p>
-    <div id="kendinSec"></div>
-    <label class="yol-ayar"><span>Başka tür (virgülle)</span><span class="yol-kok"><input type="text" id="kendinGir" spellcheck="false" autocomplete="off"></span></label>
-  </div>
-  <div class="ayar-bolum"><h4>Düğmeler</h4>
+  <div class="ayar-bolum"><h4>Göster</h4><div class="ayar-cipler"><span id="filters"></span><button class="chip" id="onlyUrgent" aria-pressed="false">Acil</button></div></div>
+  <div class="ayar-bolum">
+    <label class="anahtar iki-sutun-ayar"><input type="checkbox" data-ayar="ikiSutun"><span>İki sütun</span></label>
+    <label class="anahtar"><input type="checkbox" data-ayar="onerimAcik"><span>Önerimi göster</span></label>
+    <label class="anahtar"><input type="checkbox" data-ayar="raporKatla"><span>Uzun raporu katla</span></label>
+    <label class="anahtar"><input type="checkbox" data-ayar="tamamlaGit" data-acik="siradaki" data-kapali="yerinde"><span>Bitince sıradakine geç</span></label>
+    <label class="anahtar"><input type="checkbox" data-ayar="kaydir"><span>Kaydırarak cevapla</span></label>
     <label class="anahtar"><input type="checkbox" data-ayar="dikte"><span>Sesle yaz</span></label>
-    <label class="anahtar"><input type="checkbox" data-ayar="takvim"><span>Takvime ekle</span></label>
+    <label class="anahtar"><input type="checkbox" data-ayar="sessiz"><span>Gece sessiz (22.00 ile 08.00)</span></label>
   </div>
-</div>
+  <details class="gelismis"><summary>Gelişmiş</summary>
+    <div class="ayar-bolum"><h4>Hazır notlar</h4><input type="text" id="hazirGir" aria-label="Hazır notlar, virgülle ayır" spellcheck="false" autocomplete="off"></div>
+    <div class="ayar-bolum"><h4>Ajan bunları sormasın</h4><div id="kendinSec"></div><input type="text" id="kendinGir" placeholder="Başka tür, virgülle" aria-label="Ajanın sormayacağı başka tür, virgülle" spellcheck="false" autocomplete="off"></div>
+    <div class="ayar-bolum"><h4>Projenin bilgisayardaki klasörü</h4><input type="text" id="yerelKok" placeholder="C:\Users\adın\projeler\proje" aria-label="Projenin bilgisayardaki klasörü" spellcheck="false" autocomplete="off"></div>
+    <label class="anahtar"><input type="checkbox" data-ayar="takvim"><span>Takvime ekle düğmesi</span></label>
+  </details>
+</div></div>
+<div class="ortu" id="kilavuz" hidden><div class="yaprak yardim" role="dialog" aria-modal="true" aria-label="Yardım">
+  <div class="yaprak-bas"><b>Yardım</b><button type="button" class="ikon-btn" data-yaprak-kapat data-ik="hayir" aria-label="Kapat"></button></div>
+  <ul>
+    <li data-ik="design"><span><b>Karar:</b> şıkkı seç ya da not yaz, Tamam'a bas.</span></li>
+    <li data-ik="report"><span><b>Rapor:</b> oku, sorun varsa nota yaz, Okudum'a bas.</span></li>
+    <li data-ik="task"><span><b>Görev:</b> senin yapacağın iş; bitince Yaptım'a bas.</span></li>
+    <li data-ik="tech"><span><b>Teknik:</b> ajan seçti; itirazın varsa yaz.</span></li>
+    <li data-ik="disa"><span><b>Gönder:</b> cevapların ajana gider. Basmasan da kayıtlıdır.</span></li>
+    <li data-ik="nokta3"><span><b>Üç nokta:</b> soru sor, sonraya at, bağlantısını al.</span></li>
+    <li data-ik="ek"><span><b>Dosya:</b> not kutusundaki ataş; görüntüyü yapıştırabilirsin de.</span></li>
+    <li data-ik="oturum"><span><b>Yanlış bastın:</b> alttaki Geri al ya da Bitti'den Geri aç.</span></li>
+  </ul>
+  <details class="gelismis klavye-yardim"><summary>Kısayollar</summary><dl><dt>Enter</dt><dd>tamamla (şık seçmediysen öneriyle)</dd><dt>Shift+Enter</dt><dd>notta alt satır</dd><dt>j k</dt><dd>aşağı, yukarı madde</dd><dt>1 2 3</dt><dd>şıkkı seç</dd><dt>n</dt><dd>nota geç</dd><dt>f</dt><dd>sırayla cevapla; ← → ile geç</dd><dt>Ctrl+Z</dt><dd>geri al</dd><dt>Ctrl+K /</dt><dd>ara</dd><dt>← →</dt><dd>tam ekranda önceki, sonraki dosya</dd><dt>Ctrl + − 0</dt><dd>tam ekranda yakınlaş, uzaklaş, sığdır</dd></dl></details>
+  <p class="dip"><span id="agent"></span> · <span id="date"></span> · <span id="butceBilgi"></span>Şablon <span id="surumNo"></span><br><span id="storeInfo"></span></p>
+</div></div>
 
-<div class="odak-bar" id="odakBar" hidden><button type="button" data-odak="-1" aria-label="Önceki madde">‹ <span class="etk">Önceki</span></button><span class="akis-yer" aria-hidden="true"></span><button type="button" data-odak="1" aria-label="Atla, sıradaki madde"><span class="etk">Atla</span> ›</button></div>
-<div class="toplu-bar" id="topluBar" hidden><b id="topluSayi">0 seçili</b><button type="button" class="btn" data-toplu-is="oneri">Öneriyle tamamla</button><button type="button" class="btn ghost" data-toplu-is="tamam">Tamam</button><button type="button" class="btn ghost" data-toplu-is="sonra">Sonraya at</button><button type="button" class="btn ghost" data-toplu-is="hepsi">Hepsini seç</button><button type="button" class="btn ghost" data-toplu-is="cik">Bitir</button></div>
-<div class="palet-ortu" id="paletOrtu" hidden><div class="palet" role="dialog" aria-modal="true" aria-label="Ara ve git"><input id="paletGir" type="search" placeholder="Madde, sayfa ya da komut ara" aria-label="Ara" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="paletListe"><ul id="paletListe" role="listbox"></ul><div class="palet-alt">↑ ↓ seç · Enter git · Esc kapat</div></div></div>
+<div class="toplu-bar" id="topluBar" hidden><button type="button" class="ikon-btn" data-toplu-is="cik" data-ik="hayir" aria-label="Bitir"></button><button type="button" class="duz" data-toplu-is="hepsi"><b id="topluSayi" aria-label="seçili sayısı">0</b> Hepsi</button><button type="button" class="btn ghost" data-toplu-is="sonra">Sonra</button><button type="button" class="btn ghost" data-toplu-is="tamam">Tamam</button><button type="button" class="btn" data-toplu-is="oneri">Öneriyle</button></div>
+<div class="palet-ortu" id="paletOrtu" hidden><div class="palet" role="dialog" aria-modal="true" aria-label="Ara ve git"><input id="paletGir" type="search" placeholder="Ara" aria-label="Ara" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="paletListe"><ul id="paletListe" role="listbox"></ul></div></div>
 <div class="ozet-ortu" id="ozetOrtu" hidden><div class="ozet-kutu" role="dialog" aria-modal="true" aria-label="Haftalık karar özeti"><h4>Haftalık karar özeti</h4><pre id="ozetMetin"></pre><div class="row"><button type="button" class="btn ghost" data-ozet="kopyala">Kopyala</button><button type="button" class="btn ghost" data-ozet="indir">İndir (.md)</button><button type="button" class="btn" data-ozet="kapat">Kapat</button></div></div></div>
-<button class="tepe-btn" id="tepeBtn" title="En üste çık" aria-label="En üste çık" hidden>▲</button>
+<button class="tepe-btn" id="tepeBtn" title="En üste çık" aria-label="En üste çık" data-ik="yukari" hidden></button>
 <input type="file" id="dosya" accept="image/*,video/*,audio/*,application/pdf,.csv,.tsv,.xlsx,.xls,.ods,.docx,.txt,.md,.json,.srt,.vtt,.fountain,.glb,.gltf" multiple hidden>
 <div class="tuval" id="tuval" role="dialog" aria-modal="true" aria-label="Görsel ve çizim" tabindex="-1" hidden>
   <div class="arac">
@@ -207,16 +220,11 @@
     <span class="tuval-kayit" id="tuvalKayit"></span>
   </div>
 </div>
-<div class="keys" id="keys" hidden>
-  <button class="kapat" data-keys-kapat aria-label="Kapat">✕</button>
-  <p class="kbaslik">Kısayollar</p>
-  <dl><dt>Enter</dt><dd>maddeyi tamamla (şık seçmediysen öneriyle)</dd><dt>Shift+Enter</dt><dd>notta alt satır</dd><dt>Alt+↓ ↑</dt><dd>sıradaki maddenin notu</dd><dt>j / k</dt><dd>aşağı / yukarı madde</dd><dt>1 2 3</dt><dd>şıkkı işaretle (çoklu seçimde aç kapa); ilk tuş ilk maddeyi seçer</dd><dt>n</dt><dd>nota geç</dd><dt>c</dt><dd>maddeyi küçült</dd><dt>Ctrl+Z</dt><dd>son işlemi geri al; tam ekranda son çizgiyi</dd><dt>← →</dt><dd>tam ekranda önceki / sonraki dosya (yazı yazmıyorken her yerde)</dd><dt>Enter</dt><dd>tam ekranda dosya notunu kaydet, sonrakine geç</dd><dt>Ctrl + − 0</dt><dd>tam ekranda yakınlaş, uzaklaş, sığdır (Ctrl+tekerlek de)</dd><dt>Ctrl+K /</dt><dd>ara ve git: madde, sayfa, komut</dd><dt>f</dt><dd>odak modu: tek kart; ← → ile geç</dd><dt>?</dt><dd>bu kutu</dd></dl>
-</div>
 <main class="wrap">
   <header class="lead">
     <h1 id="title"></h1>
     <p id="purpose"></p>
-    <div class="meta"><span id="agent"></span><span id="date"></span><span id="ajanRozet" class="ajan-rozet" hidden></span><button type="button" id="canliBildirim" class="canli-bildirim" aria-live="polite" hidden></button></div>
+    <button type="button" id="canliBildirim" class="canli-bildirim" aria-live="polite" hidden></button>
     <div class="quick" id="quick"></div>
   </header>
   <div class="tabs" role="tablist">
@@ -224,27 +232,13 @@
     <button class="tab" id="tabDone" role="tab" aria-selected="false" data-sekme="done">Bitti <small id="doneCount"></small></button>
   </div>
   <div id="panelOpen" role="tabpanel" aria-labelledby="tabOpen"><h2 class="gizli">Cevaplanacak maddeler</h2>
-  <div class="akis-ust" id="akisUst" hidden><button type="button" data-odak="cik">‹ Liste</button><span class="akis-ray" aria-hidden="true"><i id="akisCizgi"></i></span><span class="sayac" id="odakSayac" aria-live="polite"></span></div>
+<div class="akis-ust" id="akisUst" hidden><button type="button" class="ikon-btn" data-odak="cik" data-ik="hayir" aria-label="Listeye dön"></button><span class="akis-ray" aria-hidden="true"><i id="akisCizgi"></i></span><button type="button" class="ikon-btn" data-odak="-1" data-ik="sol" aria-label="Önceki madde"></button><span class="sayac" id="odakSayac" aria-live="polite"></span><button type="button" class="ikon-btn" data-odak="1" data-ik="sag" aria-label="Sıradaki madde"></button></div>
   <div class="geri-serit" id="geriSerit" hidden></div>
   <div class="strip" id="strip" hidden></div>
   <div id="open"></div>
-  <div class="addbox"><b>Ajana madde ekle</b> <input id="addTitle" placeholder="Soru, istek ya da fikir; tek cümle"><textarea id="addNote" placeholder="Ayrıntı (isteğe bağlı)"></textarea><div class="row"><button class="btn ghost" id="addBtn">Ekle</button></div></div>
   </div>
   <div id="sayfaPanelleri"></div>
   <div id="panelDone" role="tabpanel" aria-labelledby="tabDone" hidden><h2 class="gizli">Tamamlanan maddeler</h2><input id="bittiAra" class="bitti-ara" type="search" placeholder="Bitti'de ara" aria-label="Bitti'de ara"><div class="bitti-konu" id="bittiKonu" role="group" aria-label="Konuya göre"></div><div id="done"></div></div>
-
-  <details class="guide" id="kilavuz">
-    <summary>Bu sayfa nasıl çalışır (kısa)</summary>
-    <div class="guide-in">
-      <div class="legend"><span><b>✎ Kararın</b> sen seçersin</span><span><b>⚙ Teknik</b> ajan seçti, itiraz edebilirsin</span><span><b>ⓘ Bilgi</b> oku, tamamla</span><span><b>▤ Rapor</b> oku, sorunu yaz, okudum de</span><span><b>☐ Görev</b> senin yapacağın iş, adım adım</span></div>
-      <p><b>Ne:</b> Ajanın sana sorduğu sorular, bildirdiği teknik kararlar, raporlar ve senin yapacağın işler tek listede. Acil üstte. Cevapladığın madde <b>Bitti</b> sekmesine geçer; ajan bir sonraki turda cevapları veritabanından okur, kopyalaman gerekmez.</p>
-      <p><b>Nasıl cevaplanır:</b> şıkkı işaretle ya da not yaz, Enter ile tamamla. Yanlış tamamladıysan listenin başındaki <b>Geri al</b> şeridi ya da Ctrl+Z. "Dene" rozetli sorularda şıkkı işaretlemek sayfayı hemen o hâle getirir.</p>
-      <p><b>Görsel, video, PDF:</b> ekran görüntüsünü not kutusuna yapıştır, dosyayı kartın üstüne sürükle ya da "Dosya ekle". Küçük resme dokununca tam ekran açılır; ← → ya da yandaki oklarla aynı maddenin öteki eklerine geçersin. Görselin üzerine çizilir, çizim kendiliğinden kaydedilir. PDF sayfasına ya da video karesine çizmek için "Bu sayfaya çiz" / "Bu kareyi çiz". Ajanın eklediği PDF ve sayfalar da aynı yerde açılır. Tam ekrandaki not kutusu o dosyanın kendi notudur; maddenin notu kartta ayrı kalır. Ctrl+tekerlek ya da Ctrl + − ile yakınlaşır, yakınken tutup sürüklersin. Ajan dosyanın varlığını görür, içeriğini sohbete yapıştırırsan okur.</p>
-      <p><b>Sıralama:</b> ≡ tutamacından sürükle. Uzun maddeyi ▾ ile küçült, üstteki şeritten geri aç. "Sona at" maddeyi listenin sonuna gönderir.</p>
-      <p><b>Kendi madden:</b> en alttaki kutudan ekle; ajan bir sonraki turda okur.</p>
-      <p class="small">Ajanlar için kural tek yerde: <code>defter</code> becerisi (kaynak github.com/artcycleco/defter). Şablon sürümü <span id="surumNo"></span>. Bu sayfa şablon sürümüyle üretilir; görünüm ve kayıt kodu yalnız orada değişir.</p>
-    </div>
-  </details>
 </div>
 
 <script>
