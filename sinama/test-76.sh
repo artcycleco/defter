@@ -33,6 +33,21 @@ ok 'python3 -c "
 import json;c=json.load(open(\"$V/.merkez/g/canli.json\"));k=c[\"kararlar\"];assert [x[\"id\"] for x in k]==[\"A5\"] and k[0][\"k\"]==\"Renk\" and k[0][\"tip\"]==\"design\",k"' "kapanan karar canli belgeyle gider; konusu ve turu yazili"
 $G $V/g.json docs/defterler/g.html --yayin >/dev/null 2>&1; ok '[ "$(basename docs/defterler/ekler/g/kararlar-*.json)" = "$f1" ]' "az karar eklenince gunluk dosyasi degismez"
 ok 'python3 -c "import json;c=json.load(open(\"$V/.merkez/g/canli.json\"));assert [x[\"id\"] for x in c[\"kararlar\"]]==[\"A5\"]"' "tam yayindan sonra da canli belge aradaki karari tasir"
+# yarım kalan üretim ve ön izleme günlüğü bozmaz; silinen karar dosyadan da çıkar
+gd(){ python3 -c "import json;print(json.load(open('$V/.merkez/g/gunluk.json'))['dosya'])"; }
+python3 - <<'PP'
+import json;p='docs/defterler/veri/g.json';v=json.load(open(p));v["kararlar"]+=[{"id":"N%d"%n,"t":"Yeni %d"%n,"l":"o","at":"2026-12-20T10:00:00Z"} for n in range(50)];v["items"][0]["title"]="Bozuk — başlık";json.dump(v,open(p,'w'),ensure_ascii=False)
+PP
+$G $V/g.json docs/defterler/g.html --yayin >/dev/null 2>&1; hk=$?
+ok '[ $hk -ne 0 ] && [ -f "$F" ] && [ "$(gd)" = "$f1" ]' "hatada duran uretim eski gunluge dokunmaz"
+sed -i 's/Bozuk — başlık/Soru A1/' $V/g.json
+mkdir -p baska; $G $V/g.json baska/g.html >/dev/null 2>&1; ok '[ -f "$F" ] && [ "$(gd)" = "$f1" ]' "baska klasore on izleme gunlugu ilerletmez"
+$G $V/g.json docs/defterler/g.html --yayin >/dev/null 2>&1; F2=$(ls docs/defterler/ekler/g/kararlar-*.json); ok '[ "$(basename $F2)" != "$f1" ] && grep -q "Yeni 49" "$F2"' "kirktan cok yeni kararda dosya yenilenir, eskisi kalkar"
+o=$($G $V/g.json docs/defterler/g.html --yayin 2>&1); ok '[[ "$o" == *"$(basename $F2)"* ]]' "reddedilen yayindan sonra gunluk dosyasi yine haritada"
+python3 - <<'PP'
+import json;p='docs/defterler/veri/g.json';v=json.load(open(p));v["kararlar"]=[k for k in v["kararlar"] if k["id"]!="K60"];json.dump(v,open(p,'w'),ensure_ascii=False)
+PP
+$G $V/g.json docs/defterler/g.html --yayin >/dev/null 2>&1; ok '! grep -q "Eski karar 60" docs/defterler/ekler/g/kararlar-*.json' "kaynaktan silinen karar dosyadan da cikar"
 python3 - <<'P'
 import json;p='docs/defterler/veri/g.json';v=json.load(open(p));v["ayarlar"]={"kararGunlugu":False};json.dump(v,open(p,'w'),ensure_ascii=False)
 P
@@ -56,5 +71,10 @@ ok 'py "assert r[\"tasi\"]==\"S1|S2,S3,S4\" and r[\"tasiSec\"]==\"S2\" and r[\"g
 ok 'py "assert r[\"yazdir\"]==[0,4] and r[\"dar\"]==0 and r[\"telTek\"]==0,r"' "yazdirma, dar pencere ve telefonda tek sutun"
 ok 'py "assert r[\"planIlk\"]==\"P2\" and r[\"planGovde\"] and r[\"planOnay\"]==\"Onayladın\",r"' "plan: siradaki yayinlanmamis paylasim acik gelir; onay satirda gorunur"
 ok 'py "assert r[\"izgara\"]==0 and r[\"izgaraGit\"]==\"P3\" and r[\"hatirla\"]==\"P3\",r"' "izgaradan secilen paylasim sagda acilir ve hatirlanir"
+ok 'py "assert r[\"yazAcik\"]==[True,0] and r[\"yazBitti\"][0]==r[\"yazBitti\"][1]==60 and r[\"yazSonra\"]==0,r"' "yazdirmada cevap ve not tam; Bitti acikken butun kararlar acik"
+ok 'py "a=r[\"odakKal\"];assert a[0]==a[1],a"' "ajan yazinca klavye odagi satirda kalir"
+ok 'py "assert r[\"acikYok\"]==0 and r[\"tarihsiz\"]==[1,\"Tarihsiz\"] and not r[\"xss\"],r"' "acik madde gunlukte gorunmez; tarihsizler sonda; metin kod calistirmaz"
+ok 'py "assert r[\"bag\"]==[\"\",True] and r[\"ezmez\"]==[\"yazdığım başlık\",True],r"' "kapanmis karara baglanti acilir; Yeniden konusalim yaziyi ezmez"
+ok 'py "assert r[\"filmYaz\"]==0 and r[\"urKal\"]==\"gerekçem\" and r[\"snOdak\"]==\"S3\",r"' "sahnede yazarken yazdirma tam; eksik uretim kaydi kalir; odak listede"
 ok 'py "assert r[\"yatay\"] and not r[\"hata\"],r[\"hata\"]"' "yatay tasma ve sayfa hatasi yok"
 echo "76: $gec geçti, $kal kaldı"

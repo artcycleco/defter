@@ -40,5 +40,23 @@ async function plan(){const p=await ac(mas,'plan.html');await p.click('[data-sek
   await p.click('[data-plan-gorunum="izgara"]');await bek(p);r.izgara=await p.$$eval('.sn-iki',a=>a.length);await p.click('[data-plan-git="P3"]');await bek(p,500);r.izgaraGit=await pano();
   await p.reload();await bek(p,900);const s=await p.$('[data-sekme="s-senaryo"][aria-selected="false"]');if(s)await s.click();await bek(p);r.hatirla=await pano();
   const q=await ac(tel,'plan.html');const t=await q.$('[data-sekme="s-senaryo"]');await t.click();await bek(q,300);r.telTek=await q.$$eval('.sn-iki',a=>a.length)}
-await Promise.all([bitti(),inmez(),menu(),film(),plan()].map(x=>x.catch(e=>h.push(String(e.message).slice(0,260)+(e.stack||'').match(/sayfa\.cjs:\d+:\d+/g)))));
+// inceleme bulguları
+async function bulgu(){const p=await ac(mas,'g.html');const kan=(x)=>p.evaluate(x=>window.__dis('ajan/canli',Object.assign({taban:JSON.parse(document.getElementById('defter').textContent).taban,surum:Date.now()%1e6,at:new Date().toISOString(),items:[],sil:[]},x)),x);
+  await p.fill('#note-A1','uzun notum');await p.click('[data-done="A1"]');await bek(p,400);
+  // yazdırma (Bitti açık değilken): cevabın tamamı, eski kararlar yok
+  await p.evaluate(()=>dispatchEvent(new Event('beforeprint')));await bek(p);r.yazAcik=await p.evaluate(()=>[document.querySelector('#done .card[data-id="A1"]').textContent.includes('uzun notum'),document.querySelectorAll('.g-kayit').length]);await p.evaluate(()=>dispatchEvent(new Event('afterprint')));await bek(p);
+  await p.click('#tabDone');await bek(p,500);await p.evaluate(()=>dispatchEvent(new Event('beforeprint')));await bek(p);r.yazBitti=await p.evaluate(()=>[document.querySelectorAll('.g-kayit').length,document.querySelectorAll('.g-kayit[open]').length]);await p.evaluate(()=>dispatchEvent(new Event('afterprint')));await bek(p);r.yazSonra=await p.$$eval('.g-kayit[open]',a=>a.length);
+  // odak satırda kalır; bozuk tarih en sonda tek başlık; açık madde günlükte görünmez
+  await p.focus('.g-kayit summary');const oi=await p.evaluate(()=>document.activeElement.parentNode.dataset.gunluk);
+  await kan({kararlar:[{id:'T1',t:'Bozuk',l:'x',at:'24.12.2026 saat 5'},{id:'T2',t:'Tarihsiz',l:'y',at:''},{id:'A2',t:'Hâlâ açık',l:'z',at:'2027-03-01T00:00:00Z'},{id:'X1',t:'<img src=x onerror=window.__xss=1>',l:'<b>k</b>',at:'2027-02-01T00:00:00Z'}]});await bek(p,500);
+  r.odakKal=[oi,await p.evaluate(()=>(document.activeElement.parentNode.dataset||{}).gunluk)];r.acikYok=await p.$$eval('[data-gunluk="A2"]',a=>a.length);r.xss=await p.evaluate(()=>!!window.__xss);
+  await p.click('[data-bitti-hepsi]');await bek(p);r.tarihsiz=await p.$$eval('.g-bas',a=>{const l=a.map(e=>e.textContent);return [l.filter(x=>x==='Tarihsiz').length,l.at(-1)]});
+  // süzgeç varken bağlantı: süzgeç kalkar, kapanmış karar açılır
+  await p.fill('#bittiAra','hiçbiri');await p.evaluate(()=>{location.hash='K3'});await bek(p,700);r.bag=await p.evaluate(()=>[document.getElementById('bittiAra').value,!!document.querySelector('[data-gunluk="K3"][open]')]);
+  // Yeniden konuşalım yazılı metni ezmez
+  await p.evaluate(()=>{document.getElementById('addTitle').value='yazdığım başlık'});await p.click('[data-gunluk="K3"] [data-yeniden-konus]');await bek(p,300);r.ezmez=await p.evaluate(()=>[document.getElementById('addTitle').value,document.getElementById('addNote').value.includes('K3 kararını')]);
+  const f=await ac(mas,'film.html');await f.click('[data-sekme="s-senaryo"]');await bek(f,400);await f.fill('.sn-pano [data-sahne-not="S1"]','not');await f.evaluate(()=>dispatchEvent(new Event('beforeprint')));await bek(f);r.filmYaz=await f.$$eval('.sn-iki',a=>a.length);await f.evaluate(()=>dispatchEvent(new Event('afterprint')));await bek(f);
+  await f.evaluate(()=>{document.querySelector('.sn-pano .sn-uretim').open=true});await f.fill('.sn-pano [data-ur="secim"]','gerekçem');await f.click('.sn-pano [data-ur-ekle]');await bek(f);await f.click('[data-sn-sec="S2"]');await bek(f);await f.click('[data-sn-sec="S1"]');await bek(f);r.urKal=await f.$eval('.sn-pano [data-ur="secim"]',e=>e.value);
+  await f.fill('.sn-pano [data-sahne-not="S1"]','not 2');await f.click('[data-sn-sec="S3"]');await bek(f,1500);r.snOdak=await f.evaluate(()=>document.activeElement.dataset.snSec||document.activeElement.tagName)}
+await Promise.all([bitti(),inmez(),menu(),film(),plan(),bulgu()].map(x=>x.catch(e=>h.push(String(e.message).slice(0,260)+(e.stack||'').match(/sayfa\.cjs:\d+:\d+/g)))));
 r.hata=h;console.log(JSON.stringify(r));await b.close()})();

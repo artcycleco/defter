@@ -1363,11 +1363,11 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=F
         yapi_uyari.append("kaynakta url yok: ilk yayindan sonra defterin baglantisini \"url\" olarak yaz (canli belge onunla yazilir)")
     kaynak_islendi = veri.get("islendi") or {}
     kararlar = veri.get("kararlar") or []
-    gunluk = None if tek else _gunluk_dosyasi(veri, veri_yolu, cikti_yolu)   # 76: Bitti sekmesinin karar gunlugu
+    gunluk = None if tek else _gunluk_plani(veri, veri_yolu, cikti_yolu)   # 76: Bitti sekmesinin karar gunlugu
     gomulu = _karar_gunlugu(veri) if tek else []
     veri = {k: v for k, v in veri.items() if k not in ("arsiv", "kararlar", "islendi")}  # arşiv, karar kaydı ve işlendi haritası kaynakta kalır
     if gunluk:
-        veri["kararDosya"], veri["kararSay"] = gunluk[0], gunluk[2]
+        veri["kararDosya"], veri["kararSay"] = gunluk["ad"], gunluk["sayi"]
     elif gomulu:
         veri["kararGunluk"] = gomulu
     tb = _taban(veri["items"])
@@ -1378,7 +1378,7 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=F
     m_hata, m_uyari, harita = medya_denetle(veri, cikti_yolu)
     harita.update(sen_harita)
     if gunluk:
-        harita[gunluk[0]] = gunluk[1]
+        harita[gunluk["ad"]] = gunluk["yerel"]
     hata += m_hata
     yapi_uyari += m_uyari
     if hata:
@@ -1422,6 +1422,8 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=F
     canli_yol = None
     if not tek:   # tam yayin: taban guncellenir, canli birikim sifirlanir
         _gitignore()
+        if gunluk:
+            _gunluk_yaz(gunluk, veri_yolu, veri["id"], yayin)
         cik = _merkez_klasoru(veri_yolu, veri["id"])
         cik.mkdir(parents=True, exist_ok=True)
         io.open(cik / "taban.json", "w", encoding="utf-8").write(json.dumps(tb, ensure_ascii=False))
@@ -1469,7 +1471,7 @@ def _yayin_durumu(veri_yolu, did, harita):
             ozet = None
         simdi[ad] = ozet
         # sayfanin kendi stil ve kodu hep gider: reddedilen bir yayin kayda gecmis olsa da sayfa eksik koda baglanmaz
-        if ozet is None or once.get(ad) != ozet or re.match(r"^defter-[0-9a-f]+\.(js|css)$", ad):
+        if ozet is None or once.get(ad) != ozet or re.match(r"^(defter-[0-9a-f]+\.(js|css)|ekler/[^/]+/kararlar-[0-9a-f]+\.json)$", ad):
             degisen[ad] = kaynak
     yol.parent.mkdir(parents=True, exist_ok=True)
     yol.write_text(json.dumps(dict(once, **simdi), ensure_ascii=False), encoding="utf-8")
@@ -2040,32 +2042,43 @@ def _karar_gunlugu(veri):
     return l
 
 
-def _gunluk_dosyasi(veri, veri_yolu, cikti_yolu):
-    """Karar gunlugunu ayri dosyaya yazar: sayfanin icinde dursa yeni oturumda ajana geri verilirdi (token).
-    Dosya adi icerik ozetli; az karar eklendiyse eski dosya kalir. Dondurur: (goreli ad, yerel yol, karar sayisi) ya da None."""
+def _gunluk_plani(veri, veri_yolu, cikti_yolu):
+    """Karar gunlugu dosyasinin adi ve icerigi; hicbir sey yazmaz (uretim durursa eski gunluk bozulmaz).
+    Ayri dosya: sayfanin icinde dursa yeni oturumda ajana geri verilirdi (token). Az karar eklendiyse eski dosya kalir."""
     l = _karar_gunlugu(veri)
     if not l:
         return None
     idler = {g["id"]: _json_ozet(g) for g in l}
     klasor = pathlib.Path(cikti_yolu).resolve().parent / "ekler" / str(veri["id"])
-    onbellek = _merkez_klasoru(veri_yolu, veri["id"]) / "gunluk.json"
     once = _onbellek(veri_yolu, veri["id"], "gunluk.json")
+    eski = once.get("idler") or {}
     ad = once.get("dosya")
-    fark = [i for i, o in idler.items() if (once.get("idler") or {}).get(i) != o]
-    if not ad or not (klasor / ad).is_file() or len(fark) > GUNLUK_ESIK:
-        klasor.mkdir(parents=True, exist_ok=True)
-        for eski in klasor.glob("kararlar-*.json"):
-            eski.unlink()
+    fark = [i for i, o in idler.items() if eski.get(i) != o]
+    yeni = not ad or not (klasor / ad).is_file() or len(fark) > GUNLUK_ESIK or any(i not in idler for i in eski)
+    if yeni:
         ad = "kararlar-%s.json" % _json_ozet(l)[:8]
-        io.open(klasor / ad, "w", encoding="utf-8").write(json.dumps(l, ensure_ascii=False, separators=(",", ":")))
-        onbellek.parent.mkdir(parents=True, exist_ok=True)
-        io.open(onbellek, "w", encoding="utf-8").write(json.dumps({"dosya": ad, "idler": idler}, ensure_ascii=False))
     yol = klasor / ad
     try:
         rel = str(yol.relative_to(pathlib.Path.cwd().resolve()))
     except ValueError:
         rel = str(yol)
-    return "ekler/%s/%s" % (veri["id"], ad), rel, len(l)
+    return {"ad": "ekler/%s/%s" % (veri["id"], ad), "yerel": rel, "yol": yol, "sayi": len(l), "yeni": yeni, "ilk": not once,
+            "metin": json.dumps(l, ensure_ascii=False, separators=(",", ":")), "onbellek": {"dosya": ad, "idler": idler}}
+
+
+def _gunluk_yaz(plan, veri_yolu, did, yayin):
+    """Denetimler gectikten sonra. Onbellek (canli belgenin olcusu) yalniz yayinda ilerler."""
+    if not plan["yeni"]:
+        return
+    plan["yol"].parent.mkdir(parents=True, exist_ok=True)
+    io.open(plan["yol"], "w", encoding="utf-8").write(plan["metin"])
+    if yayin or plan["ilk"]:
+        cik = _merkez_klasoru(veri_yolu, did)
+        cik.mkdir(parents=True, exist_ok=True)
+        io.open(cik / "gunluk.json", "w", encoding="utf-8").write(json.dumps(plan["onbellek"], ensure_ascii=False))
+        for eski in plan["yol"].parent.glob("kararlar-*.json"):
+            if eski.name != plan["yol"].name:
+                eski.unlink()
 
 
 def _gunluk_canli(veri, veri_yolu):
