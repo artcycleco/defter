@@ -157,6 +157,12 @@
   <div class="yaprak-bas"><b>Önerilerle bitir</b><button type="button" class="ikon-btn" data-yaprak-kapat data-ik="hayir" aria-label="Kapat"></button></div>
   <ul id="oneriListe"></ul><div class="yaprak-alt"><button type="button" class="btn" id="oneriOnay" data-oneri-onay></button></div>
 </div></div>
+<div class="ortu" id="gonderOrtu" hidden><div class="yaprak" role="dialog" aria-modal="true" aria-label="Cevaplarını ilet">
+  <div class="yaprak-bas"><b>Cevapların kayıtlı</b><button type="button" class="ikon-btn" data-yaprak-kapat data-ik="hayir" aria-label="Kapat"></button></div>
+  <p>Açık sohbetine <b>defteri cevapladım</b> yazman yeter; ajan buradan okur.</p>
+  <div class="gonder-yol"><button type="button" class="btn" id="gonderKopyala">Cevapları kopyala</button><button type="button" class="btn ghost" id="gonderClaude">Claude'a gönder</button></div>
+  <p class="small" id="gonderUyari">Hangi sohbete gideceğini Claude seçer; yeni bir sohbet açılabilir.</p>
+</div></div>
 <div class="ortu" id="ayarOrtu" hidden><div class="yaprak ayar-panel" id="ayarPanel" role="dialog" aria-modal="true" aria-label="Ayarlar">
   <div class="yaprak-bas"><b>Ayarlar</b><button type="button" class="ikon-btn" data-yaprak-kapat data-ik="hayir" aria-label="Kapat"></button></div>
   <div class="ayar-bolum"><h4>Yazı boyu</h4><div class="ayar-cipler" id="fsSec"></div><button class="chip" id="fsBtn" hidden>Aa</button></div>

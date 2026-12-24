@@ -46,7 +46,7 @@
   function saveLocal(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch(e){return false}}
   let uyariSonu=0;
   let durumSaat=null;
-  function setStatus(t,c){if(t==='kaydediliyor…'||t==='kaydedildi')return; // her kayıtta bildirim çıkmaz; kartta "kaydedildi" yazar
+  function setStatus(t,c){if(!t){if(Date.now()>uyariSonu)$('status').classList.remove('goster');return}if(t==='kaydediliyor…'||t==='kaydedildi')return; // her kayıtta bildirim çıkmaz; kartta "kaydedildi" yazar
     const sabit=t==='bağlı · otomatik kayıt'||t==='tarayıcı hafızası'||t==='…';const s=$('status');
     if(sabit){const b=$('baglanti');if(b){b.dataset.durum=t==='bağlı · otomatik kayıt'?'bagli':'yerel';b.title=t==='bağlı · otomatik kayıt'?'Bağlı; cevaplar otomatik kaydediliyor':'Bu görünümde cevaplar tarayıcıda'}return}
     const sure=c==='uyari'?6000:3200;if(c==='uyari'){uyariSonu=Date.now()+6000;c=''}
@@ -379,7 +379,7 @@
   // tamamlamadan önceki kapı: acil ya da riskli şıksız, "nota yaz" notsuz geçmez
   // önerisi olan ve acil ya da riskli olmayan madde tek dokunuşla kabul edilebilir; formda bütün alanların önerisi olmalı
   const oneriVar=it=>{const al=alanlarOf(it);return it.priority!==1&&!riskli(it)&&(al.length?al.every(a=>a.recv!==undefined&&a.recv!==null):!!it.recv&&!it.coklu&&(it.options||[]).length>0)};
-  function eksikMi(id){const it=maddeBul(id),st=state[id]||{};const al=alanlarOf(it),bosA=al.filter(a=>{const c=(state[a.id]||{}).choice;return !c||(Array.isArray(c)&&!c.length)});if(bosA.length&&!(bosA.length===al.length&&oneriVar(it))&&!String(st.note||'').trim()){const f=document.querySelector(`.form-alan[data-alan="${window.CSS.escape(bosA[0].id)}"]`);if(f)f.scrollIntoView({block:'center',behavior:yumusak()});setStatus('boş kaldı: '+(bosA[0].soru||bosA[0].title||bosA[0].id),'uyari');return true}const bos=!st.choice||(Array.isArray(st.choice)&&!st.choice.length);if(secimSart(it)&&bos&&!st.note){setStatus(id+': '+(riskli(it)?'geri alınması zor bir iş':'acil madde')+'; önce bir şık seç ya da not yaz','uyari');return true}
+  function eksikMi(id){const it=maddeBul(id),st=state[id]||{};const al=alanlarOf(it),bosA=al.filter(a=>{const c=(state[a.id]||{}).choice;return !c||(Array.isArray(c)&&!c.length)});if(bosA.length&&!(bosA.length===al.length&&oneriVar(it))&&!String(st.note||'').trim()){const f=document.querySelector(`.form-alan[data-alan="${window.CSS.escape(bosA[0].id)}"]`);if(f)f.scrollIntoView({block:'center',behavior:yumusak()});setStatus('boş kaldı: '+(bosA[0].soru||bosA[0].title||bosA[0].id),'uyari');return true}const bos=!st.choice||(Array.isArray(st.choice)&&!st.choice.length);if(secimSart(it)&&bos&&!st.note){setStatus((riskli(it)?'geri alınması zor bir iş':'bu acil')+'; önce bir şık seç ya da not yaz','uyari');return true}
         if(notIster(it,st)&&!String(st.note||'').trim()&&notSoruldu!==id){notSoruldu=id;const n=document.getElementById('note-'+id);if(n)n.focus();setStatus('neyin değişeceğini nota yaz; notsuz geçmek istersen bir daha bas','uyari');return true}return false}
   // 76: tek simge takımı (24 birim, 1.7 çizgi); HTML'de data-ik="ad", kodda ik('ad')
   const IK={design:'<path d="M5 5h14v11h-8l-4 4v-4H5z"/><path d="M10.2 9.200a1.900 1.900 0 1 1 2.700 1.700c-.6.3-.9.7-.9 1.200M12 13.900h.01"/>',tech:'<path d="M4 7.500h8M17 7.500h3M4 16.500h3M12 16.500h8"/><circle cx="14.500" cy="7.500" r="2.300"/><circle cx="9.500" cy="16.500" r="2.300"/>',info:'<circle cx="12" cy="12" r="8"/><path d="M12 11.500v4.500M12 8.200h.01"/>',report:'<path d="M7 4h7l4 4v12H7z"/><path d="M14 4v4h4M10 12.500h5M10 16h5"/>',task:'<rect x="5" y="5" width="14" height="14" rx="3.500"/>',
@@ -423,7 +423,7 @@
   document.addEventListener('click',e=>{const w=e.target.closest&&e.target.closest('[data-why-ac]');if(!w||e.target.closest('a,button'))return;w.setAttribute('aria-expanded',w.classList.toggle('acik'))});
   document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const w=e.target.closest&&e.target.closest('[data-why-ac]');if(w&&e.target===w){e.preventDefault();e.stopPropagation();w.setAttribute('aria-expanded',w.classList.toggle('acik'))}},true);
   function hizliHtml(it){const mi=(ad,yazi,ek)=>`<button type="button" role="menuitem" ${ek}>${ik(ad)}<span>${yazi}</span></button>`;
-    return `<div class="hizli" data-hizli="${it.id}" role="none">${claudeHazir&&it.type==='task'?mi('design','Takıldım','data-sohbet="takildim" aria-expanded="false" title="Sohbete gider; ajan bakar"'):(ornek&&!it._mine?mi('design','Soru sor',`data-acikla="${it.id}"`):mi('design','Soru sor','data-hz="soru"'))}${(it.options||[]).length||isText(it)?'':mi('hayir','Hayır','data-hz="hayir"')}<span class="ret-neden" hidden>${['Pahalı','Beğenmedim','Erken','Başka öner','Başka'].map(x=>`<button type="button" role="menuitem" data-ret="${x}">${x}</button>`).join('')}</span></div>`}
+    return `<div class="hizli" data-hizli="${it.id}" role="none">${it.type==='task'?mi('design','Takıldım','data-sohbet="takildim" aria-expanded="false"'):(ornek&&!it._mine?mi('design','Soru sor',`data-acikla="${it.id}"`):mi('design','Soru sor','data-hz="soru"'))}${(it.options||[]).length||isText(it)?'':mi('hayir','Hayır','data-hz="hayir"')}<span class="ret-neden" hidden>${['Pahalı','Beğenmedim','Erken','Başka öner','Başka'].map(x=>`<button type="button" role="menuitem" data-ret="${x}">${x}</button>`).join('')}</span></div>`}
   // 75: gönderilmemiş soru ve sohbet yazısı, liste yeniden çizilince kaybolmaz (yalnız bu sekmede durur)
   const taslaklar=new Map();
   document.addEventListener('input',e=>{const x=e.target.dataset||{};if(x.soruGir)taslaklar.set('soru:'+x.soruGir,{v:e.target.value});
@@ -431,9 +431,9 @@
   function taslakGeri(){taslaklar.forEach((x,ad)=>{if(!x.v.trim())return;const i=ad.indexOf(':'),soru=ad.slice(0,i)==='soru',g=document.querySelector(`#open [data-${soru?'soru':'sohbet'}-gir="${window.CSS.escape(ad.slice(i+1))}"]`);if(!g||g.value)return;
     g.value=x.v;g.closest('.soru-kutu,.sohbet-kutu').hidden=false})}
   function kutuAc(kart,sec){kart.querySelectorAll('.soru-kutu,.sohbet-kutu,.gerekce-sar').forEach(k=>{k.hidden=!k.matches(sec)&&!(k.matches('.gerekce-sar')&&k.querySelector('input').value)});if(sec!=='.acikla-kutu'&&aciklama.delete(kart.dataset.id)){const a=kart.querySelector('.acikla-kutu');if(a)a.remove()}
-    const g=kart.querySelector(sec+' :is(textarea,input)');if(g){g.focus({preventScroll:true});g.scrollIntoView({block:'center'})}}
+    const g=kart.querySelector(sec+' :is(textarea,input)');if(g){g.focus({preventScroll:true});if(!dokunur())g.scrollIntoView({block:'center'})}}
   document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('[data-kutu-kapat]');if(!k)return;const q=k.closest('.soru-kutu,.sohbet-kutu'),g=q.querySelector('textarea,input');q.hidden=true;g.value='';taslaklar.delete((g.dataset.soruGir?'soru:':'sohbet:')+(g.dataset.soruGir||g.dataset.sohbetGir))});
-  function soruKutuHtml(it){return `<div class="soru-kutu" hidden><textarea data-soru-gir="${it.id}" rows="2" placeholder="${claudeHazir?'Sorun':'Sorun; ajan sonraki turda cevaplar'}"></textarea><button type="button" class="btn ghost" data-soru-kaydet="${it.id}">${claudeHazir?'Sor':'Soruyu bırak'}</button><button type="button" class="ikon-btn" data-kutu-kapat aria-label="Kapat">${ik('hayir')}</button></div>`+(claudeHazir?sohbetKutuHtml(it):'')}
+  function soruKutuHtml(it){return `<div class="soru-kutu" hidden><textarea data-soru-gir="${it.id}" rows="2" placeholder="Sorun"></textarea><button type="button" class="btn ghost" data-soru-kaydet="${it.id}">Sor</button><button type="button" class="ikon-btn" data-kutu-kapat aria-label="Kapat">${ik('hayir')}</button></div>`+(it.type==='task'?sohbetKutuHtml(it):'')}
   function soruHtml(it,s){const y=it.yanitlar||[],q=(s.sorular||[]);if(!y.length&&!q.length)return '';
     const cevapli=new Set(y.map(x=>String(x.q).trim()));
     return `<div class="sorular">${y.map(x=>`<div class="soru-satir"><b>Sorun:</b> ${esc(x.q)}<div class="yanit"><b>Ajan:</b> ${mdSatir(String(x.a||''))}</div></div>`).join('')}${q.filter(x=>!cevapli.has(String(x.q).trim())).map(x=>`<div class="soru-satir bekliyor"><b>Sorun:</b> ${esc(x.q)} <span class="bekle">cevap bekliyor</span></div>`).join('')}</div>`}
@@ -475,7 +475,7 @@
   function gonderHtml(bekleyen){const l=haberListesi(),gitti=l.length&&l.every(x=>gonMap[x.id]===x.oz);
     const bas=!l.length?(bekleyen?'Henüz cevap yok':'Cevaplanacak madde kalmadı'):(gitti?'Ajana gönderildi':l.length+' cevap hazır');
     const alt=gitti?'Ajan işleyince burası kendiliğinden yenilenir.':(l.length&&bekleyen?bekleyen+' madde bekliyor.':'');
-    return `<section class="gonder empty" aria-label="Cevapların"><h2>${bas}</h2>${alt?`<p>${alt}</p>`:''}${l.length?`<ul>${l.map(x=>{const it=maddeBul(x.id)||{id:x.id,title:x.id},ust=(D.items.find(y=>alanIdleri(y.id).includes(x.id))||it).id;return `<li><span class="g-baslik">${esc(baslik(it.title||x.id))}</span><span class="g-cevap">${esc(x.t||(x.d==='okundu'?'okudun':'tamam'))}</span><button type="button" class="g-degistir" data-degistir="${esc(ust)}" ${(state[ust]||{}).done?`data-reopen="${esc(ust)}"`:''} aria-label="Değiştir: ${esc(baslik(it.title||x.id))}" title="Değiştir">${ik('kalem')}</button></li>`}).join('')}</ul>`:''}<div class="g-alt">${l.length&&!gitti?`<button type="button" class="btn" data-haber-ver>${claudeHazir?'Gönder':'Cevapları kopyala'}</button>`:''}${!bekleyen&&planKip()&&planBekleyen(snKaynakSira().flat()).length?`<button type="button" class="btn" data-sekme="s-senaryo">${planBekleyen(snKaynakSira().flat()).length} metin onay bekliyor</button>`:''}${bekleyen?`<button type="button" class="btn ghost" data-akis-bas>${akisSon?'Bekleyenlere dön':'Sırayla cevapla'}</button>`:''}${akisSon?'':''}</div></section>`}
+    return `<section class="gonder empty" aria-label="Cevapların"><h2>${bas}</h2>${alt?`<p>${alt}</p>`:''}${l.length?`<ul>${l.map(x=>{const it=maddeBul(x.id)||{id:x.id,title:x.id},ust=(D.items.find(y=>alanIdleri(y.id).includes(x.id))||it).id;return `<li><span class="g-baslik">${esc(baslik(it.title||x.id))}</span><span class="g-cevap">${esc(x.t||(x.d==='okundu'?'okudun':'tamam'))}</span><button type="button" class="g-degistir" data-degistir="${esc(ust)}" ${(state[ust]||{}).done?`data-reopen="${esc(ust)}"`:''} aria-label="Değiştir: ${esc(baslik(it.title||x.id))}" title="Değiştir">${ik('kalem')}</button></li>`}).join('')}</ul>`:''}<div class="g-alt">${l.length&&!gitti?`<button type="button" class="btn" data-haber-ver>Gönder</button>`:''}${!bekleyen&&planKip()&&planBekleyen(snKaynakSira().flat()).length?`<button type="button" class="btn" data-sekme="s-senaryo">${planBekleyen(snKaynakSira().flat()).length} metin onay bekliyor</button>`:''}${bekleyen?`<button type="button" class="btn ghost" data-akis-bas>${akisSon?'Bekleyenlere dön':'Sırayla cevapla'}</button>`:''}${akisSon?'':''}</div></section>`}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-akis-bas],[data-haber-ver],[data-degistir]');if(!b)return;const d=b.dataset;
     if(d.haberVer!==undefined){$('haberBtn').click();return}
     if(d.akisBas!==undefined){if(suzgecVar()&&!prevOpen.length)suzgecKaldir();listeY=scrollY;setSekme('open');odakIdx=0;akisId=null;odakKur(true);return}
@@ -857,11 +857,11 @@
       if(b.dataset.oneriyle){const it=maddeBul(id);if(it&&it.recv&&!state[id].choice&&!state[id].note&&!(state[id].gorseller||[]).length)state[id]=Object.assign({},state[id],{choice:it.recv})}
       if(eksikMi(id))return;
       complete(id);return}
-    if(b.dataset.kesin){const id=b.dataset.kesin;state[id]=Object.assign({},state[id],{kesin:new Date().toISOString()});persist(id);render();setStatus(id+' kesinleşti','ok');return}
+    if(b.dataset.kesin){const id=b.dataset.kesin;state[id]=Object.assign({},state[id],{kesin:new Date().toISOString()});persist(id);render();setStatus('kesinleşti','ok');return}
     if(b.dataset.gerekceAc){const id=b.dataset.gerekceAc;const c=b.closest('.card');b.closest('details').open=false;kutuAc(c,'.gerekce-sar');return}
-    if(b.dataset.gereksiz){const id=b.dataset.gereksiz;b.closest('details').open=false;state[id]=Object.assign({},state[id],{gereksiz:true,note:'Bu soru gereksizdi; bu türde sen karar ver, ⚙ olarak bildir'});complete(id);setStatus(id+' gereksiz işaretlendi; ajan bu türü kendisi karar verir','ok');return}
+    if(b.dataset.gereksiz){const id=b.dataset.gereksiz;b.closest('details').open=false;state[id]=Object.assign({},state[id],{gereksiz:true,note:'Bu soru gereksizdi; bu türde sen karar ver, ⚙ olarak bildir'});complete(id);setStatus('ajan bu tür soruları artık kendisi karara bağlar','ok');return}
     if(b.dataset.bag){const id=b.dataset.bag;b.closest('details').open=false;let u=D.url||'';if(!u)try{u=(window.top===window?location.href:document.referrer||location.href).split('#')[0]}catch(e){u=location.href.split('#')[0]}
-      navigator.clipboard.writeText(u+'#'+id).then(()=>setStatus('bağlantı kopyalandı: '+id,'ok'),()=>setStatus('kopyalanamadı','uyari'));return}
+      navigator.clipboard.writeText(u+'#'+id).then(()=>setStatus('bağlantı kopyalandı','ok'),()=>setStatus('kopyalanamadı','uyari'));return}
     if(b.dataset.reopen){const id=b.dataset.reopen;kaydet_geri('geri açma',[id]);const cur=state[id]||{};const h=(cur.history||[]).concat([{choice:cur.choice,note:cur.note,doneAt:cur.doneAt}]).slice(-5);state[id]=Object.assign({},cur,{done:false,history:h});persist(id);alanIdleri(id).forEach(a=>{if((state[a]||{}).done){state[a]=Object.assign({},state[a],{done:false});persist(a)}});seciliId=akisId=id;akisSon=false;if(tekIs)odakSifirla(false);setSekme('open');render();vurgula(id);setStatus('yeniden açıldı','ok')}
     if(b.dataset.geriAl!==undefined){sonIslem=null;geriAl();return}
     if(b.dataset.devam){const id=b.dataset.devam;if(acikRapor.has(id))acikRapor.delete(id);else acikRapor.add(id);render();if(!acikRapor.has(id))vurgula(id);return}
@@ -1085,15 +1085,15 @@
     tv=Object.assign({},tv,{id,n,im:null,aktif:null,z:1,el:false,taban:null,igneler:[]});zoomUygula();igneListesi();
     if(m.tur==='resim'&&m.k==='g')return tuvalAc(id,m.i,no);
     const k=$('medyaKutu');
-    if(m.tur==='resim'){const im=new Image();im.alt=m.ad||'';im.onerror=()=>{if(no!==gosterimNo)return;k.innerHTML='<div class="dosya-kart"><p><b>'+esc(m.ad||'Görsel')+'</b></p><p>Bu görsel biçimi bu tarayıcıda açılmıyor'+(/^(heic|heif|tiff?)$/.test(m.uz||'')?' ('+esc(m.uz.toUpperCase())+'; Safari açar, Chrome açmaz)':'')+'. İndirip aç ya da JPEG, PNG olarak ekle.</p><p><button type="button" class="btn" data-ciz="indir">İndir</button></p></div>'};im.src=m.url;k.appendChild(im);tuvalGoster(id,'gorsel');setStatus(m.ad||'görsel','ok');return}
-    if(m.tur==='ses'){const d=document.createElement('div');d.className='ses-sahne';d.innerHTML='<p class="ses-sahne-ad">'+esc(m.ad||'Ses')+'</p><audio controls preload="metadata" src="'+esc(m.url)+'"></audio>'+oynatBar();k.appendChild(d);tuvalGoster(id,'ses');setStatus('ses','ok');return}
+    if(m.tur==='resim'){const im=new Image();im.alt=m.ad||'';im.onerror=()=>{if(no!==gosterimNo)return;k.innerHTML='<div class="dosya-kart"><p><b>'+esc(m.ad||'Görsel')+'</b></p><p>Bu görsel biçimi bu tarayıcıda açılmıyor'+(/^(heic|heif|tiff?)$/.test(m.uz||'')?' ('+esc(m.uz.toUpperCase())+'; Safari açar, Chrome açmaz)':'')+'. İndirip aç ya da JPEG, PNG olarak ekle.</p><p><button type="button" class="btn" data-ciz="indir">İndir</button></p></div>'};im.src=m.url;k.appendChild(im);tuvalGoster(id,'gorsel');setStatus('');return}
+    if(m.tur==='ses'){const d=document.createElement('div');d.className='ses-sahne';d.innerHTML='<p class="ses-sahne-ad">'+esc(m.ad||'Ses')+'</p><audio controls preload="metadata" src="'+esc(m.url)+'"></audio>'+oynatBar();k.appendChild(d);tuvalGoster(id,'ses');setStatus('');return}
     if(m.tur==='tablo'){tuvalGoster(id,'tablo');setStatus('tablo açılıyor…');
-      try{const sayfalar=await tabloOku(m);if(no!==gosterimNo)return;k.appendChild(tabloGorunum(sayfalar));setStatus('tablo açıldı','ok')}
+      try{const sayfalar=await tabloOku(m);if(no!==gosterimNo)return;k.appendChild(tabloGorunum(sayfalar));setStatus('')}
       catch(e){if(no===gosterimNo){k.innerHTML='<p class="medya-not">Tablo burada açılamadı ('+esc(e&&e.message||'')+'). İndirip aç.</p>';setStatus('tablo açılamadı','')}}
       return}
     if(m.tur==='belge'){tuvalGoster(id,'metin');setStatus('belge açılıyor…');
       try{const M=await betikYukle('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js','mammoth');const r=await fetch(m.url,{credentials:'same-origin'});if(!r.ok)throw new Error(r.status);
-        const sonuc=await M.convertToHtml({arrayBuffer:await r.arrayBuffer()});if(no!==gosterimNo)return;const d=document.createElement('div');d.className='md-okuma body';d.innerHTML=temizHtml(sonuc.value);k.appendChild(d);setStatus('belge açıldı','ok')}
+        const sonuc=await M.convertToHtml({arrayBuffer:await r.arrayBuffer()});if(no!==gosterimNo)return;const d=document.createElement('div');d.className='md-okuma body';d.innerHTML=temizHtml(sonuc.value);k.appendChild(d);setStatus('')}
       catch(e){if(no===gosterimNo){k.innerHTML='<p class="medya-not">Belge burada açılamadı ('+esc(e&&e.message||'')+'). İndirip aç.</p>';setStatus('belge açılamadı','')}}
       return}
     if(m.tur==='3d'){tuvalGoster(id,'3d');setStatus('model açılıyor…');
@@ -1101,9 +1101,9 @@
         mv.setAttribute('src',m.url);mv.setAttribute('camera-controls','');mv.setAttribute('touch-action','none');mv.setAttribute('shadow-intensity','1');mv.setAttribute('alt',m.ad||'3D model');mv.className='model-sahne';k.appendChild(mv);setStatus('model: sürükle döndür, iki parmakla yakınlaş','ok')}
       catch(e){if(no===gosterimNo){k.innerHTML='<p class="medya-not">Model burada açılamadı. İndirip aç.</p>';setStatus('model açılamadı','')}}
       return}
-    if(m.tur==='dosya'||m.tur==='paket'){const d=document.createElement('div');d.className='dosya-kart';d.innerHTML='<p><b>'+esc(m.ad)+'</b></p><p>'+(m.tur==='paket'?esc((m.dosyalar||[]).length+' dosya; İndir deyince tek zip olarak gelir.'):'Bu dosya defterde gösterilemez; bilgisayarına indir.')+'</p><p><button type="button" class="btn" data-ciz="indir">İndir</button></p><p class="small">İndirme açılmazsa üstteki "Ayrı sekmede aç".</p>';k.appendChild(d);tuvalGoster(id,'dosya');setStatus('dosya','ok');return}
-    if(m.tur==='baglanti'){const d=document.createElement('div');d.className='baglanti-kart';d.innerHTML='<p><b>'+esc(m.ad)+'</b></p><p>Bu ek bir bağlantı; defterin içinde açılmaz.</p><p><a class="btn" href="'+esc(m.url)+'" target="_blank" rel="noopener">Bağlantıyı aç</a></p><p class="small"><a href="'+esc(m.url)+'" target="_blank" rel="noopener">'+esc(m.url)+'</a></p><p class="small">Notunu aşağıya yaz; bu bağlantıya kaydedilir.</p>';k.appendChild(d);tuvalGoster(id,'baglanti');setStatus('bağlantı','ok');return}
-    if(m.tur==='video'){const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=m.url;k.appendChild(v);k.insertAdjacentHTML('beforeend',oynatBar());tuvalGoster(id,'video');setStatus('video','ok');return}
+    if(m.tur==='dosya'||m.tur==='paket'){const d=document.createElement('div');d.className='dosya-kart';d.innerHTML='<p><b>'+esc(m.ad)+'</b></p><p>'+(m.tur==='paket'?esc((m.dosyalar||[]).length+' dosya; İndir deyince tek zip olarak gelir.'):'Bu dosya defterde gösterilemez; bilgisayarına indir.')+'</p><p><button type="button" class="btn" data-ciz="indir">İndir</button></p><p class="small">İndirme açılmazsa üstteki "Ayrı sekmede aç".</p>';k.appendChild(d);tuvalGoster(id,'dosya');setStatus('');return}
+    if(m.tur==='baglanti'){const d=document.createElement('div');d.className='baglanti-kart';d.innerHTML='<p><b>'+esc(m.ad)+'</b></p><p>Bu ek bir bağlantı; defterin içinde açılmaz.</p><p><a class="btn" href="'+esc(m.url)+'" target="_blank" rel="noopener">Bağlantıyı aç</a></p><p class="small"><a href="'+esc(m.url)+'" target="_blank" rel="noopener">'+esc(m.url)+'</a></p><p class="small">Notunu aşağıya yaz; bu bağlantıya kaydedilir.</p>';k.appendChild(d);tuvalGoster(id,'baglanti');setStatus('');return}
+    if(m.tur==='video'){const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=m.url;k.appendChild(v);k.insertAdjacentHTML('beforeend',oynatBar());tuvalGoster(id,'video');setStatus('');return}
     if(m.tur==='html'){tuvalGoster(id,'html');setStatus('sayfa açılıyor…');
       try{const r=await fetch(m.url,{credentials:'same-origin'});if(!r.ok)throw new Error(r.status);let h=await r.text();if(no!==gosterimNo)return;
         const taban=new URL(m.url,location.href).href.replace(/[^/]*$/,'');
@@ -1111,12 +1111,12 @@
         h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,x=>x+bas):bas+h;
         const sahne=document.createElement('div');sahne.className='html-sahne';const boy=document.createElement('div');boy.className='html-boy';
         const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-popups allow-forms allow-modals');f.title=m.ad||'sayfa';f.srcdoc=h;
-        const kapak=document.createElement('div');kapak.className='el-kapak';boy.appendChild(f);boy.appendChild(kapak);sahne.appendChild(boy);k.appendChild(sahne);htmlBoyutla();setStatus('sayfa açıldı','ok')}
+        const kapak=document.createElement('div');kapak.className='el-kapak';boy.appendChild(f);boy.appendChild(kapak);sahne.appendChild(boy);k.appendChild(sahne);htmlBoyutla();setStatus('')}
       catch(e){if(no===gosterimNo){k.innerHTML='<p class="medya-not">Sayfa burada açılamadı. "Ayrı sekmede aç" ile dene.</p>';setStatus('sayfa açılamadı','')}}
       return}
     if(m.tur==='metin'||m.tur==='kod'){tuvalGoster(id,'metin');setStatus('metin açılıyor…');
       try{const r=await fetch(m.url,{credentials:'same-origin'});if(!r.ok)throw new Error(r.status);const x=await r.text();if(no!==gosterimNo)return;
-        const d=document.createElement('div');d.className='md-okuma body';d.innerHTML=m.tur==='kod'||/^txt$/.test(m.uz||'')?'<pre class="kod-okuma">'+esc(x)+'</pre>':md(x);k.appendChild(d);setStatus('metin açıldı','ok')}
+        const d=document.createElement('div');d.className='md-okuma body';d.innerHTML=m.tur==='kod'||/^txt$/.test(m.uz||'')?'<pre class="kod-okuma">'+esc(x)+'</pre>':md(x);k.appendChild(d);setStatus('')}
       catch(e){if(no===gosterimNo){k.innerHTML='<p class="medya-not">Metin burada açılamadı. "Ayrı sekmede aç" ile dene.</p>';setStatus('metin açılamadı','')}}
       return}
     if(m.tur==='pdf'){tuvalGoster(id,'pdf');setStatus('PDF açılıyor…');
@@ -1169,7 +1169,7 @@
       const v1=sayfa.getViewport({scale:1}),vp=sayfa.getViewport({scale:gen/v1.width*dpr});
       const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);c.dataset.taban=Math.round(vp.width/dpr);c.style.width=Math.round(vp.width/dpr*(tv.z||1))+'px';c.dataset.sayfa=p;c.setAttribute('aria-label','Sayfa '+p);
       kap.appendChild(c);tv.pdfSayfa.push({sayfa,c,w1:v1.width,olcek:vp.width/v1.width});await sayfa.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-      if(p===1)setStatus('PDF açıldı','ok');
+      if(p===1)setStatus('');
     }
     if(doc.numPages>say){const n=document.createElement('p');n.className='medya-not';n.textContent='İlk '+say+' sayfa gösterildi; tamamı için "Ayrı sekmede aç".';kap.appendChild(n)}
   }
@@ -1205,12 +1205,6 @@
       setStatus('kopya görsellere eklendi; üzerine çizebilirsin','ok');
     }catch(e){setStatus('kopya alınamadı: '+(e&&e.message||''),'')}
   }
-  // dokunmatikte kaydırarak geçiş (çizim alanında değil)
-  let kayB=null;
-  $('medyaKutu').addEventListener('touchstart',e=>{if(e.touches.length===1)kayB={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
-  $('medyaKutu').addEventListener('touchend',e=>{if(!kayB)return;const t=e.changedTouches[0],dx=t.clientX-kayB.x,dy=t.clientY-kayB.y;kayB=null;
-    if(Math.abs(dx)>70&&Math.abs(dy)<45)medyaGec(dx<0?1:-1)},{passive:true});
-
   // ── tam ekran tuşları önce burada: odak videoda, tam ekran düğmesinde ya da başka bir düğmede olsa da ← → yandakine geçer;
   // yalnız yazı yazarken oklar metinde kalır. Dosya notunda Enter notu kaydedip sonrakine geçer (Shift+Enter alt satır).
   function notuKaydetGec(){const id=tv.id;if(!id)return;clearTimeout(timers.get(id));timers.delete(id);persist(id);
@@ -1431,24 +1425,21 @@
   // ── ajana haber ver (yorum, oturumu uyandırır)
   let yorum=null;
   async function haberDurumu(){const b=$('haberBtn');let d='off';if(yorum){try{d=await yorum.canSendToClaude()}catch(e){d='off'}}
-    const once=claudeHazir;claudeHazir=d==='available';b.hidden=false;
-    if(claudeHazir){b.dataset.kip='haber';if(!haberMesgul){b.disabled=false;b.textContent='Gönder'}b.title='Cevaplarını bitirdin mi? Ajanın oturumuna haber gider; cevaplar mesajın içinde'}
-    else{b.dataset.kip='kopyala';b.disabled=false;b.classList.remove('nabiz');b.textContent='Kopyala';b.title=(d==='no_session'?'Şu an bu defteri izleyen ajan oturumu yok':(d==='writers_only'?'Yalnız defterin sahibi haber verebilir':'Bu görünümde ajana haber verilemiyor'))+'; cevapların özeti panoya kopyalanır, sohbete yapıştır'}
-    if(once!==claudeHazir)renderSafe()}
-  let aradaUyarildi=false;
-  $('haberBtn').addEventListener('click',async()=>{const b=$('haberBtn');if(b.dataset.kip!=='haber'||!yorum){cevaplariKopyala(b);return}
-    if(haberMesgul)return;
-    const sonAjan=canli&&canli.rozet&&canli.rozet.at?Date.parse(canli.rozet.at):NaN;
-    if(!aradaUyarildi&&sonAjan&&Date.now()-sonAjan>36e5){aradaUyarildi=true;setStatus('Ajan bir saatten uzun süredir sessiz. Konuşma uzunsa menüdeki "Yeni oturumda devam" daha ucuz; yine de göndermek için bir daha bas','uyari');return}
+    claudeHazir=d==='available';b.hidden=false;gonderYaz()}
+  // 76: hiçbir düğme sormadan sohbete mesaj atmaz. Mesajı hangi sohbetin karşılayacağını Claude seçer, sayfa bilemez; bu yüzden her seferinde iki yol sunulur
+  function gonderYaz(){$('gonderClaude').hidden=$('gonderUyari').hidden=!claudeHazir;if(!haberMesgul){$('gonderClaude').disabled=false;$('gonderClaude').textContent="Claude'a gönder"}}
+  $('haberBtn').addEventListener('click',()=>{yaprakAc('gonderOrtu');yazmalariBekle().catch(()=>{});haberDurumu()});
+  $('gonderKopyala').addEventListener('click',e=>{const b=e.currentTarget;cevaplariKopyala(b).then(ok=>{if(ok)yaprakKapat()})});
+  $('gonderClaude').addEventListener('click',async()=>{const b=$('gonderClaude');if(haberMesgul||!yorum||!claudeHazir)return;
     haberMesgul=true;b.disabled=true;b.textContent='Kaydediliyor…';const t0=Date.now();
-    const bitir=()=>{haberMesgul=false;b.disabled=false;b.textContent='Gönder'};
+    const bitir=()=>{haberMesgul=false;gonderYaz()};
     let tamam=false;try{tamam=await yazmalariBekle()}catch(e){tamam=false}
-    if(!tamam){bitir();setStatus('cevapların kaydedilemedi; haber gönderilmedi. Bağlantını denetle, yeniden bas','uyari');return}
+    if(!tamam){bitir();setStatus('cevapların kaydedilemedi; gönderilmedi. Bağlantını denetle, yeniden bas','uyari');return}
     // bekleme uzun sürdüyse tarayıcı basışı unutmuş olabilir: ikinci basış gönderir
     if(Date.now()-t0>4000){bitir();setStatus('cevaplar kaydedildi; göndermek için yeniden bas','ok');return}
-    const l=haberListesi(),metin=haberMetni(l);b.textContent='Gönderiliyor…';setStatus('ajana haber veriliyor…');
-    try{const a=await yorum.anchorFor(document.getElementById('title')||b);await yorum.sendToClaude({anchor:a,text:metin});gonderildiIsaretle(l);setStatus('gönderildi','ok');b.classList.remove('nabiz')}
-    catch(e){setStatus(e&&e.code==='claude_unavailable'?'şu an haber verilemiyor; Cevapları kopyala ile sohbete yapıştır':'haber verilemedi: '+(e&&e.code||''),'uyari')}
+    const l=haberListesi(),metin=haberMetni(l);b.textContent='Gönderiliyor…';
+    try{const a=await yorum.anchorFor(document.getElementById('title')||b);await yorum.sendToClaude({anchor:a,text:metin});gonderildiIsaretle(l);yaprakKapat();setStatus('gönderildi','ok');$('haberBtn').classList.remove('nabiz')}
+    catch(e){setStatus(e&&e.code==='claude_unavailable'?'şu an gönderilemiyor; Kopyala ile sohbetine yapıştır':'gönderilemedi: '+(e&&e.code||''),'uyari')}
     bitir();setTimeout(haberDurumu,1500)});
   // ── dikte: tarayıcının ses tanıması varsa onu, yoksa sistemin diktesini kullan
   const SesTanima=window.SpeechRecognition||window.webkitSpeechRecognition;let dinleyen=null;
@@ -1613,19 +1604,46 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ozetOrtu').hidden){$('ozetOrtu').hidden=true;e.stopPropagation()}},true);
   // ── boy bekçisi: ajana arşiv isteği tek tıkla
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-boy]');if(!b)return;const id='UG-'+Date.now().toString(36);
-    state[id]={title:'Defteri arşivle: eski ve sonraya atılan maddeleri arşive al',body:'Boy bekçisi: açık madde sınırı aşıldı.',from:'kullanici',createdAt:new Date().toISOString()};persist(id);state._boyUyari={at:new Date().toISOString()};persist('_boyUyari');render();setStatus('ajana iletildi: '+id,'ok')});
+    state[id]={title:'Defteri arşivle: eski ve sonraya atılan maddeleri arşive al',body:'Boy bekçisi: açık madde sınırı aşıldı.',from:'kullanici',createdAt:new Date().toISOString()};persist(id);state._boyUyari={at:new Date().toISOString()};persist('_boyUyari');render();setStatus('istek eklendi','ok')});
   // ── ⋯ menüsü dışına basınca kapanır
   document.addEventListener('click',e=>{document.querySelectorAll('details.daha[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
   // ── kaydırarak cevap: sağa Tamamla, sola Sonra (dokunmatik)
   let ky=null,kyZaman=0;
-  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||ayar.kaydir===false||odakKip||topluKip)return;const k=e.target.closest('#open .card');if(!k||(k.classList.contains('kisa')?e.target.closest('.drag'):e.target.closest('input,textarea,button,label,a,select,summary,.karsi,.drag,.daha-menu,.gorseller,.tablo-sar,table,pre,code,.mesaj,.body')))return;ky={k,x:e.clientX,y:e.clientY,dx:0,on:false}});
-  document.addEventListener('pointermove',e=>{if(!ky)return;const dx=e.clientX-ky.x,dy=e.clientY-ky.y;
-    if(!ky.on){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){ky=null;return}if(Math.abs(dx)<14)return;ky.on=true;ky.k.classList.add('kayiyor')}
-    ky.dx=dx;ky.k.style.transform=`translateX(${dx}px)`;const sag=dx>0;ky.k.dataset.yon=sag?'sag':'sol';ky.k.dataset.kaydirIpucu=sag?'Tamam':'Sonra';ky.k.classList.toggle('birakilir',Math.abs(dx)>100)});
-  const kyBitir=()=>{if(!ky)return;const {k,dx,on}=ky;ky=null;if(!on)return;kyZaman=Date.now();k.classList.remove('kayiyor');
-    if(Math.abs(dx)>100){const id=k.dataset.id;k.style.transform='';if(dx>0){const it=maddeBul(id);if(riskli(it)||secimSart(it)){setStatus(id+': acil ya da riskli; kaydırarak tamamlanmaz, şık seç','uyari');return}const b=k.querySelector('[data-done]');if(b){b.click();return}const s=state[id]||{};const bos=!s.choice||(Array.isArray(s.choice)&&!s.choice.length);if((it.options||[]).length&&bos&&!s.note){if(!it.recv||it.coklu){setStatus('önce şıkkını seç','uyari');return}state[id]=Object.assign({},s,{choice:it.recv})}if(!eksikMi(id))complete(id)}else{kaydet_geri('sonraya atma',[id]);state[id]=Object.assign({},state[id],{later:true});persist(id);render();geriDuyur('Sonraya atıldı')}return}
-    k.classList.add('geri-kay');k.style.transform='';setTimeout(()=>k.classList.remove('geri-kay'),220)};
-  document.addEventListener('pointerup',kyBitir);document.addEventListener('pointercancel',kyBitir);
+  // 76: yatay kaydırmanın tek yeri. İçerik parmağı izler; kısa bırakılırsa ya da hareket kesilirse geri döner ve hiçbir şey olmaz. Ekran kenarı tarayıcının geri hareketine kalır
+  const azHareket=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function kaydirma({bul,basla,oyna,bitir}){let c=null;
+    document.addEventListener('pointerdown',e=>{c=null;if(e.pointerType!=='touch'||!e.isPrimary||e.clientX<18||e.clientX>innerWidth-18)return;const k=bul(e);if(k)c={k,p:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),dx:0,on:false}});
+    document.addEventListener('pointermove',e=>{if(!c||e.pointerId!==c.p)return;const dx=e.clientX-c.x,dy=e.clientY-c.y;
+      if(!c.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){c=null;return}if(Math.abs(dx)<12)return;c.on=true;c.k.classList.add('kayiyor');if(basla)basla(c)}
+      c.dx=dx;oyna(c)});
+    const son=e=>{if(!c||e.pointerId!==c.p)return;const o=c;c=null;if(!o.on)return;kyZaman=Date.now();const hiz=Date.now()-o.t<260&&Math.abs(o.dx)>60;bitir(o,e.type==='pointerup'&&(hiz||Math.abs(o.dx)>=Math.min(130,innerWidth*.3)))};
+    document.addEventListener('pointerup',son);document.addEventListener('pointercancel',son)}
+  document.addEventListener('click',e=>{if(Date.now()-kyZaman<350&&e.target.closest&&e.target.closest('#open,.sn-pano,#medyaKutu')){e.preventDefault();e.stopPropagation()}},true);
+  // satır: sağa çekince ana düğmenin işi, tek dokunuşla bitmeyecek maddede Aç; sola çekince Sonra
+  function kyIs(id){const it=maddeBul(id),s=state[id]||{},dolu=!![].concat(s.choice||[]).length||!!String(s.note||'').trim();if(!it||it._mine)return {ad:'Aç',ik:'sag',ac:1};
+    if(isText(it))return {ad:'Okudum',ik:'tamam'};if(it.type==='task')return {ad:'Yaptım',ik:'tamam'};
+    if(!dolu&&oneriVar(it)&&!alanlarOf(it).length&&!notIster(it,{choice:it.recv}))return {ad:'Öneriyle',ik:'tamam',oneri:1};
+    if(dolu&&!alanlarOf(it).length&&!secimSart(it)&&!notIster(it,s))return {ad:'Tamam',ik:'tamam'};return {ad:'Aç',ik:'sag',ac:1}}
+  kaydirma({bul:e=>ayar.kaydir===false||odakKip||topluKip||sekme!=='open'||!mobilMi()||e.target.closest('.drag')?null:e.target.closest('#open .card.kisa'),
+    basla:c=>{c.is=kyIs(c.k.dataset.id);c.et=document.createElement('span');c.et.className='kay-etiket';c.k.prepend(c.et)},
+    oyna:c=>{const sag=c.dx>0;if(c.sag!==sag){c.sag=sag;c.k.dataset.yon=sag?'sag':'sol';c.et.innerHTML=sag?ik(c.is.ik)+esc(c.is.ad):ik('saat')+'Sonra'}
+      c.k.classList.toggle('birakilir',Math.abs(c.dx)>=Math.min(130,innerWidth*.3));c.k.style.setProperty('--kay',c.dx+'px')},
+    bitir:(c,oldu)=>{const {k}=c,id=k.dataset.id,git=oldu&&!(c.sag&&c.is.ac);k.classList.add('birak');k.style.setProperty('--kay',git?(c.sag?'110%':'-110%'):'0px');
+      setTimeout(()=>{k.classList.remove('kayiyor','birak','birakilir');k.style.removeProperty('--kay');c.et.remove();if(!oldu)return;
+        if(!c.sag){kaydet_geri('sonraya atma',[id]);state[id]=Object.assign({},state[id],{later:true});persist(id);render();geriDuyur('Sonraya atıldı');return}
+        if(c.is.ac){kyZaman=0;kisaAc(id);return}
+        if(c.is.oneri)state[id]=Object.assign({},state[id],{choice:maddeBul(id).recv});complete(id)},azHareket()?0:180)}});
+  // madde, sahne ve görsel ekranı: parmakla birlikte kayar, yandaki gelir; gidecek yer yoksa yalnız esner
+  function sayfaKaydir(bul,olur,gec){kaydirma({bul:e=>document.querySelector('.daha[open]')?null:bul(e),oyna:c=>{c.k.style.setProperty('--kay',(olur(c.dx<0?1:-1)?c.dx:c.dx*.22)+'px')},
+    bitir:(c,oldu)=>{const {k}=c,y=c.dx<0?1:-1,git=oldu&&olur(y);k.classList.add('birak');k.style.setProperty('--kay',git?(y>0?'-105vw':'105vw'):'0px');
+      setTimeout(()=>{k.classList.remove('kayiyor','birak');k.style.removeProperty('--kay');if(!git)return;gec(y);const n=bul.simdi();if(n&&!azHareket()){n.classList.add(y>0?'gir-sag':'gir-sol');setTimeout(()=>n.classList.remove('gir-sag','gir-sol'),220)}},azHareket()?0:150)}})}
+  const kayEngel='input,textarea,select,button,a,summary,audio,video,.ses-ek,.karsi,.tablo-sar,pre,code,.not-sar,.sn-cubuk';
+  {const bos=e=>!e.target.closest(kayEngel+',.ortu,.tuval,.top,.geri-serit,.akis-ust'),madde=e=>odakKip&&sekme==='open'&&!yaprak&&bos(e)?madde.simdi():null;madde.simdi=()=>document.querySelector('.card.odak-bu');
+    sayfaKaydir(madde,y=>!tekIs&&(y>0||odakIdx>0),odakGec);
+    const snDug=y=>document.querySelectorAll('.sn-pano .sn-ust [data-sn-gec]')[y>0?1:0],sahne=e=>document.body.classList.contains('sn-tam')&&!yaprak&&bos(e)?sahne.simdi():null;sahne.simdi=()=>document.querySelector('.sn-pano .sn-sahne');
+    sayfaKaydir(sahne,y=>{const b=snDug(y);return !!b&&!b.disabled},y=>{kyZaman=0;snDug(y).click()});
+    const gorsel=e=>/^(gorsel|video|ses)$/.test($('tuval').dataset.kip||'')&&!$('tuval').classList.contains('zoomlu')&&!e.target.closest('button,a,input,audio')?e.target.closest('#medyaKutu'):null;gorsel.simdi=()=>$('medyaKutu');
+    sayfaKaydir(gorsel,()=>medya(tv.id).length>1,medyaGec)}
   // ── bütçe satırı (ajan yazar: "butce")
   if(D.butce)$('butceBilgi').textContent='Bu hafta ≈ '+D.butce+' · ';
 
@@ -1707,8 +1725,7 @@
     const sq=t.closest&&t.closest('[data-soru-kaydet]');
     if(sq){const id=sq.dataset.soruKaydet,ta=document.querySelector(`[data-soru-gir="${window.CSS.escape(id)}"]`),q=ta?ta.value.trim():'';if(!q)return;
       state[id]=Object.assign({},state[id]);state[id].sorular=(state[id].sorular||[]).concat([{q,at:new Date().toISOString()}]);persist(id);taslaklar.delete('soru:'+id);render();
-      if(claudeHazir&&yorum){const it=maddeBul(id)||{};sohbeteGonder(id,'Soru: '+id+' '+baslik(it.title)+': '+q).then(ok=>{if(ok)setStatus('soru sohbete gitti; ajan cevaplar','ok');else setStatus('soru maddeye yazıldı; ajan sonraki okumada görür','uyari')});return}
-      setStatus('soru bırakıldı; Gönder deyince cevaplanır','ok');return}
+      setStatus('sorun deftere yazıldı','ok');return}
     const dn=t.closest&&t.closest('[data-dinle]');
     if(dn){const ss=window.speechSynthesis;if(ss.speaking){ss.cancel();dn.lastElementChild.textContent='Dinle';return}
       const it=maddeBul(dn.dataset.dinle);if(!it)return;const tmp=document.createElement('div');tmp.innerHTML=md((it.title||'')+'\n\n'+(it.body||it.why||''));
@@ -1735,9 +1752,9 @@
     const f=o.querySelector(id==='menuOrtu'?'nav button':'textarea')||o.querySelector('button');f&&f.focus({preventScroll:true})}
   const menuAc=ac=>{if(ac)yaprakAc('menuOrtu');else if(yaprak==='menuOrtu')yaprakKapat()};
   const ayarAc=ac=>{if(ac){ayarPanelGuncelle();yaprakAc('ayarOrtu')}else if(yaprak==='ayarOrtu')yaprakKapat()};
-  {let c=null;document.addEventListener('pointerdown',e=>{const y=e.pointerType==='touch'&&yaprak&&mobilMi()&&e.target.closest('.yaprak');c=y&&y.scrollTop<=0&&!e.target.closest('textarea,input')?{y,b:e.clientY,d:0}:null});
+  {let c=null;document.addEventListener('pointerdown',e=>{const y=e.pointerType==='touch'&&yaprak&&yaprak!=='ekleOrtu'&&mobilMi()&&e.target.closest('.yaprak');c=y&&y.scrollTop<=0&&!e.target.closest('textarea,input')?{y,b:e.clientY,d:0}:null});
     document.addEventListener('pointermove',e=>{if(!c)return;c.d=e.clientY-c.b;if(c.d>8)c.y.style.transform=`translateY(${c.d}px)`});
-    const bit=e=>{if(!c)return;const {y,d}=c;c=null;y.style.transform='';if(e.type==='pointerup'&&d>90){yaprakCekildi=Date.now();yaprakKapat()}};document.addEventListener('pointerup',bit);document.addEventListener('pointercancel',bit);
+    const bit=e=>{if(!c)return;const {y,d}=c;c=null;y.style.transition='transform .18s';y.style.transform='';setTimeout(()=>{y.style.transition=''},200);if(e.type==='pointerup'&&d>90){yaprakCekildi=Date.now();yaprakKapat()}};document.addEventListener('pointerup',bit);document.addEventListener('pointercancel',bit);
     document.addEventListener('click',e=>{if(Date.now()-yaprakCekildi<400&&e.target.closest('.yaprak')){e.preventDefault();e.stopPropagation()}},true)}
   $('menuBtn').addEventListener('click',()=>menuAc(yaprak!=='menuOrtu'));
   $('ekleBtn').addEventListener('click',()=>yaprakAc('ekleOrtu'));
@@ -1952,7 +1969,7 @@
   function snGit(sid){setSekme('s-senaryo');if(snIki()){snSec(sid);senaryoCiz(true);if(mobilMi()){snTamKur(true);return}const y=document.querySelector('[data-sn-sec="'+window.CSS.escape(sid)+'"]');if(y){korumaSonu=Date.now()+1200;y.scrollIntoView({block:'nearest',behavior:yumusak()});y.focus({preventScroll:true})}return}requestAnimationFrame(()=>{const el=document.getElementById('sahne-'+sid);if(el){korumaSonu=Date.now()+1500;el.scrollIntoView({block:'start',behavior:yumusak()});el.classList.add('kfocus');setTimeout(()=>el.classList.remove('kfocus'),1600)}})}
   // sıra: sürükle bırak (fare ve dokunma) ya da ↑ ↓; öneri ajana gider (defter/_senaryo_sira)
   let snDrag=null;const snSiraOku=()=>[...document.querySelectorAll('[data-sn] .sn-liste')].map(ol=>[...ol.children].map(li=>li.dataset.sahne));
-  function snSiraKaydet(yeni){state._senaryo_sira={bolumler:yeni};persist('_senaryo_sira');senaryoCiz();setStatus(JSON.stringify(yeni)===JSON.stringify(snKaynakSira())?'ajanın sırasına dönüldü':'yeni sıra ajana gidiyor; uygulayınca kalıcı olur','ok')}
+  function snSiraKaydet(yeni){state._senaryo_sira={bolumler:yeni};persist('_senaryo_sira');senaryoCiz();setStatus(JSON.stringify(yeni)===JSON.stringify(snKaynakSira())?'ajanın sırasına dönüldü':'yeni sıra kaydedildi; Gönder ile bildir','ok')}
   document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('[data-sn-tut]');if(!h)return;const li=h.closest('.sn-sahne');snDrag={li,ilk:snSiraOku()};li.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
   document.addEventListener('pointermove',e=>{if(!snDrag)return;if(e.clientY<90)window.scrollBy(0,-14);else if(e.clientY>innerHeight-90)window.scrollBy(0,14);
     const el=document.elementFromPoint(e.clientX,e.clientY),ust=el&&el.closest('.sn-liste .sn-sahne'),ol=el&&el.closest('.sn-liste');
@@ -2026,7 +2043,18 @@
   for(const o of ['input','change'])document.addEventListener(o,yollaTazele);
   // masaüstünde hazır notlar yazmaya başlayınca açılır ve açık kalır: kapanıp altındaki düğmeyi kaydırmaz
   document.addEventListener('focusin',e=>{if(e.target.matches('.card textarea[data-note]'))e.target.closest('.not-sar').classList.add('yaziliyor')});
-  if(window.visualViewport){const vv=window.visualViewport,yer=()=>{const k=vv.scale>1.05?0:Math.round(innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--klavye',(k>80?k:0)+'px')};vv.addEventListener('resize',yer);vv.addEventListener('scroll',yer)}
+  // 76: telefonda klavyenin yerini sayfa öğrenemez (uygulama ve çerçeve haber vermez). Bu yüzden yazarken kutu ekranın üst yarısına gelir; klavye nerede açılırsa açılsın üstte kalır
+  let yaziSaat=0,yaziKap=null,yaziBas=false;const dokunur=()=>mobilMi()&&matchMedia('(pointer:coarse)').matches,yaziAlani=e=>!!e&&!!e.matches&&e.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])');
+  const kaydiranKap=e=>{for(let k=e.parentElement;k&&k!==document.body;k=k.parentElement)if(/auto|scroll/.test(getComputedStyle(k).overflowY)&&!k.matches('.opts'))return k;return null};
+  function yaziYer(t){if(!t.isConnected)return;const kap=kaydiranKap(t),ust=kap?kap.getBoundingClientRect().top+(kap.matches('.sn-pano')?60:14):(odakKip?64:(document.querySelector('.top').getBoundingClientRect().bottom+10)),q=t.getBoundingClientRect();
+    if(q.top>=ust-4&&q.bottom<=innerHeight*.28)return;const el=kap||document.body;el.style.paddingBottom='75vh';yaziKap=el;(kap||document.scrollingElement).scrollTop+=t.getBoundingClientRect().top-ust}
+  document.addEventListener('focusin',e=>{const t=e.target;if(!dokunur()||!yaziAlani(t))return;clearTimeout(yaziSaat);const n=t.closest('.tuval-alt,.sn-cubuk,.notewrap .not-sar,#ekleOrtu,#paletOrtu');
+    const ust=document.querySelector(n&&n.matches('.sn-cubuk')?'.sn-pano .sn-ust':(odakKip?'#akisUst':'.top'));document.body.style.setProperty('--yazi-ust',Math.max(0,ust?ust.getBoundingClientRect().bottom:0)+'px');
+    document.body.dataset.yazi=!n?'satir':(n.matches('.tuval-alt')?'gorsel':(n.matches('.sn-cubuk')?'sahne':(n.matches('.not-sar')?'not':'yaprak')));if(!n)yaziYer(t)});
+  // kutu yer değiştirince aynı dokunuşun tıklaması başka yere düşer (görsel ekranını kapatırdı); o tıklama yutulur
+  document.addEventListener('pointerdown',e=>{yaziBas=dokunur()&&yaziAlani(e.target)},true);
+  document.addEventListener('click',e=>{if(yaziBas&&e.detail&&!yaziAlani(e.target)){e.preventDefault();e.stopPropagation()}yaziBas=false},true);
+  document.addEventListener('focusout',()=>{clearTimeout(yaziSaat);yaziSaat=setTimeout(()=>{if(yaziAlani(document.activeElement))return;delete document.body.dataset.yazi;if(yaziKap){yaziKap.style.paddingBottom='';yaziKap=null}},220)});
   // hazır nota ve Tamam'a basınca not kutusu odağını yitirmez (telefonda klavye inip düğme kaymasın)
   for(const o of ['pointerdown','mousedown'])document.addEventListener(o,e=>{if(e.target.closest&&e.target.closest('[data-not-tamam],[data-hazir]'))e.preventDefault()},true);
   document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('[data-hazir]');if(!h)return;e.preventDefault();const id=h.dataset.hazir,x=h.dataset.metin;
@@ -2162,24 +2190,18 @@
     if(bekleyenYaz.size){[...bekleyenYaz].forEach(id=>persist(id));await Promise.allSettled([...yazKuyruk.values()])}
     return !bekleyenYaz.size}
   function gonderildiIsaretle(l){l.forEach(x=>{gonMap[x.id]=x.oz});snBekleyen().forEach(([k,oz])=>{gonMap[k]=oz});try{localStorage.setItem(GON,JSON.stringify(gonMap))}catch(_){}durumIsaretleri();if(document.querySelector('#open .gonder'))renderSafe()}
-  async function cevaplariKopyala(el){const sure=new Promise(r=>setTimeout(()=>r('sure'),2500));await Promise.race([yazmalariBekle(),sure]);const l=haberListesi(),m=haberMetni(l);
-    const ok=await metinKopyala(m,el);if(ok){gonderildiIsaretle(l);setStatus('cevaplar kopyalandı ('+l.length+'); sohbete yapıştır','ok')}return ok}
-  // sohbete giden mesajlar: Soru, Takıldım; yalnız kullanıcı basınca
-  async function sohbeteGonder(id,metin){if(!yorum||!claudeHazir)return false;const kart=document.querySelector(`#open .card[data-id="${window.CSS.escape(id)}"]`)||$('title');
-    try{const a=await yorum.anchorFor(kart);await yorum.sendToClaude({anchor:a,text:baytKirp(tekSatir(metin),4096)});return true}
-    catch(e){const c=e&&e.code;setStatus(c==='claude_unavailable'?'şu an sohbete gönderilemedi':(c==='rate_limited'?'çok sık gönderildi; biraz bekle':'gönderilemedi'+(c?': '+c:'')),'uyari');if(c==='claude_unavailable')setTimeout(haberDurumu,300);return false}}
+  // kopyalama basışın hemen içinde olur (iPhone beklemeye izin vermez); yazmalar yaprak açılırken başlamıştı
+  async function cevaplariKopyala(el){const l=haberListesi();const ok=await metinKopyala(haberMetni(l),el);if(ok){gonderildiIsaretle(l);setStatus('kopyalandı; açık sohbetine yapıştır','ok')}else setStatus('kopyalanamadı; sohbetine "defteri cevapladım" yaz','uyari');return ok}
   function ilkAcikAdim(id){const it=maddeBul(id)||{},st=(state[id]||{}).steps||[];const i=(it.steps||[]).findIndex((_,k)=>!st[k]);return i<0?0:i+1}
-  function sohbetKutuHtml(it){const n=(it.steps||[]).length;return `<div class="sohbet-kutu" data-sohbet-kutu="${esc(it.id)}" hidden><div class="sohbet-satir">${n?`<select data-sohbet-adim aria-label="Hangi adım"><option value="0">Genel</option>${it.steps.map((_,k)=>`<option value="${k+1}">Adım ${k+1}</option>`).join('')}</select>`:''}<input type="text" data-sohbet-gir="${esc(it.id)}" maxlength="1500" placeholder="Nerede takıldın?" aria-label="Nerede takıldın?"><button type="button" class="btn" data-sohbet-gonder="${esc(it.id)}">Gönder</button><button type="button" class="ikon-btn" data-kutu-kapat aria-label="Kapat">${ik('hayir')}</button></div></div>`}
+  function sohbetKutuHtml(it){const n=(it.steps||[]).length;return `<div class="sohbet-kutu" data-sohbet-kutu="${esc(it.id)}" hidden><div class="sohbet-satir">${n?`<select data-sohbet-adim aria-label="Hangi adım"><option value="0">Genel</option>${it.steps.map((_,k)=>`<option value="${k+1}">Adım ${k+1}</option>`).join('')}</select>`:''}<input type="text" data-sohbet-gir="${esc(it.id)}" maxlength="1500" placeholder="Nerede takıldın?" aria-label="Nerede takıldın?"><button type="button" class="btn" data-sohbet-gonder="${esc(it.id)}">Kaydet</button><button type="button" class="ikon-btn" data-kutu-kapat aria-label="Kapat">${ik('hayir')}</button></div></div>`}
   document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-sohbet],[data-sohbet-gonder]');if(!t)return;e.preventDefault();
     if(t.dataset.sohbet){const kart=t.closest('.card'),id=kart.dataset.id,k=kart.querySelector('.sohbet-kutu');if(!k)return;const ac=k.hidden;if(ac)kutuAc(kart,'.sohbet-kutu');else k.hidden=true;
       kart.querySelectorAll('[data-sohbet]').forEach(b=>b.setAttribute('aria-expanded',ac));
       const sel=k.querySelector('[data-sohbet-adim]');if(sel)sel.value=String(ilkAcikAdim(id));return}
-    const id=t.dataset.sohbetGonder,k=t.closest('.sohbet-kutu'),it=maddeBul(id);if(!it||!k)return;const metin=k.querySelector('input').value.trim(),bas=baslik(it.title);
+    const id=t.dataset.sohbetGonder,k=t.closest('.sohbet-kutu');if(!maddeBul(id)||!k)return;const metin=k.querySelector('input').value.trim();
     if(!metin){setStatus('nerede takıldığını yaz','uyari');k.querySelector('input').focus();return}
-    const ad=+((k.querySelector('[data-sohbet-adim]')||{}).value||0),soru=(ad?'adım '+ad+': ':'')+metin,m='Takıldım: '+id+' '+bas+(ad?', adım '+ad:'')+': '+metin;
-    t.disabled=true;const ok=await sohbeteGonder(id,m);t.disabled=false;
-    state[id]=Object.assign({},state[id]);state[id].sorular=(state[id].sorular||[]).concat([{q:soru,at:new Date().toISOString()}]);persist(id);taslaklar.delete('sohbet:'+id);
-    if(ok){k.hidden=true;k.querySelector('input').value='';setStatus('gönderildi; ajan bakıyor','ok')}
+    const ad=+((k.querySelector('[data-sohbet-adim]')||{}).value||0),soru=(ad?'adım '+ad+': ':'')+metin;
+    state[id]=Object.assign({},state[id]);state[id].sorular=(state[id].sorular||[]).concat([{q:soru,at:new Date().toISOString()}]);persist(id);taslaklar.delete('sohbet:'+id);setStatus('deftere yazıldı','ok');
     render()});
   // canlı belge (0.4): ajan/canli. Taban tutarsa maddeler sayfa yenilenmeden eklenir, değişir, kalkar; odaktaki girişe dokunulmaz
   let canliDegisen=new Set(),canliUyarildi=false,gunlukIz='0';
@@ -2217,11 +2239,6 @@
     state[id]=Object.assign({},s,{islenmedi:false});saveLocal();
     const is=Promise.resolve().then(async()=>{try{await db.doc('defter/'+id).update({islenmedi:false})}catch(e){}if(!/^(_|UG-|SN-)/.test(id)){try{await db.doc('cevap/'+id).update({islenmedi:false})}catch(e){}}return true});
     yazKuyruk.set(id,is);is.then(()=>{if(yazKuyruk.get(id)===is)yazKuyruk.delete(id)})})}
-  // telefonda odak kipi: kartı yana kaydırınca sıradaki ya da önceki
-  let okay=null;
-  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!odakKip||sekme!=='open')return;const k=e.target.closest('#open .card');if(!k||e.target.closest('input,textarea,select,button,a,summary,audio,video,.ses-ek,.karsi,.tablo-sar,pre,code'))return;okay={x:e.clientX,y:e.clientY,t:Date.now()}});
-  document.addEventListener('pointerup',e=>{if(!okay)return;const dx=e.clientX-okay.x,dy=e.clientY-okay.y,dt=Date.now()-okay.t;okay=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<900){const ids=prevOpen;const y=dx<0?1:-1;if(odakIdx+y>=0&&odakIdx+y<=ids.length)odakGec(y)}});
-  document.addEventListener('pointercancel',()=>{okay=null});
   function notYerOlc(){document.querySelectorAll('#open .notewrap>.not-sar').forEach(n=>{if(!n.matches(':focus-within'))n.parentElement.style.setProperty('--not-yer',n.offsetHeight+'px')})}
   // not kutusu alta sabitlenince yeri boş kalır (padding): odak çıkınca altındaki düğmeler kaymaz, basılan yer değişmez
   document.addEventListener('pointerdown',e=>{const n=e.target.closest&&e.target.closest('.notewrap .not-sar');if(n&&!n.matches(':focus-within'))n.parentElement.style.setProperty('--not-yer',n.offsetHeight+'px')},true);

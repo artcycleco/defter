@@ -462,13 +462,15 @@ Ekranda tek dolu düğme, üç yazı boyu, kutu yerine ince çizgi. Açıklama y
 | Cevabını değiştir | Bitti'de satıra dokununca madde aynı ekranda, seçili cevabıyla açılır; Geri aç üç noktada | Yok |
 | Önerilerle bitir | Alttan açılan liste: soru ve önerin; tek düğme hepsini kabul eder. Acil ve riskli maddeler girmez | Yok |
 | Geri al | Her toplu ya da tek işlemden sonra altta aynı şerit | Yok |
+| Kaydırma (telefon) | Satırı sağa çek: ana düğmenin işi (Öneriyle, Okudum, Yaptım, Tamam); acil ya da eksik maddede Aç. Sola çek: Sonra. İşin adı satırın altından çıkar; kısa çekiş hiçbir şey yapmaz. Madde, sahne ve görsel ekranında yana çekince yandaki gelir | Yok |
+| Yazarken (telefon) | Bütün yazı kutuları ekranın üst yarısına gelir; klavye üstlerini kapatmaz | Yok |
 | Yarım form | Bir alan boşsa tamamlanmaz, sayfa boş alanı gösterir. Bütün alanlar boşsa düğme Öneriyle'dir | Yok |
 | Arama | Önce maddeler, sonra sayfalar ve eski kararlar; şıklarda ve metinde de arar | Yok |
 | Ajana yazdıkların | Kullanıcının açtığı istekler Açık sayısına girmez, listenin altında ayrı durur | Yok |
 | Yeniden konuşalım | Eski kararın altındaki düğme, "Ajana yaz" kutusunu o kararla doldurur | Yok |
 | Senaryo ve plan | Masaüstünde liste solda, seçilen sağda; telefonda satıra dokununca tam ekran. Altta ataş, not ve (planda) Onayla; sırayı değiştirmek ve Yayınladım üç noktada | Yok |
 
-"Ajana haber ver" düğmesinin adı artık **Gönder**. "Önerilenleri kabul et" kalktı; aynı işi "Önerilerle bitir" ve Toplu cevap yapar.
+"Ajana haber ver" düğmesinin adı artık **Gönder** ve hiçbir zaman sormadan mesaj atmaz. Alttan iki yol açar: cevapları kopyala ya da Claude'a gönder. Mesajı hangi sohbetin karşılayacağını Claude seçer, sayfa bilemez; yeni sohbet açılabilir. Açık sohbete "defteri cevapladım" yazmak en kısa yoldur. Soru sor ve Takıldım yalnız deftere yazar. "Önerilenleri kabul et" kalktı; aynı işi "Önerilerle bitir" ve Toplu cevap yapar.
 
 Eski kararlar kapalı gelir, çünkü defteri açabilen herkes onları okur. Bitti'deki "Ajandan iste" istek bırakır; ajan `~ kararGunlugu=true` ile açar.
 

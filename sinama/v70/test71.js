@@ -23,14 +23,14 @@ for(const w of [1280,390]){
   // 3) yeniden tamamlayınca Açık'tan çıkar
   await p.click('[data-done="K1"]');await p.waitForTimeout(500);
   ok(await p.$('.card[data-id="K1"] [data-done="K1"]')===null,w+' yeniden Tamamla ile madde kapanır');
-  // 4) ajan iki saattir sessiz: ilk basış uyarır, göndermez; ikinci basış gönderir
+  // 4) Gönder sormadan mesaj atmaz; yaprakta seçilince gider
   await dis('ajan/canli',{taban,surum:2,at:new Date(Date.now()-72e5).toISOString(),items:[],sil:[],islendi:{},rozet:{durum:'okudu',bekleyen:[],at:new Date(Date.now()-72e5).toISOString()}});
   await p.waitForTimeout(400);
   const n0=await p.evaluate(()=>window.__gonderim.length);
   await p.click('#haberBtn');await p.waitForTimeout(600);
-  ok(/bir saatten uzun/.test(await p.$eval('#status',e=>e.textContent))&&await p.evaluate(()=>window.__gonderim.length)===n0,w+' uzun aradan sonra ilk basış uyarır, göndermez');
-  await p.click('#haberBtn');await p.waitForTimeout(1200);
-  ok(await p.evaluate(()=>window.__gonderim.length)===n0+1,w+' ikinci basış gönderir');
+  ok(!(await p.$eval('#gonderOrtu',e=>e.hidden))&&await p.evaluate(()=>window.__gonderim.length)===n0,w+' Gönder önce sorar, göndermez');
+  await p.click('#gonderClaude');await p.waitForTimeout(1200);
+  ok(await p.evaluate(()=>window.__gonderim.length)===n0+1,w+' seçilince gönderir');
   ok(!h.length,w+' sayfa hatası yok '+h.join('|'));
   await c.close()}
 await b.close();console.log('test71: '+gec+' geçti, '+kal+' kaldı')})();

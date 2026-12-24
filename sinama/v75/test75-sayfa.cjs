@@ -43,7 +43,7 @@ async function telefon(){const p=await ac({viewport:{width:390,height:844},hasTo
   await p.click('.card.odak-bu .opts label:nth-child(2)');await p.click('.card.odak-bu .not-tamam');await bek(p,400);
   await p.reload();await bek(p,1000);r.yenile=await p.evaluate(()=>[document.body.classList.contains('odak-kip'),!document.getElementById('akisUst').hidden]);
   for(let i=0;i<40;i++){if(!await bu())break;await p.click('[data-odak="1"]');await bek(p,60)}
-  await p.click('[data-haber-ver]');await bek(p,900);r.haber=(await p.evaluate(()=>(window.__gonderim.at(-1)||{}).text||'')).slice(0,60);r.gitti=await p.$eval('.gonder h2',e=>e.textContent);
+  await p.click('[data-haber-ver]');await bek(p,300);await p.click('#gonderClaude');await bek(p,900);r.haber=(await p.evaluate(()=>(window.__gonderim.at(-1)||{}).text||'')).slice(0,60);r.gitti=await p.$eval('.gonder h2',e=>e.textContent);
   await p.click('[data-odak="cik"]');await bek(p,400);r.cik=await p.evaluate(()=>!document.body.classList.contains('odak-kip')&&!document.querySelector('.gonder')&&document.querySelectorAll('#open .card').length>5);
   r.telYatay=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)}
 async function ipad(){const p=await ac({viewport:{width:1180,height:820},hasTouch:true,isMobile:true});r.ipadTek=await p.evaluate(()=>!document.body.classList.contains('iki-sutun'));

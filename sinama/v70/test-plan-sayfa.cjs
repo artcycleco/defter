@@ -88,5 +88,5 @@ if(process.argv[5]){const c=await b.newContext({viewport:{width:1090,height:900}
   r.haftaOnay=await p.evaluate(()=>['P1','P2'].map(x=>!!(window.__veri.get('defter/SN-'+x)||{}).onay));
   r.haftaHap=await p.$$eval('.plan-durum',a=>a.map(e=>e.textContent).join(','));
   r.haftaBtnSonra=!!(await p.$('[data-plan-hafta-onay]'));
-  await p.evaluate(()=>document.getElementById('haberBtn').click());await p.waitForTimeout(1200);r.planHaber=await p.evaluate(()=>[((window.__gonderim||[]).at(-1)||{}).text||'',document.getElementById('haberBtn').classList.contains('bos')]);await c.close()}
+  await p.evaluate(()=>document.getElementById('haberBtn').click());await p.waitForTimeout(200);await p.evaluate(()=>document.getElementById('gonderClaude').click());await p.waitForTimeout(1200);r.planHaber=await p.evaluate(()=>[((window.__gonderim||[]).at(-1)||{}).text||'',document.getElementById('haberBtn').classList.contains('bos')]);await c.close()}
 await b.close();console.log(JSON.stringify(r))})();
