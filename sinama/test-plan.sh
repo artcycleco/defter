@@ -100,7 +100,7 @@ open('docs/defterler/ekler/s/kare.png','wb').write(b'\x89PNG\r\n\x1a\n'+par(b'IH
   ok 'py "assert r[\"temizlendi\"]==\"\" and r[\"doc2\"][\"not\"]==\"\" and r[\"doc2\"][\"temizlendi\"]==r[\"doc2\"][\"eski\"] and r[\"doc2\"][\"islenmedi\"] is False"' "islenen not yayinsiz temizlenir, belge islenmis isaretlenir"
   ok 'py "assert \"Kapak sadeleşti\" in r[\"yanit\"] and r[\"ayniSayfa\"]"' "yanit canli belgeyle gelir, sayfa yenilenmez"
   ok 'py "assert r[\"doc3\"][\"not\"]==\"bir de renk\" and r[\"doc3\"][\"temizlendi\"] is None and r[\"doc3\"][\"islenmedi\"] is True"' "yeniden yazilinca isaret duser, ajana gider"
-  ok 'py "assert r[\"dtasiGorunur\"] is False and r[\"gtasiGorunur\"] is True"' "dar ekranda yukari asagi oklari gizli"
+  ok 'py "assert r[\"dTam\"]==[[False,\"P1\",\"1 / 2\"],[True,\"P1\",\"1 / 2\"],True,[True,\"P2\",\"2 / 2\"],[False,\"P2\",\"2 / 2\"],\"P2\"],r[\"dTam\"]"' "telefonda satira dokununca paylasim tam ekran; gezilir, kapaninca odak satirda"
   python3 -c "import json;json.dump(json.load(open('$R'))['docTam'],open('$D/doc.json','w'),ensure_ascii=False)" 2>/dev/null
   ok '[[ "$(BO $D/doc.json)" == "$(py "print(r[\"docTam\"][\"ozet\"])")" ]]' "sayfanin belge ozeti uretecinkiyle ayni (Turkce harfli not)"
   ok 'py "assert r[\"durumIlk\"]==\"Onay bekliyor\" and r[\"sayac\"].startswith(\"20 / 2.200 (Instagram)\") and r[\"etiketSay\"]==\"2 etiket / 5\" and r[\"blok\"]==\"Merhaba\n\n#atolye #el\" and r[\"kopyaBtn\"]==\"Metni kopyala\" and not r[\"etiketSatiri\"]"' "durum hapi, metin sayaci ve etiket sayisi"

@@ -14,10 +14,10 @@ for(const w of [1090,390]){const c=await b.newContext({viewport:{width:w,height:
   const satirlar=()=>p.$$eval('.plan-satir',a=>a.map(e=>e.dataset.sahne+'@'+(((e.querySelector('.plan-slot')||{}).firstChild||{}).textContent||'')).join(' | '));
   r[k+'ilk']=await satirlar();r[k+'zaman']=await zaman();
   r[k+'etiket']=await p.$eval('.plan-satir[data-sahne="P1"] .plan-etiket',e=>e.textContent).catch(()=>'');
-  r[k+'tasiGorunur']=await p.$eval('.plan-tasi',e=>getComputedStyle(e).display!=='none');
-  if(w<600){r.dHata=h;await c.close();continue}
+  if(w<600){const ac=()=>p.evaluate(()=>[document.body.classList.contains('sn-tam'),(document.querySelector('.sn-pano [data-sahne]')||{dataset:{}}).dataset.sahne,(document.querySelector('.sn-pano .sayac')||{}).textContent]);r.dTam=[await ac()];await p.click('[data-sn-sec="P1"]');await p.waitForTimeout(300);r.dTam.push(await ac(),await p.$eval('#plan-g-P1',e=>e.checkVisibility()));await p.click('.sn-pano [data-sn-gec]:not([disabled])');await p.waitForTimeout(300);r.dTam.push(await ac());await p.click('[data-sn-kapat]');await p.waitForTimeout(300);r.dTam.push(await ac(),await p.evaluate(()=>document.activeElement.dataset.snSec));
+    r.dHata=h;await c.close();continue}
   // sira: P1 asagi; slot etiketi yerinde kalir, oneri veritabanina gider
-  await p.click('[data-sn-tasi="P1"][data-yon="1"]');await p.waitForTimeout(500);
+  await p.click('#sahne-P1 .sn-daha summary');await p.click('[data-sn-tasi="P1"][data-yon="1"]');await p.waitForTimeout(500);
   r.tasindi=await satirlar();
   r.siraDb=await p.evaluate(()=>JSON.stringify((window.__veri.get('defter/_senaryo_sira')||{}).bolumler||null));
   // okla ac; yenileyince acik kalir

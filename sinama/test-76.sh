@@ -78,7 +78,7 @@ ok 'py "assert r[\"yaprak\"]==[\"ayarOrtu\",\"\"],r[\"yaprak\"]"' "tek yaprak ac
 ok 'py "assert r[\"film\"] and r[\"filmIlk\"]==\"S1\" and r[\"filmSec\"]==\"S2\",r"' "film: sahne listesi solda, secilen sagda"
 ok 'py "assert r[\"notDb\"]==\"ışık daha az\" and r[\"notNokta\"]==1 and r[\"geri\"]==[\"ışık daha az\",\"yarım prompt\"],r"' "sahne degisince not kaydolur, yarim uretim satiri kaybolmaz"
 ok 'py "assert r[\"tasi\"]==\"S1|S2,S3,S4\" and r[\"tasiSec\"]==\"S2\" and r[\"git\"]==\"S4\",r[\"filmDetay\"]"' "sira degisir, secim korunur; cizelgeden sahneye gidilir"
-ok 'py "assert r[\"yazdir\"]==[0,4] and r[\"dar\"]==0 and r[\"telTek\"]==0,r"' "yazdirma, dar pencere ve telefonda tek sutun"
+ok 'py "assert r[\"yazdir\"]==[0,4] and r[\"dar\"]==1 and r[\"telTek\"]==[1,False],r"' "yazdirmada butun kartlar; dar pencere ve telefonda liste, sahne kapali"
 ok 'py "assert r[\"planIlk\"]==\"P2\" and r[\"planGovde\"] and r[\"planOnay\"]==\"Onayladın\",r"' "plan: siradaki yayinlanmamis paylasim acik gelir; onay satirda gorunur"
 ok 'py "assert r[\"izgara\"]==0 and r[\"izgaraGit\"]==\"P3\" and r[\"hatirla\"]==\"P3\",r"' "izgaradan secilen paylasim sagda acilir ve hatirlanir"
 ok 'py "assert r[\"yazAcik\"]==[True,0] and r[\"yazBitti\"][0]==r[\"yazBitti\"][1]==60 and r[\"yazSonra\"]==0,r"' "yazdirmada cevap ve not tam; Bitti acikken butun kararlar acik"

@@ -33,7 +33,7 @@ async function film(){const p=await ac(mas,'film.html');await p.click('[data-sek
   await p.click('[data-sn-sec="S2"]');await bek(p);r.filmSec=await pano();await p.fill('.sn-pano [data-sahne-not="S2"]','ışık daha az');await p.evaluate(()=>{const d=document.querySelector('.sn-pano .sn-uretim');d.open=true});await p.fill('.sn-pano [data-ur="prompt"]','yarım prompt');
   await p.click('[data-sn-sec="S3"]');await bek(p,1200);r.notDb=await p.evaluate(()=>(window.__veri.get('defter/SN-S2')||{}).not);r.notNokta=await p.$$eval('.sn-satir[data-sahne="S2"] .plan-notlu',a=>a.length);
   await p.click('[data-sn-sec="S2"]');await bek(p);r.geri=await p.evaluate(()=>[document.querySelector('.sn-pano [data-sahne-not]').value,document.querySelector('.sn-pano [data-ur="prompt"]').value]);
-  await p.click('.sn-pano [data-sn-tasi="S2"][data-yon="1"]');await bek(p,500);r.tasi=await p.$$eval('.sn-liste',a=>a.map(l=>[...l.children].map(e=>e.dataset.sahne).join()).join('|'));r.tasiSec=await pano();
+  await p.click('.sn-pano .sn-daha summary');await p.click('.sn-pano [data-sn-tasi="S2"][data-yon="1"]');await bek(p,500);r.tasi=await p.$$eval('.sn-liste',a=>a.map(l=>[...l.children].map(e=>e.dataset.sahne).join()).join('|'));r.tasiSec=await pano();
   await p.click('.sn-dilim[data-sn-git="S4"]');await bek(p,400);r.git=await pano();r.filmDetay=[r.tasi,r.tasiSec,r.git];
   await p.evaluate(()=>dispatchEvent(new Event('beforeprint')));await bek(p);r.yazdir=await p.evaluate(()=>[document.querySelectorAll('.sn-iki').length,document.querySelectorAll('.sn-sahne').length]);await p.evaluate(()=>dispatchEvent(new Event('afterprint')));await bek(p);
   await p.setViewportSize({width:1000,height:800});await bek(p,600);r.dar=await p.$$eval('.sn-iki',a=>a.length)}
@@ -41,7 +41,7 @@ async function plan(){const p=await ac(mas,'plan.html');await p.click('[data-sek
   r.planGovde=await p.$eval('.sn-pano .plan-govde',e=>e.checkVisibility());await p.click('.sn-pano [data-plan-onay]');await bek(p,500);r.planOnay=await p.$eval('.sn-satir.secili .plan-durum',e=>e.textContent);
   await p.click('[data-plan-gorunum="izgara"]');await bek(p);r.izgara=await p.$$eval('.sn-iki',a=>a.length);await p.click('[data-plan-git="P3"]');await bek(p,500);r.izgaraGit=await pano();
   await p.reload();await bek(p,900);const s=await p.$('[data-sekme="s-senaryo"][aria-selected="false"]');if(s)await s.click();await bek(p);r.hatirla=await pano();
-  const q=await ac(tel,'plan.html');const t=await q.$('[data-sekme="s-senaryo"]');await t.click();await bek(q,300);r.telTek=await q.$$eval('.sn-iki',a=>a.length)}
+  const q=await ac(tel,'plan.html');const t=await q.$('[data-sekme="s-senaryo"]');await t.click();await bek(q,300);r.telTek=await q.evaluate(()=>[document.querySelectorAll('.sn-iki').length,document.querySelector('.sn-pano').checkVisibility()])}
 // günlük kapalı gelir; "nota yaz" diyen şık notu bekler
 async function kapali(){const p=await ac(tel,'kapali.html');r.kSay=await p.$eval('#doneCount',e=>e.textContent);await p.click('#tabDone');await bek(p,400);r.kapali=await p.evaluate(()=>[document.querySelectorAll('.g-kayit').length,document.querySelector('.g-kapali').textContent.includes('60 eski karar')]);
   await p.click('[data-gunluk-iste]');await bek(p,900);r.kIstek=await p.evaluate(()=>[[...window.__veri].filter(([k,v])=>k.startsWith('defter/UG-')&&/Eski kararlar Bitti'de görünsün/.test(v.title)).length,document.querySelectorAll('[data-gunluk-iste]').length]);
