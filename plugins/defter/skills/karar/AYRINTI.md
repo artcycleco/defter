@@ -65,7 +65,7 @@ Sayfa ince: maddeler sayfanın içinde; stil ve kod `defter-<özet>.css` ve `def
 ## İsteğe bağlı alanlar
 - `risk`: yalnız para, yayın, silme, sözleşme gibi dışa dönük ya da geri alınamayan işte (`dis | icerik | geri | donulmez`). Riskli ve acil madde sayfada şık seçmeden tamamlanmaz.
 - `degisti`: yazma; sayfa son açılıştan beri değişen cümleyi ve şıkkı kendisi sarıyla işaretler. Yalnız cümlede görünmeyen değişiklik için (şık silindi gibi) tek satır.
-- `sure`: Bugün kartı için tahmini dakika (yalnız görev ya da uzun okumada; yoksa sayfa kendisi tahmin eder). `yerine`: eski kararı değiştiren madde. `daci`: `{"karar": "kullanıcı", "danis": "...", "haber": "..."}`. `sonuc`: kapanan kararın sonucu. `due`: termin. `onay`: bitince teyidi gereken kişi.
+- `yerine`: eski kararı değiştiren madde. `daci`: `{"karar": "kullanıcı", "danis": "...", "haber": "..."}`. `sonuc`: kapanan kararın sonucu. `due`: termin. `onay`: bitince teyidi gereken kişi.
 - Defter düzeyinde: `"silinmez": true` (tez gibi; madde arşive geçer), `"sinir": 30` (kullanıcı onaylarsa), `"renk"`, `"butce"` (yalnız biliyorsan; tahmin uydurma).
 
 ## Risk ve kişisel bilgi
@@ -128,7 +128,7 @@ Durum `✓` tamam, `?` soru, `✎` taslak not, `✗` ret. Notlar kırpılır; s�
 | `  kontrol: ne bakılır` | Görevde: kullanıcı bitti deyince ajanın doğrulayacağı şey (depo arşivli mi, sürüm kaç); `oku` `KONTROL` satırı basar |
 | `@ kod =Yeni ad` | Var olan grubun adını değiştirir; `=` olmadan başka adla yazılan aynı kod hata verir |
 
-Sayfada görevler en üstte kendi grubunda, kapalı başlar ("7 görev" ve altında ilk üç görev küçük puntoyla); grup içinde önce okunacaklar, sonra kararlar, sonra bilgi. Sırayı sayfa kurar (öncelik, termin, başlanmış, görevde bağımlı sona, kısa önce); ajan sıra yazmaz. Tür harfleri: `d` ✎, `t` ⚙, `i` ⓘ, `r` ▤, `g` ☐, `f` ▦ (sembol de olur). Kalıplarda "Yapma" şıkkı (`yapma: true`) hep vardır ve üç şık sınırına sayılmaz. Kapanan maddenin koşulunu tutmayan çocukları `gereksiz` kapanır; notsuz tamamlanan rapor ve bilgi `okundu` kapanır. Açık karar 20'yi geçerse uyarı: dolgu soruyu sil, ⚙ ile kendin ver. Kapanmış id yeniden kullanılamaz.
+Sayfada görevler en üstte kendi grubunda (çoksa ilk üçü görünür); grup içinde önce okunacaklar, sonra kararlar, sonra bilgi. Sırayı sayfa kurar (öncelik, termin, başlanmış, görevde bağımlı sona, kısa önce); ajan sıra yazmaz. Tür harfleri: `d` ✎, `t` ⚙, `i` ⓘ, `r` ▤, `g` ☐, `f` ▦ (sembol de olur). Kalıplarda "Yapma" şıkkı (`yapma: true`) hep vardır ve üç şık sınırına sayılmaz. Kapanan maddenin koşulunu tutmayan çocukları `gereksiz` kapanır; notsuz tamamlanan rapor ve bilgi `okundu` kapanır. Açık karar 20'yi geçerse uyarı: dolgu soruyu sil, ⚙ ile kendin ver. Kapanmış id yeniden kullanılamaz.
 
 ## Canlı belge
 `tur` her çağrıda `.merkez/<ad>/canli.json`'ı hazırlar; ajan onu ArtifactData `set`, collection `ajan`, doc_id `canli` ile yazar (yalnız ajan yazar).

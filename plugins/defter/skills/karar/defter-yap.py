@@ -274,8 +274,6 @@ def yapisal(veri):
         say = len([o for o in secenek if not (isinstance(o, dict) and o.get("yapma"))])   # "Yapma" sikki sinira sayilmaz
         if say > (10 if it.get("coklu") else 3):
             uyari.append("%s: %d secenek; en fazla %d" % (iid, say, 10 if it.get("coklu") else 3))
-        if it.get("type") == "design" and len(secenek) > 1 and not any(o.get("d") for o in secenek):
-            uyari.append("%s: seceneklerde 'd' yok; anlami ya da farki belirsiz sik varsa 'd' yaz (acikla dugmesi)" % iid)
         ter = it.get("terimler")
         if ter is not None:
             if not isinstance(ter, dict) or not all(isinstance(a, str) and isinstance(b, str) and a.strip() and b.strip() for a, b in ter.items()):

@@ -9,7 +9,7 @@ Ayrıntı `AYRINTI.md`de; bütününü okuma, `G yardim` bölümleri listeler, `
 ## Oturum başı
 - `docs/defterler/ayar.json`da `ad` şart (yoksa tek satırla sor).
 - Oturumun ilk defter işinden önce `G goc`. `ESKI` satırı varsa `G goc --uygula` ve değişeni commit et; `YUKSELT` satırında ajanı sen olan her defteri içeriğine dokunmadan yükselt (`yardim yükselt`); başka ajanınkine dokunma, o kendi oturumunda yükseltir, url'siz olanı kapatmayı kullanıcıya sor.
-- Merkez ve Drive köprüsü yok; eski talimatta görsen uygulama.
+- Merkez, Drive köprüsü yok.
 - Kipler: "aç" yeni defter ya da madde, "oku" cevap işle, "yükselt". Araştırma `arastirma`, sahne sahne anlatı `senaryo` becerisi.
 - Yalnız kaynak JSON'u bu projede olan defterler senindir; başkasınınkini okuma, yükseltme.
 
@@ -32,7 +32,7 @@ Proje commit istiyorsa kaynak JSON, sayfa ve ekleri commit et. Tam yayın yalnı
 
 ## Madde yazmak
 - `d` ✎ kullanıcı seçer (tasarım, marka, isim, para, hukuk, görünen metin) · `t` ⚙ "Karar (ajan): ..." · `i` ⓘ · `r` ▤ rapor, soru yok · `g` ☐ görev, adım ve teslim şart (doğrulanabilirse `  kontrol:`) · `f` ▦ form. `!` acil, `!!` bu hafta.
-- En çok 3 şık, "Yapma" şıkkı olsun; `why` tek cümle, şık açıklaması yalnız gerekince. Kalıplar `@evethayir @metin @ad @renk`.
+- En çok 3 şık, "Yapma" şıkkı olsun. Başlık en çok 60, şık 30 karakter; `why` tek cümle; şık açıklaması yalnız farkı adından anlaşılmıyorsa. Kalıplar `@evethayir @metin @ad @renk`.
 - Var olan maddede yalnız değişen alanı yaz (`~ ID alan=değer`), maddeyi yeniden yazma.
 - İki ya da daha çok konu varsa grupla (`@ kod Kod [kod]`, `yardim tur`). Rapora dayanan karara `önce: R1`. Emoji yok.
 - Dolgu soru yok: cevabı belliyse sorma, ⚙ yaz. Açık karar en çok 20, acil en çok 5.
@@ -48,4 +48,4 @@ Proje commit istiyorsa kaynak JSON, sayfa ve ekleri commit et. Tam yayın yalnı
 Mekanik ağır iş (tam okuma, yükseltme, bütün defterleri tarama) senin değil: `G isci tam-okuma|yukselt|tarama V` istemini Agent aracına `model: haiku` ile ver; en çok 15 satır döner.
 
 ## Bütçe
-Her çağrı bütün bağlamı yeniden okur; ayrıntıyı yalnız gerekince `yardim` ile aç. Bağlam 120 bin token'ı geçtiyse turu bitir, sayfa menüsündeki "Yeni oturumda devam"ı öner.
+Her çağrı bütün bağlamı yeniden okur; ayrıntıyı `yardim` ile aç. Bağlam 120 bin token'ı geçtiyse turu bitir, sayfa menüsündeki "Yeni oturumda devam"ı öner.
