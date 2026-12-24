@@ -2022,8 +2022,9 @@ GUNLUK_ESIK = 40   # bu kadar yeni karara dek gunluk dosyasi degismez; aradakile
 
 
 def _karar_gunlugu(veri):
-    """76: sayfanin Bitti sekmesindeki karar gunlugu (kisa anahtarlar). Ayar kararGunlugu: false ise bos."""
-    if (veri.get("ayarlar") or {}).get("kararGunlugu") is False:
+    """76: sayfanin Bitti sekmesindeki karar gunlugu (kisa anahtarlar).
+    Varsayilan kapali (D233): yalniz kaynakta ayar kararGunlugu: true ise dolar."""
+    if (veri.get("ayarlar") or {}).get("kararGunlugu") is not True:
         return []
 
     def tire(s):

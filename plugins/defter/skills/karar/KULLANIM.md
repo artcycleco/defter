@@ -458,4 +458,4 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | Yeniden konuşalım | Eski kararın altındaki düğme, "Ajana madde ekle" kutusunu o kararla doldurur | Yok |
 | Senaryo ve plan iki sütun | Masaüstünde sahne ya da paylaşım listesi solda, seçileni sağda | Yok |
 
-Geçmiş kararlar defteri açabilen herkese görünür. İstemeyen kaynakta `"ayarlar": {"kararGunlugu": false}` yazar.
+Karar günlüğü kapalı gelir: Bitti'de yalnız ajanın henüz işlemediği cevaplar durur. Bir defterde eski kararları da görmek istersen ajana söyle; kaynağa `"ayarlar": {"kararGunlugu": true}` yazar ve defteri yeniden yayınlar. Açılınca geçmiş kararlar o defteri açabilen herkese görünür.

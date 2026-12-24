@@ -10,7 +10,7 @@ import json
 D='docs/defterler/veri/'
 kar=[{"id":"K%d"%n,"t":"Eski karar %d"%n+(" — İzmir" if n==7 else ""),"l":"Seçilen %d"%n,"y":"Yapıldı %d"%n,"at":"2026-%02d-10T10:%02d:00Z"%(12 if n>30 else 11,n%60),**({"k":"Renk"} if n%2 else {"k":"Metin"})} for n in range(1,61)]
 it=lambda i:{"id":i,"type":"design","priority":3,"title":"Soru "+i,"why":"w","options":[{"v":"a","t":"Evet"},{"v":"b","t":"Hayır"}],"recv":"a"}
-json.dump({"id":"g","title":"Günlük","agent":"a","date":"2026-12-24","purpose":"p","url":"https://claude.ai/artifact/abc","konular":[{"id":"r","ad":"Renk"}],"items":[dict(it("A%d"%n),**({"konu":"r"} if n==5 else {})) for n in range(1,6)],"kararlar":kar},open(D+'g.json','w'),ensure_ascii=False)
+json.dump({"id":"g","title":"Günlük","agent":"a","date":"2026-12-24","purpose":"p","url":"https://claude.ai/artifact/abc","konular":[{"id":"r","ad":"Renk"}],"items":[dict(it("A%d"%n),**({"konu":"r"} if n==5 else {})) for n in range(1,6)],"kararlar":kar,"ayarlar":{"kararGunlugu":True}},open(D+'g.json','w'),ensure_ascii=False)
 s=lambda n:{"id":"S%d"%n,"ad":"Sahne %d"%n,"sure":10,"alanlar":{"Görüntü":"g%d"%n}}
 json.dump({"id":"film","title":"Film","agent":"a","date":"2026-12-24","purpose":"p","items":[],"senaryo":{"ad":"F","tur":"film","surum":"1","bolumler":[{"ad":"B1","sahneler":[s(1),s(2)]},{"ad":"B2","sahneler":[s(3),s(4)]}]}},open(D+'film.json','w'),ensure_ascii=False)
 p=lambda n,d:{"id":"P%d"%n,"ad":"Paylaşım %d"%n,"etiket":"Carousel","durum":d,"alanlar":{"Metin":"m%d"%n}}
@@ -52,6 +52,15 @@ python3 - <<'P'
 import json;p='docs/defterler/veri/g.json';v=json.load(open(p));v["ayarlar"]={"kararGunlugu":False};json.dump(v,open(p,'w'),ensure_ascii=False)
 P
 o=$($G $V/g.json docs/defterler/g.html --yayin 2>&1); ok '[[ "$o" != *kararlar-* ]] && ! grep -q kararDosya docs/defterler/g.html && ! grep -q "\"kararlar\"" $V/.merkez/g/canli.json' "ayar kapatinca gecmis kararlar sayfaya cikmaz"
+# D233: ayar hiç yazılmamışsa günlük kapalıdır; yalnız true açar
+python3 - <<'P'
+import json;p='docs/defterler/veri/g.json';v=json.load(open(p));v.pop("ayarlar");json.dump(v,open(p,'w'),ensure_ascii=False)
+P
+o=$($G $V/g.json docs/defterler/g.html --yayin 2>&1); ok '[[ "$o" != *kararlar-* ]] && ! grep -q kararDosya docs/defterler/g.html && ! grep -q "Eski karar" docs/defterler/g.html && ! grep -q "\"kararlar\"" $V/.merkez/g/canli.json' "ayar yokken (varsayilan) gecmis kararlar sayfaya cikmaz"
+python3 - <<'P'
+import json;p='docs/defterler/veri/g.json';v=json.load(open(p));v["ayarlar"]={"kararGunlugu":True};json.dump(v,open(p,'w'),ensure_ascii=False)
+P
+o=$($G $V/g.json docs/defterler/g.html --yayin 2>&1); ok '[[ "$o" == *kararlar-* ]] && grep -q kararDosya docs/defterler/g.html' "ayar acilinca gunluk yeniden haritada"
 py(){ python3 -c "import json;r=json.load(open('$D/r.json'));$1" 2>&1 | tail -1 | cut -c1-400 | grep -v "^$" >&2; [ ${PIPESTATUS[0]} -eq 0 ]; }
 ok 'py "assert r[\"sayac\"]==\"60 madde\" and r[\"onceIstek\"]==0 and r[\"istek\"]==1,r"' "Bitti sayisi bastan dogru; dosya yalniz sekme acilinca iner"
 ok 'py "assert r[\"satir\"]==40 and r[\"hepsi\"]==60 and r[\"aylar\"]==[\"Aralık 2026\",\"Kasım 2026\"],r"' "ay ay, once 40 kayit, istenince hepsi"
