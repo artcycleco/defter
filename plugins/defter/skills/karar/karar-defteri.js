@@ -1710,13 +1710,17 @@
   {let o={};try{o=JSON.parse(localStorage.getItem(gorAnahtar+'-o')||'{}')}catch(_){}
    const isle=()=>document.querySelectorAll('#open .card[data-id]').forEach(k=>{const st=state[k.dataset.id]||{};k.classList.toggle('okundu',!!o[k.dataset.id]&&!st.choice&&!st.note&&!st.done)});new MutationObserver(isle).observe($('open'),{childList:true});isle()}
   // ── 76: yaprak; menü, ayarlar, ajana yaz ve yardım aynı düzenle açılır, biri açılınca öteki kapanır
-  let yaprak=null,yaprakDon=null;
+  let yaprak=null,yaprakDon=null,yaprakCekildi=0;
   function yaprakKapat(don){if(!yaprak)return;$(yaprak).hidden=true;if(yaprak==='menuOrtu')$('menuBtn').setAttribute('aria-expanded','false');yaprak=null;document.documentElement.classList.remove('yaprak-acik');
     if(don!==false&&yaprakDon&&yaprakDon.isConnected)yaprakDon.focus({preventScroll:true})}
   function yaprakAc(id){const k=document.activeElement,y=yaprak?yaprakDon:(k===document.body?null:k);yaprakKapat(false);yaprakDon=y;yaprak=id;const o=$(id);o.hidden=false;document.documentElement.classList.add('yaprak-acik');if(id==='menuOrtu')$('menuBtn').setAttribute('aria-expanded','true');
     const f=o.querySelector(id==='menuOrtu'?'nav button':'textarea')||o.querySelector('button');f&&f.focus({preventScroll:true})}
   const menuAc=ac=>{if(ac)yaprakAc('menuOrtu');else if(yaprak==='menuOrtu')yaprakKapat()};
   const ayarAc=ac=>{if(ac){ayarPanelGuncelle();yaprakAc('ayarOrtu')}else if(yaprak==='ayarOrtu')yaprakKapat()};
+  {let c=null;document.addEventListener('pointerdown',e=>{const y=e.pointerType==='touch'&&yaprak&&mobilMi()&&e.target.closest('.yaprak');c=y&&y.scrollTop<=0&&!e.target.closest('textarea,input')?{y,b:e.clientY,d:0}:null});
+    document.addEventListener('pointermove',e=>{if(!c)return;c.d=e.clientY-c.b;if(c.d>8)c.y.style.transform=`translateY(${c.d}px)`});
+    const bit=e=>{if(!c)return;const {y,d}=c;c=null;y.style.transform='';if(e.type==='pointerup'&&d>90){yaprakCekildi=Date.now();yaprakKapat()}};document.addEventListener('pointerup',bit);document.addEventListener('pointercancel',bit);
+    document.addEventListener('click',e=>{if(Date.now()-yaprakCekildi<400&&e.target.closest('.yaprak')){e.preventDefault();e.stopPropagation()}},true)}
   $('menuBtn').addEventListener('click',()=>menuAc(yaprak!=='menuOrtu'));
   $('ekleBtn').addEventListener('click',()=>yaprakAc('ekleOrtu'));
   document.addEventListener('click',e=>{if(!yaprak)return;if(e.target===$(yaprak)||e.target.closest('[data-yaprak-kapat]'))yaprakKapat()});
@@ -1997,14 +2001,15 @@
   const HAZIR0=['Tamam, devam','Sonra konuşalım','Görsel at','Daha basit anlat'];
   const hazirListe=()=>{const l=(state._hazir||{}).liste;return Array.isArray(l)&&l.length?l:HAZIR0};
   function hazirHtml(it){return `<div class="hazir" role="group" aria-label="Hazır notlar">${hazirListe().map(x=>`<button type="button" data-hazir="${esc(it.id)}" data-metin="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
-  // 76: yazma çubuğunun tek düğmesi; karar boşken Atla, cevap varken Tamam, raporda Okudum, görevde Yaptım
+  // 76: yazma çubuğunun tek düğmesi; boş kararda Öneriyle (önerisi yoksa Atla), cevap varken Tamam, raporda Okudum, görevde Yaptım
   function yollaDurum(it,s){if(isText(it))return ['Okudum',0];if(it.type==='task')return ['Yaptım',0];const v=x=>Array.isArray(x)?x.length>0:!!x;
-    const dolu=v(s.choice)||!!String(s.note||'').trim()||(s.gorseller||[]).length>0||alanIdleri(it.id).some(a=>v((state[a]||{}).choice));return dolu||!odakKip||!((it.options||[]).length||alanlarOf(it).length)?['Tamam',0]:['Atla',1]}
+    const dolu=v(s.choice)||!!String(s.note||'').trim()||(s.gorseller||[]).length>0||alanIdleri(it.id).some(a=>v((state[a]||{}).choice));if(dolu||!odakKip||!((it.options||[]).length||alanlarOf(it).length))return ['Tamam',0];return it.recv&&!it.coklu&&(it.options||[]).length&&!secimSart(it)?['Öneriyle',0]:['Atla',1]}
   const yollaHtml=(it,s)=>{const [ad,atla]=yollaDurum(it,s);return `<button type="button" class="btn not-tamam${atla?' atla':''}" data-not-tamam="${esc(it.id)}">${ad}</button>`};
   const yollaTazele=e=>{const k=e.target.closest&&e.target.closest('#open .card[data-id]'),b=k&&k.querySelector('.not-tamam'),it=b&&maddeBul(k.dataset.id);if(!it)return;const n=k.querySelector('textarea[data-note]'),[ad,atla]=yollaDurum(it,Object.assign({},state[it.id],n?{note:n.value}:{}));b.textContent=ad;b.classList.toggle('atla',!!atla)};
   for(const o of ['input','change'])document.addEventListener(o,yollaTazele);
   // masaüstünde hazır notlar yazmaya başlayınca açılır ve açık kalır: kapanıp altındaki düğmeyi kaydırmaz
   document.addEventListener('focusin',e=>{if(e.target.matches('.card textarea[data-note]'))e.target.closest('.not-sar').classList.add('yaziliyor')});
+  if(window.visualViewport){const vv=window.visualViewport,yer=()=>{const k=vv.scale>1.05?0:Math.round(innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--klavye',(k>80?k:0)+'px')};vv.addEventListener('resize',yer);vv.addEventListener('scroll',yer)}
   // hazır nota ve Tamam'a basınca not kutusu odağını yitirmez (telefonda klavye inip düğme kaymasın)
   for(const o of ['pointerdown','mousedown'])document.addEventListener(o,e=>{if(e.target.closest&&e.target.closest('[data-not-tamam],[data-hazir]'))e.preventDefault()},true);
   document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('[data-hazir]');if(!h)return;e.preventDefault();const id=h.dataset.hazir,x=h.dataset.metin;

@@ -33,5 +33,7 @@ ok 'py "assert r[\"bag\"]==[\"K3\",True],r[\"bag\"]"' "telefonda baglanti maddey
 ok 'py "assert r[\"toplu\"][0]>=0 and r[\"toplu\"][1]>=36,r[\"toplu\"]"' "320 pikselde toplu cevaptan cikis dugmesi gorunur"
 ok 'py "assert r[\"tepe\"],r"' "en uste cik dugmesi Cevapla dugmesini ortmez"
 ok 'py "assert r[\"yazdir\"]==5,r[\"yazdir\"]"' "yazdirmada butun gorevler cikar"
+ok 'py "assert r[\"oneri\"]==[\"Öneriyle\",\"a\",\"K3\",\"Atla\"],r[\"oneri\"]"' "onerisi olan karar tek dokunusla biter; coklu secimde Atla"
+ok 'py "assert r[\"cek\"]==[False,True],r[\"cek\"]"' "yaprak asagi cekilince kapanir, az cekince durur"
 ok 'py "assert not r[\"hata\"],r[\"hata\"]"' "sayfa hatasi yok"
 echo "sade: $gec geçti, $kal kaldı"; [ $kal = 0 ]
