@@ -58,6 +58,8 @@ def sablon_metni(yol=None):
         icerik = io.open(yol.parent / ad, encoding="utf-8").read().rstrip("\n")
         if m[0]:
             icerik = re.sub(r"/\*.*?\*/\n?", "", icerik, flags=re.S)   # aciklamalar yalniz kaynakta kalir
+        else:
+            icerik = re.sub(r"(?m)^[ \t]*//(?!@).*\n", "", icerik)   # kendi satirindaki aciklama; 17 KB
         s = s.replace(isaret, icerik, 1)
     return s
 

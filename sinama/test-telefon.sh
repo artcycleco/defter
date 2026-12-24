@@ -38,5 +38,8 @@ ok 'py "assert r[\"tutamac\"]==[False,True],r[\"tutamac\"]"' "menu tutamactan ce
 ok 'py "assert r[\"acilSon\"]==[1,1],r[\"acilSon\"]"' "Yalniz acil bitince bos ekran yok"
 ok 'py "assert r[\"punto\"]==[True,True],r[\"punto\"]"' "Buyuk yazi satirlari buyutur, dokunus kendiliginden istek acmaz"
 ok 'py "assert r[\"kalem\"]==[True,True] and r[\"kapat\"],(r[\"kalem\"],r[\"kapat\"])"' "gorsel bakmak icin acilir, kalem istenince cizer; kapatma dugmesi ekranda"
+ok 'py "assert r[\"ikinci\"]==[0,0,0],r[\"ikinci\"]"' "ikinci parmak kaydirmayi yerine birakir"
+ok 'py "assert r[\"kopya\"],r[\"kopya\"]"' "kopyalamak gonderilmis sayilmaz, Gonder durur"
+ok 'py "assert r[\"igne\"]==[False,True],r[\"igne\"]"' "igne koyunca gorsel kapanmaz, notu yazilir"
 ok 'py "assert not r[\"hata\"],r[\"hata\"]"' "sayfa hatasi yok"
 echo "telefon: $gec geçti, $kal kaldı"; [ $kal = 0 ]

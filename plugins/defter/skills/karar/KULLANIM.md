@@ -463,6 +463,7 @@ Ekranda tek dolu düğme, üç yazı boyu, kutu yerine ince çizgi. Açıklama y
 | Önerilerle bitir | Alttan açılan liste: soru ve önerin; tek düğme hepsini kabul eder. Acil ve riskli maddeler girmez | Yok |
 | Geri al | Her toplu ya da tek işlemden sonra altta aynı şerit | Yok |
 | Kaydırma (telefon) | Satırı sağa çek: ana düğmenin işi (Öneriyle, Okudum, Yaptım, Tamam); acil ya da eksik maddede Aç. Sola çek: Sonra. İşin adı satırın altından çıkar; kısa çekiş hiçbir şey yapmaz. Madde, sahne ve görsel ekranında yana çekince yandaki gelir | Yok |
+| Görsel (telefon) | Bakmak için açılır; çizmek için kalem düğmesine basılır. Yana çekince sıradaki görsel gelir | Yok |
 | Yazarken (telefon) | Bütün yazı kutuları ekranın üst yarısına gelir; klavye üstlerini kapatmaz | Yok |
 | Yarım form | Bir alan boşsa tamamlanmaz, sayfa boş alanı gösterir. Bütün alanlar boşsa düğme Öneriyle'dir | Yok |
 | Arama | Önce maddeler, sonra sayfalar ve eski kararlar; şıklarda ve metinde de arar | Yok |

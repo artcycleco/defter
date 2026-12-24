@@ -1,4 +1,4 @@
 {"_not": "Ölçüm bekçisi (D214): 48 maddelik sabit defter. Bayt ve sayılar kararlı; zaman eşiği yok (makineye göre oynar). Bir eşiği bilerek yükseltirsen nedenini commit mesajına yaz.",
- "yapi": {"SKILL.md bayt": 5632, "sayfa kodu (js) bayt": 330000, "stil (css) bayt": 104000, "oku çıktısı bayt (40 cevap)": 6000, "canlı belge bayt": 3000, "tur açılış çıktısı bayt": 600},
+ "yapi": {"SKILL.md bayt": 5632, "sayfa kodu (js) bayt": 320000, "stil (css) bayt": 106000, "oku çıktısı bayt (40 cevap)": 6000, "canlı belge bayt": 3000, "tur açılış çıktısı bayt": 600},
  "arayuz": {"telefon": {"DOM düğümü": 1200, "görünen düğme": 120, "küçük hedef (<44px)": 40, "sayfa yüksekliği px": 6000, "ilk kartın yeri px": 900},
             "masaüstü": {"DOM düğümü": 1200, "küçük hedef (<24px)": 40, "sayfa yüksekliği px": 6000}}}
