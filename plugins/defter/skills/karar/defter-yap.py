@@ -1366,6 +1366,10 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=F
     gunluk = None if tek else _gunluk_plani(veri, veri_yolu, cikti_yolu)   # 76: Bitti sekmesinin karar gunlugu
     gomulu = _karar_gunlugu(veri) if tek else []
     veri = {k: v for k, v in veri.items() if k not in ("arsiv", "kararlar", "islendi")}  # arşiv, karar kaydı ve işlendi haritası kaynakta kalır
+    eski_gunluk = None if tek or gunluk else _onbellek(veri_yolu, veri["id"], "gunluk.json").get("dosya")
+    kapali = 0 if gunluk or gomulu else sum(1 for k in kararlar if isinstance(k, dict) and not str(k.get("id")).startswith("SN-"))
+    if kapali:
+        veri["kararKapali"] = kapali   # sayfa yalniz sayiyi bilir; metin gitmez
     if gunluk:
         veri["kararDosya"], veri["kararSay"] = gunluk["ad"], gunluk["sayi"]
     elif gomulu:
@@ -1379,6 +1383,8 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=F
     harita.update(sen_harita)
     if gunluk:
         harita[gunluk["ad"]] = gunluk["yerel"]
+    elif eski_gunluk:
+        harita["ekler/%s/%s" % (veri["id"], eski_gunluk)] = None   # gunluk kapandi: yayindaki dosya da kalkar
     hata += m_hata
     yapi_uyari += m_uyari
     if hata:
@@ -1424,6 +1430,8 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=F
         _gitignore()
         if gunluk:
             _gunluk_yaz(gunluk, veri_yolu, veri["id"], yayin)
+        elif eski_gunluk and yayin:
+            io.open(_merkez_klasoru(veri_yolu, veri["id"]) / "gunluk.json", "w", encoding="utf-8").write("{}")
         cik = _merkez_klasoru(veri_yolu, veri["id"])
         cik.mkdir(parents=True, exist_ok=True)
         io.open(cik / "taban.json", "w", encoding="utf-8").write(json.dumps(tb, ensure_ascii=False))
@@ -1464,6 +1472,9 @@ def _yayin_durumu(veri_yolu, did, harita):
         once = {}
     simdi, degisen = {}, {}
     for ad, kaynak in harita.items():
+        if kaynak is None:   # yayindan kaldirilacak dosya
+            degisen[ad] = None
+            continue
         f = pathlib.Path(kaynak["from"] if isinstance(kaynak, dict) else kaynak)
         try:
             ozet = hashlib.sha256(f.read_bytes()).hexdigest()[:16]
@@ -1850,7 +1861,7 @@ def _kalip_uygula(m, kalip, hata):
         hata.append("%s: kalip @%s yok (%s)" % (m["id"], kalip, ", ".join("@" + k for k in KALIPLAR)))
 
 
-TUR_DEFTER_ALAN = ("url", "title", "subtitle")
+TUR_DEFTER_ALAN = ("url", "title", "subtitle", "kararGunlugu")
 KONU_IKONLARI = ("genel", "donanim", "kod", "yayin", "test", "tasarim", "belge", "para", "arastirma", "takvim", "film", "hukuk")
 
 
@@ -2022,8 +2033,9 @@ GUNLUK_ESIK = 40   # bu kadar yeni karara dek gunluk dosyasi degismez; aradakile
 
 
 def _karar_gunlugu(veri):
-    """76: sayfanin Bitti sekmesindeki karar gunlugu (kisa anahtarlar). Ayar kararGunlugu: false ise bos."""
-    if (veri.get("ayarlar") or {}).get("kararGunlugu") is False:
+    """76: sayfanin Bitti sekmesindeki karar gunlugu (kisa anahtarlar). Yalniz ayarlar.kararGunlugu true ise dolu:
+    paylasilan defterde eski cevaplar kendiliginden gorunmesin (kullanici karari D233)."""
+    if (veri.get("ayarlar") or {}).get("kararGunlugu") is not True:
         return []
 
     def tire(s):
@@ -2233,6 +2245,17 @@ def tur(veri_yolu, metin, durum=None, mesaj=None):
         else:
             _, iid, alan, deger = op
             if iid is None:
+                if alan == "kararGunlugu":   # '~ kararGunlugu=true': eski kararlar Bitti sekmesinde gorunur
+                    ay = dict(veri.get("ayarlar") or {})
+                    ay.pop(alan, None)
+                    if deger.lower() in ("true", "evet", "1"):
+                        ay[alan] = True
+                    veri["ayarlar"] = ay
+                    if not ay:
+                        veri.pop("ayarlar")
+                    ipucu.append("karar gunlugu %s: tam yayin gerekli (uret --yayin)" % ("acildi" if ay.get(alan) else "kapandi"))
+                    degis.append("defter." + alan)
+                    continue
                 veri[alan] = deger
                 continue
             m = next((x for x in veri["items"] if str(x.get("id")) == iid), None)

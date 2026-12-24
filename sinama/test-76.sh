@@ -10,18 +10,22 @@ import json
 D='docs/defterler/veri/'
 kar=[{"id":"K%d"%n,"t":"Eski karar %d"%n+(" — İzmir" if n==7 else ""),"l":"Seçilen %d"%n,"y":"Yapıldı %d"%n,"at":"2026-%02d-10T10:%02d:00Z"%(12 if n>30 else 11,n%60),**({"k":"Renk"} if n%2 else {"k":"Metin"})} for n in range(1,61)]
 it=lambda i:{"id":i,"type":"design","priority":3,"title":"Soru "+i,"why":"w","options":[{"v":"a","t":"Evet"},{"v":"b","t":"Hayır"}],"recv":"a"}
-json.dump({"id":"g","title":"Günlük","agent":"a","date":"2026-12-24","purpose":"p","url":"https://claude.ai/artifact/abc","konular":[{"id":"r","ad":"Renk"}],"items":[dict(it("A%d"%n),**({"konu":"r"} if n==5 else {})) for n in range(1,6)],"kararlar":kar},open(D+'g.json','w'),ensure_ascii=False)
+json.dump({"id":"g","title":"Günlük","agent":"a","date":"2026-12-24","purpose":"p","url":"https://claude.ai/artifact/abc","konular":[{"id":"r","ad":"Renk"}],"ayarlar":{"kararGunlugu":True},"items":[dict(it("A%d"%n),**({"konu":"r"} if n==5 else {})) for n in range(1,6)],"kararlar":kar},open(D+'g.json','w'),ensure_ascii=False)
 s=lambda n:{"id":"S%d"%n,"ad":"Sahne %d"%n,"sure":10,"alanlar":{"Görüntü":"g%d"%n}}
 json.dump({"id":"film","title":"Film","agent":"a","date":"2026-12-24","purpose":"p","items":[],"senaryo":{"ad":"F","tur":"film","surum":"1","bolumler":[{"ad":"B1","sahneler":[s(1),s(2)]},{"ad":"B2","sahneler":[s(3),s(4)]}]}},open(D+'film.json','w'),ensure_ascii=False)
 p=lambda n,d:{"id":"P%d"%n,"ad":"Paylaşım %d"%n,"etiket":"Carousel","durum":d,"alanlar":{"Metin":"m%d"%n}}
 json.dump({"id":"plan","title":"Plan","agent":"a","date":"2026-12-24","purpose":"p","items":[],"senaryo":{"ad":"P","tur":"plan","surum":"1","bilgi":{"Platform":"Instagram"},"bolumler":[{"ad":"H1","slotlar":["Pzt","Sal","Çar"],"sahneler":[p(1,"yayinda"),p(2,"onay"),p(3,"taslak")]}]}},open(D+'plan.json','w'),ensure_ascii=False)
+k=lambda i:{"id":i,"type":"design","priority":3,"title":"Soru "+i,"why":"w","options":[{"v":"a","t":"Çıksın"},{"v":"b","t":"Değişiklikle","d":"Neyin değişeceğini nota yaz; düzeltirim"}]}
+json.dump({"id":"kapali","title":"Kapalı","agent":"a","date":"2026-12-24","purpose":"p","url":"https://claude.ai/artifact/abd","items":[k("N%d"%n) for n in (1,2,3,4)],"kararlar":kar},open(D+'kapali.json','w'),ensure_ascii=False)
 P
+ko=$($G $V/kapali.json docs/defterler/kapali.html --yayin 2>&1)
 o=$($G $V/g.json docs/defterler/g.html --yayin 2>&1); for n in film plan; do $G $V/$n.json docs/defterler/$n.html --tek >/dev/null 2>&1; done
 F=$(ls docs/defterler/ekler/g/kararlar-*.json 2>/dev/null); f1=$(basename "$F")
 ok '[ -s "$F" ] && [[ "$o" == *"ekler/g/$f1"* ]]' "karar gunlugu ayri dosyada, yayin haritasinda"
 ok '! grep -q "Eski karar 1" docs/defterler/g.html && grep -q "kararDosya" docs/defterler/g.html' "sayfanin icinde eski karar yok (ajana geri verilmez)"
 ok '! grep -q "—" "$F" && grep -q "Eski karar 7; İzmir" "$F"' "uzun tire gunlukte noktali virgul olur"
-c1=$(cp docs/defterler/g.html g1.html); P1=$(python3 -c "import socket;s=socket.socket();s.bind(('127.0.0.1',0));print(s.getsockname()[1])")
+ok '[[ "$ko" != *kararlar-* ]] && ! grep -q "Eski karar" docs/defterler/kapali.html && ! grep -q "Eski karar" $V/.merkez/kapali/canli.json && [ ! -e docs/defterler/ekler/kapali ]' "gunluk kapali gelir: eski kararlarin metni hicbir yere cikmaz"
+P1=$(python3 -c "import socket;s=socket.socket();s.bind(('127.0.0.1',0));print(s.getsockname()[1])")
 (cd $D/docs/defterler && exec python3 "$H0/v73/sunucu.py" $P1) & SV=$!; sleep 1
 C=${CHROME:-$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | head -1)}
 (cd $T && node "$H0/v76/test76-sayfa.cjs" $T $C http://127.0.0.1:$P1 2>&1 | tail -1) > $D/r.json; kill $SV 2>/dev/null
@@ -51,7 +55,12 @@ $G $V/g.json docs/defterler/g.html --yayin >/dev/null 2>&1; ok '! grep -q "Eski 
 python3 - <<'P'
 import json;p='docs/defterler/veri/g.json';v=json.load(open(p));v["ayarlar"]={"kararGunlugu":False};json.dump(v,open(p,'w'),ensure_ascii=False)
 P
-o=$($G $V/g.json docs/defterler/g.html --yayin 2>&1); ok '[[ "$o" != *kararlar-* ]] && ! grep -q kararDosya docs/defterler/g.html && ! grep -q "\"kararlar\"" $V/.merkez/g/canli.json' "ayar kapatinca gecmis kararlar sayfaya cikmaz"
+o=$($G $V/g.json docs/defterler/g.html --yayin 2>&1); ok '[[ "$o" == *"kararlar-"*".json\": null"* ]] && ! grep -q kararDosya docs/defterler/g.html && ! grep -q "\"kararlar\"" $V/.merkez/g/canli.json' "kapatinca gunluk sayfadan ve yayindaki dosyalardan kalkar"
+o=$($G $V/g.json docs/defterler/g.html --yayin 2>&1); ok '[[ "$o" != *kararlar-* ]]' "kaldirma bir kez istenir"
+o=$($G tur $V/kapali.json 2>&1 <<'X'
+~ kararGunlugu=true
+X
+); o2=$($G $V/kapali.json docs/defterler/kapali.html --yayin 2>&1); ok '[[ "$o" == *"tam yayin"* && "$o2" == *"ekler/kapali/kararlar-"* ]] && grep -q kararDosya docs/defterler/kapali.html' "istenince tek satirla acilir"
 py(){ python3 -c "import json;r=json.load(open('$D/r.json'));$1" 2>&1 | tail -1 | cut -c1-400 | grep -v "^$" >&2; [ ${PIPESTATUS[0]} -eq 0 ]; }
 ok 'py "assert r[\"sayac\"]==\"60 madde\" and r[\"onceIstek\"]==0 and r[\"istek\"]==1,r"' "Bitti sayisi bastan dogru; dosya yalniz sekme acilinca iner"
 ok 'py "assert r[\"satir\"]==40 and r[\"hepsi\"]==60 and r[\"aylar\"]==[\"Aralık 2026\",\"Kasım 2026\"],r"' "ay ay, once 40 kayit, istenince hepsi"
@@ -76,5 +85,8 @@ ok 'py "a=r[\"odakKal\"];assert a[0]==a[1],a"' "ajan yazinca klavye odagi satird
 ok 'py "assert r[\"acikYok\"]==0 and r[\"tarihsiz\"]==[1,\"Tarihsiz\"] and not r[\"xss\"],r"' "acik madde gunlukte gorunmez; tarihsizler sonda; metin kod calistirmaz"
 ok 'py "assert r[\"bag\"]==[\"\",True] and r[\"ezmez\"]==[\"yazdığım başlık\",True],r"' "kapanmis karara baglanti acilir; Yeniden konusalim yaziyi ezmez"
 ok 'py "assert r[\"filmYaz\"]==0 and r[\"urKal\"]==\"gerekçem\" and r[\"snOdak\"]==\"S3\",r"' "sahnede yazarken yazdirma tam; eksik uretim kaydi kalir; odak listede"
+ok 'py "assert r[\"kSay\"]==\"0 madde\" and r[\"kapali\"]==[0,True] and r[\"istek\"]==[1,0],r"' "kapaliyken sayisi yazar; Eski kararlari ac ajana istek birakir"
+ok 'py "a=r[\"notBek\"];assert a[0]==1 and a[1]==\"note-N1\" and \"nota yaz\" in a[2] and r[\"notGec\"]==0 and r[\"notsuz\"]==0,r"' "nota yaz diyen sik bir kez not bekler; ikinci basis gecer; otekiler beklemez"
+ok 'py "assert r[\"enter\"]==[1,0],r[\"enter\"]"' "nottaki Enter de ayni kapidan gecer"
 ok 'py "assert r[\"yatay\"] and not r[\"hata\"],r[\"hata\"]"' "yatay tasma ve sayfa hatasi yok"
 echo "76: $gec geçti, $kal kaldı"

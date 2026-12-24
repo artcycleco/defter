@@ -458,4 +458,6 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | Yeniden konuşalım | Eski kararın altındaki düğme, "Ajana madde ekle" kutusunu o kararla doldurur | Yok |
 | Senaryo ve plan iki sütun | Masaüstünde sahne ya da paylaşım listesi solda, seçileni sağda | Yok |
 
-Geçmiş kararlar defteri açabilen herkese görünür. İstemeyen kaynakta `"ayarlar": {"kararGunlugu": false}` yazar.
+Eski kararlar kapalı gelir, çünkü defteri açabilen herkes onları okur. Bitti'deki "Eski kararları aç" ajana istek bırakır; ajan `~ kararGunlugu=true` ile açar.
+
+"Nota yaz" diyen bir şık notsuz tamamlanırsa sayfa bir kez hatırlatır; ikinci basış geçer. Kaynakta şıkka `"not": true` yazmak da aynı işi görür.

@@ -40,6 +40,13 @@ async function plan(){const p=await ac(mas,'plan.html');await p.click('[data-sek
   await p.click('[data-plan-gorunum="izgara"]');await bek(p);r.izgara=await p.$$eval('.sn-iki',a=>a.length);await p.click('[data-plan-git="P3"]');await bek(p,500);r.izgaraGit=await pano();
   await p.reload();await bek(p,900);const s=await p.$('[data-sekme="s-senaryo"][aria-selected="false"]');if(s)await s.click();await bek(p);r.hatirla=await pano();
   const q=await ac(tel,'plan.html');const t=await q.$('[data-sekme="s-senaryo"]');await t.click();await bek(q,300);r.telTek=await q.$$eval('.sn-iki',a=>a.length)}
+// günlük kapalı gelir; "nota yaz" diyen şık notu bekler
+async function kapali(){const p=await ac(tel,'kapali.html');r.kSay=await p.$eval('#doneCount',e=>e.textContent);await p.click('#tabDone');await bek(p,400);r.kapali=await p.evaluate(()=>[document.querySelectorAll('.g-kayit').length,document.querySelector('.g-kapali').textContent.includes('60 eski karar')]);
+  await p.click('[data-gunluk-iste]');await bek(p,900);r.istek=await p.evaluate(()=>[[...window.__veri].filter(([k,v])=>k.startsWith('defter/UG-')&&/Eski kararlar Bitti'de görünsün/.test(v.title)).length,document.querySelectorAll('[data-gunluk-iste]').length]);
+  await p.click('#tabOpen');await bek(p,300);const acik=()=>p.$$eval('#open .card[data-id="N1"]',a=>a.length);await p.click('.card[data-id="N1"] .opts label:nth-child(2)');await p.click('[data-done="N1"]');await bek(p,300);r.notBek=[await acik(),await p.evaluate(()=>document.activeElement.id),await p.$eval('#status',e=>e.textContent)];
+  await p.evaluate(()=>document.activeElement.blur());await bek(p,300);await p.click('[data-done="N1"]');await bek(p,400);r.notGec=await acik();
+  await p.click('.card[data-id="N2"] .opts label:nth-child(1)');await p.click('[data-done="N2"]');await bek(p,400);r.notsuz=await p.$$eval('#open .card[data-id="N2"]',a=>a.length);
+  await p.click('.card[data-id="N3"] .opts label:nth-child(2)');await p.focus('#note-N3');await p.keyboard.press('Enter');await bek(p,300);const x=await p.$$eval('#open .card[data-id="N3"]',a=>a.length);await p.fill('#note-N3','daha koyu olsun');await p.keyboard.press('Enter');await bek(p,400);r.enter=[x,await p.$$eval('#open .card[data-id="N3"]',a=>a.length)]}
 // inceleme bulguları
 async function bulgu(){const p=await ac(mas,'g.html');const kan=(x)=>p.evaluate(x=>window.__dis('ajan/canli',Object.assign({taban:JSON.parse(document.getElementById('defter').textContent).taban,surum:Date.now()%1e6,at:new Date().toISOString(),items:[],sil:[]},x)),x);
   await p.fill('#note-A1','uzun notum');await p.click('[data-done="A1"]');await bek(p,400);
@@ -58,5 +65,5 @@ async function bulgu(){const p=await ac(mas,'g.html');const kan=(x)=>p.evaluate(
   const f=await ac(mas,'film.html');await f.click('[data-sekme="s-senaryo"]');await bek(f,400);await f.fill('.sn-pano [data-sahne-not="S1"]','not');await f.evaluate(()=>dispatchEvent(new Event('beforeprint')));await bek(f);r.filmYaz=await f.$$eval('.sn-iki',a=>a.length);await f.evaluate(()=>dispatchEvent(new Event('afterprint')));await bek(f);
   await f.evaluate(()=>{document.querySelector('.sn-pano .sn-uretim').open=true});await f.fill('.sn-pano [data-ur="secim"]','gerekçem');await f.click('.sn-pano [data-ur-ekle]');await bek(f);await f.click('[data-sn-sec="S2"]');await bek(f);await f.click('[data-sn-sec="S1"]');await bek(f);r.urKal=await f.$eval('.sn-pano [data-ur="secim"]',e=>e.value);
   await f.fill('.sn-pano [data-sahne-not="S1"]','not 2');await f.click('[data-sn-sec="S3"]');await bek(f,1500);r.snOdak=await f.evaluate(()=>document.activeElement.dataset.snSec||document.activeElement.tagName)}
-await Promise.all([bitti(),inmez(),menu(),film(),plan(),bulgu()].map(x=>x.catch(e=>h.push(String(e.message).slice(0,260)+(e.stack||'').match(/sayfa\.cjs:\d+:\d+/g)))));
+await Promise.all([bitti(),inmez(),menu(),film(),plan(),bulgu(),kapali()].map(x=>x.catch(e=>h.push(String(e.message).slice(0,260)+(e.stack||'').match(/sayfa\.cjs:\d+:\d+/g)))));
 r.hata=h;console.log(JSON.stringify(r));await b.close()})();
