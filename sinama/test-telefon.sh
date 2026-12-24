@@ -32,5 +32,11 @@ ok 'py "a=r[\"sahne\"];assert a[0]<=-60 and a[1:]==[\"S2\",\"S1\"],a"' "sahne pa
 ok 'py "a=r[\"gorsel\"];assert a[0]<=-60 and a[1:]==[\"2 / 2\",False],a"' "gorsel parmakla kayar; nota dokununca gorsel kapanmaz"
 ok 'py "assert r[\"gonder\"]==[False,0,1,True],r[\"gonder\"]"' "Gonder once sorar; yalniz secilince mesaj gider"
 ok 'py "assert r[\"soru\"]==0,r[\"soru\"]"' "Soru sor sohbete kendiliginden mesaj atmaz"
+ok 'py "assert r[\"cift\"]==[1,True],r[\"cift\"]"' "cift dokunus tek maddeyi cevaplar"
+ok 'py "assert r[\"geri\"]==[True,0],r[\"geri\"]"' "Geri al secimi de geri alir"
+ok 'py "assert r[\"tutamac\"]==[False,True],r[\"tutamac\"]"' "menu tutamactan cekince kapanir, kisa cekiste kalir"
+ok 'py "assert r[\"acilSon\"]==[1,1],r[\"acilSon\"]"' "Yalniz acil bitince bos ekran yok"
+ok 'py "assert r[\"punto\"]==[True,True],r[\"punto\"]"' "Buyuk yazi satirlari buyutur, dokunus kendiliginden istek acmaz"
+ok 'py "assert r[\"kalem\"]==[True,True] and r[\"kapat\"],(r[\"kalem\"],r[\"kapat\"])"' "gorsel bakmak icin acilir, kalem istenince cizer; kapatma dugmesi ekranda"
 ok 'py "assert not r[\"hata\"],r[\"hata\"]"' "sayfa hatasi yok"
 echo "telefon: $gec geçti, $kal kaldı"; [ $kal = 0 ]
