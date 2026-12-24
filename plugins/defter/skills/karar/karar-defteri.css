@@ -908,7 +908,7 @@ body.iki-sutun #menuOrtu{padding-right:max(16px,calc(50vw - 620px))}
 .alt-baslik{font-size:13px}
 .daha-satir{all:unset;box-sizing:border-box;display:block;width:100%;padding:12px 6px 12px 42px;font-size:14px;color:var(--ink-2);cursor:pointer}.daha-satir:hover{color:var(--ink)}.daha-satir:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .quick{background:none;border:0;padding:0;margin:0}
-.quick .oneri-serit{margin:8px 0 0;border:0;font-size:15px}
+.quick .oneri-serit{margin:8px 0 0;border:0;border-radius:0;background:none;font-size:15px}
 .quick .oneri-serit .os-ac{min-height:44px;font-weight:500;color:var(--accent-ink)}
 .oneri-serit .os-ac .ik{width:16px;height:16px;transition:transform .15s}.oneri-serit.acik .os-ac .ik{transform:rotate(90deg)}
 .oneri-serit li{padding:10px 0;font-size:14px}.oneri-serit .os-onay,.oneri-serit .os-vaz{font-size:15px;min-height:44px}
@@ -931,6 +931,8 @@ body.iki-sutun #menuOrtu{padding-right:max(16px,calc(50vw - 620px))}
 .opts input{width:20px;height:20px;margin:0}
 .opts .odesc{font-size:14px;line-height:1.5;padding:4px 0 2px 32px}
 .oneri-rozet{border:0;padding:0;margin:0 0 0 2px;font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink-3)}
+.opts label:has(input:checked) .oneri-rozet{color:var(--ink-2)}
+.suz-serit{display:inline-flex;align-items:center;gap:6px;width:max-content;min-height:36px;border:0;border-radius:999px;background:var(--bg-2);color:var(--ink);font-size:14px;padding:0 12px;margin:0 0 8px}.suz-serit .ik{width:16px;height:16px}
 .oac{border:0;background:none;color:var(--ink-3);padding:6px;margin:-6px 0;border-radius:50%}.oac::before,.opts label.ac .oac::before{content:none}.oac .ik{width:20px;height:20px}.opts label.ac .oac{color:var(--accent-ink)}
 .steps{gap:0}
 .steps li{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 0;font-size:15px;grid-template-columns:auto 1fr;gap:2px 12px}
@@ -1011,9 +1013,12 @@ body.odak-kip #open .card.odak-bu{box-shadow:none}
   .addbox textarea{font-size:16px}
   .kisa-bas{touch-action:pan-y}
   /* tek madde: kart tam ekran, yazma çubuğu altta */
-  body.odak-kip .wrap{padding-top:0}
+  body.odak-kip .wrap{padding-top:0}body.odak-kip{padding-bottom:0}
+  body.odak-kip .geri-serit{bottom:calc(var(--cubuk,64px) + 14px)}
+  .tepe-btn{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  .kisa-bas{scroll-margin-block:70px 110px}
   .akis-ust{position:sticky;top:0;z-index:20;height:56px;margin:0 -12px 6px;padding-right:44px;background:var(--bg)}.akis-ust.son{padding-right:12px}
-  body.odak-kip #open .card.odak-bu{padding:0 0 40px;gap:14px;animation:none}
+  body.odak-kip #open .card.odak-bu{padding:0 0 calc(var(--cubuk,64px) + 20px);gap:14px;animation:none}
   body.odak-kip #open .card.odak-bu .head h3.title{margin:0;font-size:23px}
   .odak-bu .daha{position:fixed;top:8px;right:max(6px,calc(50vw - 390px));margin:0;z-index:21}
   .odak-bu .daha[open]{z-index:60}
@@ -1032,7 +1037,7 @@ body.odak-kip #open .card.odak-bu{box-shadow:none}
   .not-sar:focus-within .hazir{display:flex;order:0}.not-sar.yaziliyor:not(:focus-within) .hazir{display:none}
   .not-tamam.atla{background:none;border-color:var(--line-2);color:var(--ink)}
   body.odak-kip .odak-bu :is(.soru-kutu,.sohbet-kutu,.gerekce-sar) :is(textarea,input){font-size:16px;scroll-margin-bottom:120px}
-  .toplu-bar{left:0;right:0;bottom:0;transform:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;max-width:none;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}.toplu-bar .duz{margin-right:auto}.toplu-bar .btn{padding:8px 12px}
+  .toplu-bar{left:0;right:0;bottom:0;transform:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;max-width:none;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}.toplu-bar{justify-content:flex-start;overflow-x:auto}.toplu-bar .ikon-btn{flex:none}.toplu-bar .duz{margin-right:auto}.toplu-bar .btn{padding:8px 11px;flex:none}
   .sn-bas .sn-tut{display:none}.sn-tasi{border:0;width:40px;height:40px;font-size:16px}
   .g-satir .id{display:none}
   .card.kayiyor.birakilir::after{font-weight:700}
