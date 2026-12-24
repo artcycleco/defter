@@ -111,7 +111,7 @@ for(const w of (process.env.GENISLIK?[+process.env.GENISLIK]:[1280,390])){   // 
   await dis(p,'ajan/canli',{taban:'ffffffff',surum:2,at:new Date(Date.now()+1000).toISOString(),items:[{id:'K8',priority:1,type:'info',title:'ⓘ Eski taban',why:'x'}],sil:[]});await p.waitForTimeout(400);
   ok(!(await p.$('.card[data-id="K8"]')),w+' taban tutmuyor: madde uygulanmadı');
   // ── 13) yeni oturumda devam, menüde Cevapları kopyala
-  await p.click('#menuBtn');await p.waitForTimeout(400);await p.click('#devamBtn');await p.waitForTimeout(300);
+  await p.click('#menuBtn');await p.waitForTimeout(400);await p.click('.menu-diger summary');await p.click('#devamBtn');await p.waitForTimeout(300);
   ok(await p.evaluate(()=>window.__pano)==='Deneme 70 defterine devam: https://claude.ai/artifact/deneme70. /defter oku ile sürdür; kararlar defterde.',w+' yeni oturumda devam: '+await p.evaluate(()=>window.__pano));
   await p.click('#menuBtn');await p.waitForTimeout(400);await p.click('#cevapKopyala');await p.waitForTimeout(600);
   ok(/^Defteri doldurdum \(d70, \d+ cevap\): .* #h /.test(await p.evaluate(()=>window.__pano)),w+' menüde Cevapları kopyala haber metnini kopyalar');

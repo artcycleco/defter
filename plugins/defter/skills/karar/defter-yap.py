@@ -1210,6 +1210,11 @@ def _kapat_uygula(veri, ciftler, cevaplar):
             k["l"] = _l(c) if not iid.startswith("UG-") else _kisa(c.get("body") or c.get("title") or "", 200)
         k["at"] = (c.get("doneAt") or simdi) if iid.startswith("SN-") else (k.get("at") or c.get("doneAt") or c.get("createdAt") or simdi)
         k["y"] = _kisa(y, 300)
+        if m.get("type"):
+            k["tip"] = m["type"]
+        konu = next((x.get("ad") for x in veri.get("konular") or [] if isinstance(x, dict) and m.get("konu") and x.get("id") == m["konu"]), None)
+        if konu:
+            k["k"] = konu
         if oto:
             k["gereksiz"] = True
         kk[iid] = k
@@ -1354,7 +1359,14 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=F
     if not veri.get("url") and pathlib.Path(cikti_yolu).exists():
         yapi_uyari.append("kaynakta url yok: ilk yayindan sonra defterin baglantisini \"url\" olarak yaz (canli belge onunla yazilir)")
     kaynak_islendi = veri.get("islendi") or {}
+    kararlar = veri.get("kararlar") or []
+    gunluk = None if tek else _gunluk_dosyasi(veri, veri_yolu, cikti_yolu)   # 76: Bitti sekmesinin karar gunlugu
+    gomulu = _karar_gunlugu(veri) if tek else []
     veri = {k: v for k, v in veri.items() if k not in ("arsiv", "kararlar", "islendi")}  # arşiv, karar kaydı ve işlendi haritası kaynakta kalır
+    if gunluk:
+        veri["kararDosya"], veri["kararSay"] = gunluk[0], gunluk[2]
+    elif gomulu:
+        veri["kararGunluk"] = gomulu
     tb = _taban(veri["items"])
     veri["taban"] = tb["taban"]   # surum 70: sayfa canli belgeyi yalniz canli.taban == D.taban ise uygular
     gorunen = json.dumps(veri, ensure_ascii=False, separators=(",", ":"))   # sayfada sikistirilmis: yeni oturumda ajana geri verilen metin kisa olur
@@ -1362,6 +1374,8 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=F
         sys.exit("uzun tire (—) yasak; noktali virgul veya parantez kullan")
     m_hata, m_uyari, harita = medya_denetle(veri, cikti_yolu)
     harita.update(sen_harita)
+    if gunluk:
+        harita[gunluk[0]] = gunluk[1]
     hata += m_hata
     yapi_uyari += m_uyari
     if hata:
@@ -1413,7 +1427,8 @@ def uret(veri_yolu, cikti_yolu, sablon=SABLON, tek=False, yayin=False, ayrinti=F
         if no and kaynak.get("sablon") != no:
             kaynak["sablon"] = no
             yaz(veri_yolu, kaynak)
-        canli_yol, _ = canli_hazirla({"id": veri["id"], "url": veri.get("url"), "items": veri["items"], "islendi": kaynak_islendi, "konular": veri.get("konular")}, veri_yolu, taban=tb)
+        canli_yol, _ = canli_hazirla({"id": veri["id"], "url": veri.get("url"), "items": veri["items"], "islendi": kaynak_islendi, "konular": veri.get("konular"),
+                                      "kararlar": kararlar, "ayarlar": veri.get("ayarlar")}, veri_yolu, taban=tb)
     if ayrinti:
         for u in uyarilar:
             print("  uyari: " + u)
@@ -1998,6 +2013,66 @@ def _madde_dosyalari(it):
     return d
 
 
+GUNLUK_ESIK = 40   # bu kadar yeni karara dek gunluk dosyasi degismez; aradakiler canli belgeyle gider
+
+
+def _karar_gunlugu(veri):
+    """76: sayfanin Bitti sekmesindeki karar gunlugu (kisa anahtarlar). Ayar kararGunlugu: false ise bos."""
+    if (veri.get("ayarlar") or {}).get("kararGunlugu") is False:
+        return []
+
+    def tire(s):
+        return re.sub(r"\s*\u2014\s*", "; ", str(s or "")).strip()
+    l = []
+    for k in veri.get("kararlar") or []:
+        if not isinstance(k, dict) or not k.get("id") or str(k["id"]).startswith("SN-"):
+            continue
+        g = {"id": str(k["id"]), "t": tire(k.get("t")), "at": str(k.get("at") or "")}
+        for a in ("l", "y", "k", "tip"):
+            if k.get(a):
+                g[a] = tire(k[a])
+        if k.get("gereksiz"):
+            g["g"] = 1
+        l.append(g)
+    return l
+
+
+def _gunluk_dosyasi(veri, veri_yolu, cikti_yolu):
+    """Karar gunlugunu ayri dosyaya yazar: sayfanin icinde dursa yeni oturumda ajana geri verilirdi (token).
+    Dosya adi icerik ozetli; az karar eklendiyse eski dosya kalir. Dondurur: (goreli ad, yerel yol, karar sayisi) ya da None."""
+    l = _karar_gunlugu(veri)
+    if not l:
+        return None
+    idler = {g["id"]: _json_ozet(g) for g in l}
+    klasor = pathlib.Path(cikti_yolu).resolve().parent / "ekler" / str(veri["id"])
+    onbellek = _merkez_klasoru(veri_yolu, veri["id"]) / "gunluk.json"
+    once = _onbellek(veri_yolu, veri["id"], "gunluk.json")
+    ad = once.get("dosya")
+    fark = [i for i, o in idler.items() if (once.get("idler") or {}).get(i) != o]
+    if not ad or not (klasor / ad).is_file() or len(fark) > GUNLUK_ESIK:
+        klasor.mkdir(parents=True, exist_ok=True)
+        for eski in klasor.glob("kararlar-*.json"):
+            eski.unlink()
+        ad = "kararlar-%s.json" % _json_ozet(l)[:8]
+        io.open(klasor / ad, "w", encoding="utf-8").write(json.dumps(l, ensure_ascii=False, separators=(",", ":")))
+        onbellek.parent.mkdir(parents=True, exist_ok=True)
+        io.open(onbellek, "w", encoding="utf-8").write(json.dumps({"dosya": ad, "idler": idler}, ensure_ascii=False))
+    yol = klasor / ad
+    try:
+        rel = str(yol.relative_to(pathlib.Path.cwd().resolve()))
+    except ValueError:
+        rel = str(yol)
+    return "ekler/%s/%s" % (veri["id"], ad), rel, len(l)
+
+
+def _gunluk_canli(veri, veri_yolu):
+    """Gunluk dosyasindan sonra kapanan ya da degisen kararlar (canli belgeyle gider)."""
+    once = _onbellek(veri_yolu, veri.get("id"), "gunluk.json").get("idler")
+    if not once:
+        return []
+    return [g for g in _karar_gunlugu(veri) if once.get(g["id"]) != _json_ozet(g)][:GUNLUK_ESIK * 2]
+
+
 def _taban(items):
     return {"taban": _json_ozet(items), "maddeler": {str(m.get("id")): _json_ozet(m) for m in items},
             "dosyalar": sorted(set().union(*[_madde_dosyalari(m) for m in items]) if items else [])}
@@ -2029,6 +2104,9 @@ def canli_hazirla(veri, veri_yolu, durum=None, taban=None):
     belge = {"taban": taban["taban"], "surum": int(onceki.get("surum") or 0) + 1, "at": _simdi(), "items": degisen, "sil": sil,
              "islendi": veri.get("islendi") or {}, "konular": veri.get("konular") or [],
              "rozet": {"durum": _kisa(durum or aj.get("durum") or "cevaplari isledi", 60), "bekleyen": _bekleyenler(veri, cev), "at": _simdi()}}
+    gk = _gunluk_canli(veri, veri_yolu)
+    if gk:
+        belge["kararlar"] = gk
     s = veri.get("senaryo")
     if isinstance(s, dict) and (s.get("bolumler") or s.get("tur") == "plan"):   # 74 (D217): her senaryo kipinde sahne, sira ve yanitlar tam yayin beklemeden gider
         sd = _senaryo_sd(s)

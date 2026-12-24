@@ -20,7 +20,7 @@ ok '[[ "$o" == *"YUKSELT x (a): sablon 70"* && "$o" != *"YUKSELT y"* ]]' "eski s
 ok '[[ -f .claude/skills/defter/guncelle.py ]]' "goc --uygula olmadan hicbir sey silinmez"
 python3 $G goc . --uygula >/dev/null
 ok '[[ ! -e .claude/skills/defter/guncelle.py && ! -e .claude/skills/defter/merkez ]]' "--uygula guncelle.py ve merkez/ siler"
-ok 'grep -q "şablon sürümü: 75" .claude/skills/defter/karar-defteri.html && cmp -s $G .claude/skills/defter/defter-yap.py' "eski kopya yeni surumle degisir"
+ok 'grep -q "şablon sürümü: 76" .claude/skills/defter/karar-defteri.html && cmp -s $G .claude/skills/defter/defter-yap.py' "eski kopya yeni surumle degisir"
 ok 'head -3 .claude/skills/defter/SKILL.md | grep -q "proje aciklamasi" && ! grep -q "isci merkez" .claude/skills/defter/SKILL.md' "SKILL.md: projedeki ad ve aciklama kalir, govde yenilenir"
 ok 'grep -q "proje arastirma" .claude/skills/arastirma/SKILL.md && ! grep -q "git clone" .claude/skills/arastirma/SKILL.md' "eski arastirma becerisinde indirme talimati kalkar"
 ok '! grep -q guncelle.py .claude/settings.json && grep -q "echo baska" .claude/settings.json' "guncelle.py kancasi kalkar, baska kanca kalir"
@@ -28,7 +28,7 @@ ok 'python3 -c "import json;v=json.load(open(\"docs/defterler/ayar.json\"));asse
 o=$(python3 $G goc .)
 ok '[[ "$o" != *ESKI* && "$o" == *"YUKSELT x"* ]]' "ikinci goc: yerel iz yok, yalniz yukseltme"
 python3 $G docs/defterler/veri/x.json docs/defterler/x.html --yayin >/dev/null 2>&1
-ok 'python3 -c "import json;v=json.load(open(\"docs/defterler/veri/x.json\"));assert v[\"sablon\"]==75 and v[\"items\"][0][\"id\"]==\"K1\""' "tam yayin kaynaga sablon yazar, maddeler aynen kalir"
+ok 'python3 -c "import json;v=json.load(open(\"docs/defterler/veri/x.json\"));assert v[\"sablon\"]==76 and v[\"items\"][0][\"id\"]==\"K1\""' "tam yayin kaynaga sablon yazar, maddeler aynen kalir"
 o=$(python3 $G goc .)
 ok '[[ "$o" == "goc: temiz"* ]]' "yukseltmeden sonra goc temiz: $o"
 # kendi klasorundeki eski kanca dosyasi da silinir (eski kanca yeni surumu kopyalayinca)

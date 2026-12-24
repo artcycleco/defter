@@ -3,7 +3,7 @@
 const [T,C,H]=process.argv.slice(2);const {chromium}=require(T+'/node_modules/playwright-core');const path=require('path');
 const r={};
 (async()=>{const b=await chromium.launch({executablePath:C});
-for(const w of [1100,390]){const c=await b.newContext({viewport:{width:w,height:900},hasTouch:w<600});
+for(const w of [1090,390]){const c=await b.newContext({viewport:{width:w,height:900},hasTouch:w<600});
   for(const f of ['sahte-taban.js','sahte70.js'])await c.addInitScript({path:path.join(__dirname,f)});
   const p=await c.newPage();await p.clock.setFixedTime(new Date('2026-12-22T10:00:00'));const h=[];p.on('pageerror',e=>h.push(e.message));
   await p.goto('file://'+H);await p.waitForTimeout(1200);
@@ -74,7 +74,7 @@ for(const w of [1100,390]){const c=await b.newContext({viewport:{width:w,height:
   await p.clock.setFixedTime(new Date('2026-12-24T10:00:00'));await p.click('[data-plan-gorunum="liste"]');await p.waitForTimeout(300);
   r.sonraZaman=await zaman();
   r.gHata=h;await c.close()}
-if(process.argv[5]){const c=await b.newContext({viewport:{width:1100,height:900}});
+if(process.argv[5]){const c=await b.newContext({viewport:{width:1090,height:900}});
   for(const f of ['sahte-taban.js','sahte70.js'])await c.addInitScript({path:path.join(__dirname,f)});
   const p=await c.newPage();await p.goto('file://'+process.argv[5]);await p.waitForTimeout(1200);await p.click('[data-sekme="s-senaryo"]');await p.waitForTimeout(300);
   await p.click('[data-plan-ac="P2"]');await p.waitForTimeout(200);r.kesik=await p.$eval('#plan-g-P2 .plan-kesik',e=>e.getAttribute('aria-label')+'|'+e.textContent).catch(()=>'');
