@@ -1,0 +1,59 @@
+{
+ "yapi": {
+  "SKILL.md bayt": 5621,
+  "AYRINTI.md bayt": 20920,
+  "yardim tur çıktısı bayt": 2790,
+  "tur açılış çıktısı bayt": 233,
+  "tur açılış ms": 87,
+  "yayın ms": 124,
+  "ince sayfa bayt": 14997,
+  "sayfa kodu (js) bayt": 305781,
+  "stil (css) bayt": 91321,
+  "oku çıktısı bayt (40 cevap)": 4139,
+  "oku ms": 188,
+  "tur kapatma çıktısı bayt (40)": 212,
+  "tur kapatma ms": 117,
+  "canlı belge bayt": 1286
+ },
+ "arayuz": {
+  "telefon": {
+   "DOM düğümü": 744,
+   "görünen düğme": 68,
+   "küçük hedef (<44px)": 18,
+   "sayfa yüksekliği px": 3823,
+   "ilk kartın yeri px": 843,
+   "ilk ekranda kart": 1,
+   "JS belleği MB": 2.5,
+   "ikinci açılış: ilk kartın yeri px": 752,
+   "ikinci açılış: ilk ekranda kart": 2,
+   "ilk kart ms": 415,
+   "seçim JS ms": 1.9
+  },
+  "ipad": {
+   "DOM düğümü": 744,
+   "görünen düğme": 68,
+   "küçük hedef (<44px)": 18,
+   "sayfa yüksekliği px": 3774,
+   "ilk kartın yeri px": 794,
+   "ilk ekranda kart": 8,
+   "JS belleği MB": 2.4,
+   "ikinci açılış: ilk kartın yeri px": 726,
+   "ikinci açılış: ilk ekranda kart": 10,
+   "ilk kart ms": 367,
+   "seçim JS ms": 2.1
+  },
+  "masaüstü": {
+   "DOM düğümü": 744,
+   "görünen düğme": 69,
+   "küçük hedef (<24px)": 6,
+   "sayfa yüksekliği px": 3756,
+   "ilk kartın yeri px": 780,
+   "ilk ekranda kart": 3,
+   "JS belleği MB": 2.8,
+   "ikinci açılış: ilk kartın yeri px": 724,
+   "ikinci açılış: ilk ekranda kart": 4,
+   "ilk kart ms": 402,
+   "seçim JS ms": 1.7
+  }
+ }
+}
