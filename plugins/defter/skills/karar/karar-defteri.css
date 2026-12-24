@@ -875,9 +875,9 @@ body{overflow-wrap:break-word}.steps li{grid-template-columns:auto auto minmax(0
 .gorsel-sar:has(.ses-ek){flex:1 1 100%;display:block}
 .gorsel-sar:has(.ses-ek) .ses-ek{padding-right:40px}
 /* 74: neden tek satır (D211), kart düğmeleri menüde (D210) */
-.why-satir{font-size:13.5px;line-height:1.5;color:var(--ink-2);max-width:66ch;margin:2px 0 6px;min-height:24px;cursor:pointer;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.why-satir{font-size:13.5px;line-height:1.8;color:var(--ink-2);max-width:66ch;margin:2px 0 6px;cursor:pointer;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .why-satir p{display:inline;margin:0}
-.why-satir.acik{display:block;cursor:default}
+.why-satir.acik{display:block;cursor:default;line-height:1.55}
 .why-satir.acik p{display:block;margin:0 0 6px}
 .why-satir:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .daha-menu>.hizli{padding:0;display:grid;border-bottom:1px solid var(--line);margin-bottom:4px;padding-bottom:4px}
@@ -895,4 +895,3 @@ body{overflow-wrap:break-word}.steps li{grid-template-columns:auto auto minmax(0
 .kisa-bas .pill{flex:none}
 .kisa-ok{flex:none;color:var(--ink-3)}
 @media (max-width:1024px),(pointer:coarse) and (max-width:1366px){.kisa-bas .pill.going{display:none}}
-@media (pointer:coarse){.why-satir{padding:6px 0;min-height:40px}}

@@ -25,6 +25,7 @@ ok 'py "assert len(r[\"ayakDugme\"])==1,r[\"ayakDugme\"]"' "kart ayaginda tek du
 ok 'py "assert r[\"menudeSoru\"]"' "Soru sor ⋯ menusunde"
 ok 'py "assert r[\"detailsWhyYok\"]"' "gerekce acilir kutu degil, satir"
 ok 'py "assert r[\"whyKapali\"] and r[\"whyAcik\"],r"' "gerekce tek satir; dokununca tamami"
+ok 'py "assert r[\"whyTek\"],r"' "kapali gerekce tam bir satir (24px hedef, ikinci satir sizmaz)"
 ok 'py "assert r[\"whyEnter\"] and r[\"kartDurdu\"],r"' "gerekcede Enter kart tamamlamaz, gerekceyi kapatir"
 ok 'py "assert r[\"odak\"] and r[\"okla\"],r"' "menu acilinca odak ilk dugmede, oklarla gezilir"
 ok 'py "assert r[\"menuKapandi\"]"' "Soru sor tiklaninca menu kapanir"
