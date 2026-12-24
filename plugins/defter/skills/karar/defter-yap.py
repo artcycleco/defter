@@ -65,7 +65,16 @@ SON = '</script>'
 
 ID_DESEN = re.compile(r"^[A-Za-z0-9_.-]{1,60}$")   # ArtifactData doc_id deseniyle uyumlu
 TURLER = {"design", "tech", "info", "report", "task", "form"}
-MEDYA_TURLERI = {"resim", "video", "pdf", "html", "metin", "dosya", "paket"}
+MEDYA_TURLERI = {"resim", "video", "pdf", "html", "metin", "kod", "ses", "tablo", "belge", "3d", "dosya", "paket"}
+# 73: sayfanin acabildigi uzantilar (karar-defteri.js UZ_TUR ile ayni); tanimsiz uzanti "dosya" (indir karti)
+UZ_TUR = [("pdf", r"pdf"), ("html", r"html?"), ("metin", r"md|markdown|txt"),
+          ("kod", r"json|ya?ml|xml|srt|vtt|fountain|py|js|mjs|ts|tsx|jsx|css|scss|sh|toml|ini|log|sql|tex|bib"),
+          ("video", r"mp4|webm|mov|m4v|ogv"), ("ses", r"mp3|wav|m4a|aac|ogg|oga|opus|flac|weba"), ("tablo", r"csv|tsv|xlsx|xls|ods"),
+          ("belge", r"docx"), ("3d", r"glb|gltf"), ("resim", r"jpe?g|png|gif|webp|avif|svg|bmp|heic|heif|tiff?|ico")]
+# yayinlanamayan tur icin cevirme onerisi (Artifact yalniz standart web turlerini sunar)
+CEVIR = {".docx": "PDF ya da md", ".doc": "PDF", ".xlsx": "CSV", ".xls": "CSV", ".ods": "CSV", ".pptx": "PDF", ".ppt": "PDF", ".key": "PDF",
+         ".heic": "JPEG", ".heif": "JPEG", ".tif": "PNG", ".tiff": "PNG", ".psd": "PNG", ".ai": "PNG ya da SVG", ".m4a": "mp3", ".aac": "mp3",
+         ".flac": "mp3", ".opus": "ogg", ".mov": "mp4", ".m4v": "mp4", ".glb": "ekran goruntusu (model ayri artifact ya da baglanti)", ".gltf": "ekran goruntusu"}
 SUNULAN = {".html", ".css", ".js", ".mjs", ".json", ".txt", ".md", ".csv", ".xml", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".ico",
            ".woff", ".woff2", ".ttf", ".otf", ".mp3", ".wav", ".ogg", ".mp4", ".webm", ".pdf"}
 DUZ_METIN = {".fountain", ".fdx", ".srt", ".vtt", ".tex", ".bib", ".py", ".sh", ".ps1", ".toml", ".yaml", ".yml", ".ini", ".cfg", ".ts", ".tsx", ".jsx", ".sql", ".env.example"}
@@ -75,17 +84,13 @@ YAYIN_SINIR_MB = 15   # Artifact files: ikili dosya basina 15 MB
 
 def medya_turu(url):
     u = url.split("?")[0].split("#")[0].lower()
-    if u.endswith(".pdf"):
-        return "pdf"
-    if u.endswith((".html", ".htm")):
-        return "html"
-    if u.endswith((".md", ".markdown", ".txt")):
-        return "metin"
-    if not u.endswith((".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif", ".svg", ".bmp")) and re.search(r"\.[a-z0-9]{2,5}$", u):
-        return "dosya"
-    if u.endswith((".mp4", ".webm", ".mov", ".m4v", ".ogv")):
-        return "video"
-    return "resim"
+    m = re.search(r"\.([a-z0-9]{1,10})$", u)
+    if not m:
+        return "resim"
+    for tur, desen in UZ_TUR:
+        if re.fullmatch(desen, m.group(1)):
+            return tur
+    return "dosya"
 
 
 def yayin_girdisi(dosya):
@@ -135,7 +140,7 @@ def medya_denetle(veri, cikti_yolu):
                     continue   # baglanti eki: dosya yok, yayina gitmez (buyuk uretimler ayri artifact olarak)
                 if alan in ("ekler", "karsilastir") and VARLIK.match(url):   # 72: dosya deposundaki varlik (Artifact asset); yayina gitmez
                     if not g.get("tur"):
-                        uyari.append("%s: %s varlik adresinde tur yok; resim sayilir (video ise \"tur\": \"video\")" % (iid, url))
+                        uyari.append("%s: %s varlik adresinde tur yok; resim sayilir (ses, video, tablo icin \"tur\" ve dosya uzantisini \"uz\" olarak yaz)" % (iid, url))
                     continue
                 if re.match(r"^[a-z]+:", url, re.I) or url.startswith("/") or ".." in url.split("/"):
                     hata.append("%s: %s yolu goreli olmali (ornek/x.jpg, ekler/rapor.pdf): %s" % (iid, alan, url))
@@ -164,7 +169,8 @@ def medya_denetle(veri, cikti_yolu):
                 if mb > YAYIN_SINIR_MB:
                     hata.append("%s: %s %.1f MB; yayin siniri %d MB. Sikistir ya da ayri artifact olarak yayinla ve baglantisini ekler'e https adresiyle koy" % (iid, url, mb, YAYIN_SINIR_MB))
                 if dosya.suffix.lower() not in SUNULAN and dosya.suffix.lower() not in DUZ_METIN:
-                    hata.append("%s: %s turu yayinlanamaz (zip, docx gibi); zip'i acip dosyalarini paket eki olarak koy" % (iid, url))
+                    sf = dosya.suffix.lower()
+                    hata.append("%s: %s turu yayinlanamaz; %s" % (iid, url, ("%s'e cevirip ekle" % CEVIR[sf]) if sf in CEVIR else "zip'i acip dosyalarini paket eki olarak koy"))
                     continue
                 harita[url] = yayin_girdisi(dosya)
         # gorunusle ilgili soruya kanit: ek, gorsel ya da canli baglanti

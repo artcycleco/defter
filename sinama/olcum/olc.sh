@@ -1,6 +1,7 @@
 #!/bin/bash
 # Defter ölçümü: aynı sabit defterle yapı (ajan tarafı) ve arayüz (sayfa) sayıları. Geliştirmeden önce ve sonra
 # çalıştırılır, karsilastir.py iki sonucu yan yana koyar. Model çağrısı yok, ücretsiz.
+# Zaman (ms) makinenin o anki yüküne göre oynar: iki sürümü karşılaştırırken ikisini art arda, aynı koşulda ölç; bayt ve sayılar kararlıdır.
 # Kullanım: bash olc.sh <playwright-core klasörü> <çıktı.json> [beceri klasörü]
 T=${1:?playwright-core klasoru}; CIK=$(realpath -m ${2:?cikti json}); B=${3:-$(cd "$(dirname "$0")/../../plugins/defter/skills/karar" && pwd)}
 H0=$(cd "$(dirname "$0")" && pwd); D=$(mktemp -d); cd $D; git init -q; mkdir -p docs/defterler/veri; echo '{"ad":"U"}' > docs/defterler/ayar.json

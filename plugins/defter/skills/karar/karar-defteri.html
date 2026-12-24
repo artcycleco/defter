@@ -1,5 +1,5 @@
 <title>Karar Defteri Şablonu</title>
-<!-- karar-defteri şablon sürümü: 72 (2026-12-20): sade kart, sayfa sıralar, görsel ekranında ikonlar ve silgi, öneri şeridi. Önceki sürümlerin notları KULLANIM.md'de. -->
+<!-- karar-defteri şablon sürümü: 73 (2026-12-24): ses kartta çalar, tablo, Word, kod, 3D açılır; ipucu, amaç tek satır. Önceki sürümlerin notları KULLANIM.md'de. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Manrope:wght@400;500;600;700&display=swap">
 <style>
@@ -185,7 +185,7 @@
 <div class="palet-ortu" id="paletOrtu" hidden><div class="palet" role="dialog" aria-modal="true" aria-label="Ara ve git"><input id="paletGir" type="search" placeholder="Madde, sayfa ya da komut ara" aria-label="Ara" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="paletListe"><ul id="paletListe" role="listbox"></ul><div class="palet-alt">↑ ↓ seç · Enter git · Esc kapat</div></div></div>
 <div class="ozet-ortu" id="ozetOrtu" hidden><div class="ozet-kutu" role="dialog" aria-modal="true" aria-label="Haftalık karar özeti"><h4>Haftalık karar özeti</h4><pre id="ozetMetin"></pre><div class="row"><button type="button" class="btn ghost" data-ozet="kopyala">Kopyala</button><button type="button" class="btn ghost" data-ozet="indir">İndir (.md)</button><button type="button" class="btn" data-ozet="kapat">Kapat</button></div></div></div>
 <button class="tepe-btn" id="tepeBtn" title="En üste çık" aria-label="En üste çık" hidden>▲</button>
-<input type="file" id="dosya" accept="image/*,video/*,application/pdf" multiple hidden>
+<input type="file" id="dosya" accept="image/*,video/*,audio/*,application/pdf,.csv,.tsv,.xlsx,.xls,.ods,.docx,.txt,.md,.json,.srt,.vtt,.fountain,.glb,.gltf" multiple hidden>
 <div class="tuval" id="tuval" role="dialog" aria-modal="true" aria-label="Görsel ve çizim" tabindex="-1" hidden>
   <div class="arac">
     <span class="medya-bilgi"><span class="medya-sayac" id="medyaSayac"></span><span class="medya-ad" id="medyaAd"></span><input id="medyaAdGir" aria-label="Bu dosyanın adı" title="Adını değiştir" hidden></span>

@@ -552,7 +552,7 @@ mark.degisen{background:var(--going-soft);color:inherit;border-radius:3px;paddin
 .not-sar .ek-btn{position:absolute;right:42px;bottom:6px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink-3);display:grid;place-items:center;padding:0}
 .not-sar .ek-btn svg{width:15px;height:15px}
 .not-sar .ek-btn:hover,.dikte:hover{color:var(--ink);border-color:var(--ink-3)}
-.gorseller:not(:has(.gorsel)){display:none}
+.gorseller:not(:has(.gorsel,.ses-ek)){display:none}
 .foot{gap:8px;padding-top:2px}
 .foot .hizli{display:contents}
 .foot .hz{padding:6px 12px}
@@ -844,3 +844,33 @@ body{overflow-wrap:break-word}.steps li{grid-template-columns:auto auto minmax(0
 .quick .oneri-serit .os-ac{padding:0;min-height:36px}
 .quick .oneri-serit ul,.quick .oneri-serit .os-alt{padding-left:0;padding-right:0}
 #ayarBtn{display:none}
+/* 73 (Ar-Ge 4): ses kartta, görüntüleyicide ses, tablo, kod, 3D */
+.ses-ek{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg-2);min-width:0}
+.ses-ek.notlu{border-color:var(--accent)}
+.ses-bas{display:flex;align-items:center;gap:6px;min-width:0}
+.ses-ad{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ses-ad::before{content:"♪ ";color:var(--accent)}
+.ses-zaman,.ses-buyut{flex:none;height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font:inherit;font-size:12px;cursor:pointer}
+.ses-buyut{width:30px;padding:0}
+.ses-zaman:hover,.ses-buyut:hover,.ses-zaman:focus-visible,.ses-buyut:focus-visible{border-color:var(--ink);color:var(--ink)}
+.ses-ek audio{width:100%;height:40px}
+@media (pointer:coarse){.ses-zaman,.ses-buyut{height:40px}.ses-buyut{width:40px}}
+.ses-sahne{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:min(560px,100%);margin:auto;padding:24px 16px}
+.ses-sahne-ad{color:#fff;font-size:16px;margin:0;text-align:center}
+.ses-sahne audio{width:100%}
+.oynat-bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px auto 0}
+.oynat-bar .hz{color:#fff;border-color:rgba(255,255,255,.35);background:transparent}
+.oynat-bar .hz[aria-pressed="true"]{background:#fff;color:#111;border-color:#fff}
+.tablo-gor{width:min(1100px,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:10px;padding:10px;margin:0 auto}
+.tg-sekme{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tg-sekme .hz[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.tg-ic{overflow:auto}
+.tablo-gor table{border-collapse:collapse;font-size:13px;min-width:100%}
+.tablo-gor th{position:sticky;top:0;background:var(--bg-2);text-align:left;font-weight:600}
+.tablo-gor th,.tablo-gor td{border:1px solid var(--line);padding:5px 8px;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.kod-okuma{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55}
+.model-sahne{width:100%;height:min(70vh,640px);background:var(--bg-2);border-radius:10px}
+.gorsel.acilmadi{background:var(--bg-2)}
+.tuval[data-kip="ses"] .zoom-arac,.tuval[data-kip="tablo"] .zoom-arac,.tuval[data-kip="3d"] .zoom-arac{display:none}
+.gorsel-sar:has(.ses-ek){flex:1 1 100%;display:block}
+.gorsel-sar:has(.ses-ek) .ses-ek{padding-right:40px}

@@ -411,3 +411,19 @@ Sürüm 56 sayfaları çalışmayı sürdürür. Özetsiz mesajda `oku` tam list
 | Kalem paleti (72.1) | Şeritte son kullanılan üç renk; "+" süzülen panel açar: 12 renk, üç kalınlık, fosforlu kalem (yarı saydam, kalın); seçim tarayıcıda hatırlanır | Yok |
 | iPad ve altı mobil düzen (72.1) | 1024 px'e kadar, dokunmatik ekranda 1366 px'e kadar telefon düzeni; telefondan geniş ekranda içerik 760 px, alt paneller ortada | Yok |
 | Raporda Hayır yok (72.1) | Rapor ve bilgi kartında yalnız Okudum, Soru sor, Açıklama iste | Yok |
+
+## 34. Sürüm 73 ile gelenler: dosya türleri
+
+| Ne | Nasıl | Ajana maliyeti |
+| --- | --- | --- |
+| Ses kartta | mp3, wav, ogg ekler kartın içinde çalar; indirmeden dinlenir. Bir ses çalınca öteki durur; dinlerken şık seçmek sesi kesmez | Yok |
+| Zaman notu | Ses ve videoda "+ zaman notu" o anki saniyeyi nota yazar: `[0:42] ...`; görüntüleyicide hız 0,75 ile 1,5 | Yok |
+| Tablo | csv ve tsv (virgül, noktalı virgül, sekme kendiliğinden) tablo olarak açılır; Excel (xlsx, xls, ods) sayfa sayfa | Yok |
+| Word, kod, veri | docx okunur metin; json, yaml, srt, vtt, fountain ve kod düz metin | Yok |
+| 3D model | glb ve gltf döndürülüp yakınlaştırılır | Yok |
+| Açılmayan görsel | HEIC ve TIFF kırık simge yerine adını ve nedenini yazar, indir önerir | Yok |
+| Yükleme | Kişi ses, tablo, Word, metin ve 3D de yükleyebilir | Yok |
+| Üreteç | Yayınlanmayan türde çevirme önerisi: Word PDF, Excel CSV, ses mp3, HEIC JPEG | Yok |
+| Kütüphaneler | Word, Excel ve 3D kütüphanesi yalnız o dosya açılınca iner | Yok |
+| İlk açılış (D204-D207) | Tek satırlık ipucu; ikinci açılıştan sonra amaç tek satır; öneri şeridi Bugün senden kutusunda; ayarlar menüde | Yok |
+

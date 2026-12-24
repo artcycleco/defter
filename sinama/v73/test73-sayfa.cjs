@@ -1,0 +1,24 @@
+// test-73.sh sayfa kismi. node test73-sayfa.cjs <playwright-core> <chrome> <sayfa.html>
+const [T,C,H]=process.argv.slice(2);const {chromium}=require(T+'/node_modules/playwright-core');const path=require('path');
+(async()=>{const b=await chromium.launch({executablePath:C,args:['--autoplay-policy=no-user-gesture-required']});const c=await b.newContext({viewport:{width:1100,height:900}});
+for(const f of ['sahte-taban.js','sahte70.js'])await c.addInitScript({path:path.join(__dirname,'..','v70',f)});const p=await c.newPage();const h=[];p.on('pageerror',e=>h.push(e.message));
+await p.goto(/^https?:/.test(H)?H:'file://'+H);await p.waitForTimeout(1200);const r={};
+r.sesKart=await p.$$eval('.card[data-id="K1"] .ses-ek audio',a=>a.filter(e=>e.checkVisibility()&&e.getBoundingClientRect().height>20).length);
+r.tekSes=await p.evaluate(async()=>{const a=document.querySelectorAll('.card[data-id="K1"] .ses-ek audio');a[0].muted=false;a[1].muted=false;a[0].volume=0;a[1].volume=0;await a[0].play();await new Promise(r=>setTimeout(r,300));await a[1].play();await new Promise(r=>setTimeout(r,300));return [a[0].paused,a[1].paused]});
+r.korundu=await p.evaluate(async()=>{const a0=document.querySelectorAll('.card[data-id="K1"] .ses-ek audio')[1];document.querySelector('.card[data-id="K1"] .opts label:nth-child(2)').click();await new Promise(r=>setTimeout(r,400));
+  const a1=document.querySelectorAll('.card[data-id="K1"] .ses-ek audio')[1];return [a0===a1,!a1.paused]});
+r.zamanNot=await p.evaluate(async()=>{const a=document.querySelectorAll('.card[data-id="K1"] .ses-ek audio')[1];a.pause();a.currentTime=1.3;await new Promise(r=>setTimeout(r,200));a.closest('.ses-ek').querySelector('[data-zaman-not]').click();return document.getElementById('note-K1').value});
+await p.evaluate(()=>{const n=document.getElementById('note-K1');n.value='';n.dispatchEvent(new Event('input',{bubbles:true}))});
+await p.focus('.card[data-id="K1"] .ses-ek audio');await p.keyboard.press('Enter');await p.waitForTimeout(400);r.enterSes=await p.$$eval('#open .card[data-id="K1"]',a=>a.length===1);
+await p.evaluate(()=>document.querySelector('.card[data-id="K1"] .ses-buyut').click());await p.waitForTimeout(600);
+r.hiz=await p.evaluate(()=>{document.querySelector('#medyaKutu [data-hiz="1.5"]').click();return document.querySelector('#medyaKutu audio').playbackRate});
+await p.keyboard.press('Escape');await p.waitForTimeout(300);
+const ac=async j=>{await p.evaluate(j=>document.querySelector('.card[data-id="R1"] [data-ek-ac][data-j="'+j+'"]').click(),j);await p.waitForTimeout(j===3||j===5?4000:1200)};
+await ac(0);r.tablo=await p.$$eval('#medyaKutu .tablo-gor th, #medyaKutu .tablo-gor tbody tr:first-child td',a=>a.map(e=>e.textContent));r.tabloSon=await p.$$eval('#medyaKutu .tablo-gor tbody tr:last-child td',a=>a.map(e=>e.textContent));r.sutun=await p.$$eval('#medyaKutu .tablo-gor th',a=>a.length);await p.keyboard.press('Escape');await p.waitForTimeout(300);
+await ac(1);r.kod=await p.$eval('#medyaKutu pre.kod-okuma',e=>e.textContent).catch(()=>'');await p.keyboard.press('Escape');await p.waitForTimeout(300);
+await ac(2);r.fountain=await p.$eval('#medyaKutu pre.kod-okuma',e=>e.textContent).catch(()=>'');await p.keyboard.press('Escape');await p.waitForTimeout(300);
+await ac(3);r.belge=await p.$eval('#medyaKutu .md-okuma',e=>e.textContent).catch(()=>p.$eval('#medyaKutu',e=>e.textContent));await p.keyboard.press('Escape');await p.waitForTimeout(300);
+await ac(5);{const tb=async()=>p.$$eval('#medyaKutu .tablo-gor th, #medyaKutu .tablo-gor tbody tr:first-child td',a=>a.map(e=>e.textContent));const sek=await p.$$eval('#medyaKutu [data-tg]',a=>a.map(e=>e.textContent));const t1=await tb();
+  await p.evaluate(()=>document.querySelector('#medyaKutu [data-tg="1"]').click());await p.waitForTimeout(200);r.excel=[sek,t1,await tb()]}await p.keyboard.press('Escape');await p.waitForTimeout(300);
+r.heic=await p.$$eval('.card[data-id="R1"] .gorsel.acilmadi',a=>a.length===1);
+r.hata=h.filter(x=>!/play\(\)|interrupted/.test(x));console.log(JSON.stringify(r));await b.close()})();
