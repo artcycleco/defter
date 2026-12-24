@@ -28,6 +28,8 @@ ok 'py "assert r[\"cubuk\"],r"' "uzun notta kartin sonu cubugun ustune kaydirila
 ok 'py "assert 3<=r[\"uc\"]<=5 and r[\"kutu\"]==1,r"' "uc nokta en cok bes is; soru ve gerekce kutusu ust uste acilmaz"
 ok 'py "assert r[\"not\"]==[True,\"\"],r"' "Oneriyle yalniz sikki yazar, not uydurmaz"
 ok 'py "assert r[\"yerinde\"]==[\"K2\",1,\"Tamam\",False],r"' "bitmis cevap ayni ekranda degisir, Bittiye donulur"
+ok 'py "assert r[\"geriTek\"]==[\"b\",\"a\"],r"' "degisen eski cevap Geri al ile eski secimine doner"
+ok 'py "assert r[\"tekGit\"]==\"K9\",r"' "bitmis madde acikken baska maddeye gidilir"
 ok 'py "assert r[\"yaprak3\"]==[True,True,True],r"' "Onerilerle bitir yapragi kabul eder, geri al seridi cikar"
 ok 'py "assert r[\"istek\"]==[True,\"Ajana yazdıkların\"],r"' "kendi istegin Acik sayisina girmez, altta ayri durur"
 ok 'py "assert r[\"ara\"]==[True,0],r"' "arama sik metninde ve Turkce buyuk harfle bulur"

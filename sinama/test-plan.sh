@@ -113,6 +113,7 @@ open('docs/defterler/ekler/s/kare.png','wb').write(b'\x89PNG\r\n\x1a\n'+par(b'IH
   ok 'py "assert r[\"kanallar\"]==\"Instagram,Threads\" and r[\"thBlok\"]==\"Kısa threads\n\n#atolye #el\" and \"/ 500 (Threads)\" in r[\"thSayac\"] and \"Kısa threads\" in r[\"thKopya\"]",r' "kanal sekmesi: metin, sinir ve kopya kanala gore"
   ok 'py "assert r[\"oran\"]==\"1 görsel 3:4 ya da 4:5 değil (1:1); paylaşırken kırpılır\",r[\"oran\"]"' "orani uymayan gorsel satirda yazilir"
   ok 'py "assert r[\"fikirDb\"]==[\"Fikir: Yılbaşı çekilişi\",\"Hafta 1\"] and \"Yılbaşı çekilişi\" in r[\"fikirListe\"]",r' "fikir kutusu: bolume bagli fikir ajana gider, listede bekler"
+  ok 'py "import re;m=re.search(r\"(\\d+) cevap\\).*\\+(\\d+) cevap daha\",r[\"planHaber\"][0]);assert m and int(m[1])>=int(m[2])>=2 and r[\"planHaber\"][1],r[\"planHaber\"]"' "yalniz plan onayi varken Gonder sayiyi soyler, sonra kaybolur"
   ok 'py "assert r[\"haftaBtn\"]==\"Hepsini onayla (2)\" and r[\"haftaOnay\"]==[True,True] and r[\"haftaHap\"]==\"Onayladın,Onayladın\" and not r[\"haftaBtnSonra\"]",r' "Hepsini onayla bolumdeki bekleyen metinleri onaylar"
   ok 'py "assert not r[\"gHata\"] and not r[\"dHata\"]"' "sayfa hatasi yok"
 fi
